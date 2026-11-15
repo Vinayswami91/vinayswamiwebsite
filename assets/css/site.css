@@ -2110,7 +2110,6 @@ html.kauyumari-open, html.kauyumari-open body { overflow: hidden; }
 /* Why now: two short columns, changing and calling, each with the triad's gold rule. */
 .why-now__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) clamp(24px, 5vw, 64px); width: 100%; margin-top: var(--s-1); }
 .why-now__split > div { display: grid; gap: 10px; align-content: start; }
-.why-now__split .eyebrow { color: var(--accent-brass); margin: 0; }
 @media (max-width: 599px) { .why-now__split { grid-template-columns: 1fr; } }
 
 /* Phones: a calmer square crop on the faces and hands; wide: the natural 4:5. */
