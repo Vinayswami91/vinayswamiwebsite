@@ -109,6 +109,8 @@
   var decodedCache = {};
   var decoded = function (u) {
     if (!decodedCache[u]) decodedCache[u] = new Promise(function (ok) {
+      // fail open: a decode that never settles must not stall the queue (Safari)
+      setTimeout(ok, 4000);
       var im = new Image();
       im.decoding = 'async';
       im.onload = function () { if (im.decode) im.decode().then(ok, ok); else ok(); };
