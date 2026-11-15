@@ -1657,6 +1657,7 @@ img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shado
 button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
 .pathways__item[aria-expanded="true"] { border-color: rgba(var(--hl-rgb), .6); background: linear-gradient(180deg, rgba(var(--hl-rgb), .12), rgba(var(--hl-rgb), .04) 60%, rgba(14,20,40,.28)); }
 .pathways__item[aria-expanded="true"] .pathways__name { color: var(--hl); }
+.pathways__item:is(:hover, :focus-visible, [aria-expanded="true"]) .pathways__blue { color: var(--emphasis-blue); }   /* Shadow gold, Work blue */
 .pathways__arrow--down,
 .pathways__item:is(:hover, :focus-visible) .pathways__arrow--down { transform: translateX(-50%) rotate(90deg); }
 .pathways__item[aria-expanded="true"] .pathways__arrow--down { transform: translateX(-50%) rotate(-90deg); background-color: var(--hl); }
