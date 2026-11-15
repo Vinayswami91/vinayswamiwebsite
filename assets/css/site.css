@@ -660,9 +660,11 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
 
 .nav-mobile .btn { border: 1px solid var(--accent-brass); border-radius: 999px; }
 @media (max-width: 768px) {
-  .next-section { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 34px; height: 34px; }
-  .next-section::after { content: ""; position: absolute; inset: -5px; }   /* keeps a 44px tap area */
-  .next-section.is-shown { opacity: .7; }
+  /* Small and tucked into the 20px side gutter, so it sits clear of paragraph ends. */
+  .next-section { right: 2px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 26px; height: 26px; }
+  .next-section svg { width: 14px; height: 14px; }
+  .next-section::after { content: ""; position: absolute; inset: -9px; }   /* keeps a 44px tap area */
+  .next-section.is-shown { opacity: .6; }
   /* a soft dark veil behind text, so cloud textures never wash it out */
   main :is(p, li, dt, dd, h1, h2, h3, summary, .lede) { text-shadow: 0 0 16px rgba(5,10,24,.85), 0 1px 3px rgba(5,10,24,.7); }
 }
