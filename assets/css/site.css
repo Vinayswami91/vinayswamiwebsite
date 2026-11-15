@@ -1566,13 +1566,16 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 .icon--gold { color: var(--accent-brass); }
 
 /* Icon vibrancy: one treatment for every icon on the site, glowing in its own colour. */
-:is(img[src*="icon-mind"], img[src*="icon-breath"], img[src*="listening-temples"], .summary-list .icon:not(.icon--gold)) {
+:is(img[src*="icon-mind"], img[src*="icon-breath"], img[src*="breathwork-icon"], img[src*="listening-temples"], .summary-list .icon:not(.icon--gold)) {
   filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(93,184,240,.44)) drop-shadow(0 0 12px rgba(93,184,240,.24));
 }
 
-:is(img[src*="icon-body"], img[src*="icon-emotion"], img[src*="icon-action"], img[src*="conscious-dance"], .icon--gold) {
+:is(img[src*="icon-body"], img[src*="bodywork-icon"], img[src*="icon-emotion"], img[src*="icon-action"], img[src*="conscious-dance"], .icon--gold) {
   filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.44)) drop-shadow(0 0 12px rgba(200,161,90,.24));
 }
+
+/* Shadow Work is gold and blue art: the same glow, one of each colour. */
+img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.44)) drop-shadow(0 0 12px rgba(93,184,240,.24)); }
 
 .offering__name .icon-box.icon-box { margin: 0; }   /* sits inline before the name */
 /* Homepage group rows: icons at the same presence as the five areas
@@ -1606,8 +1609,8 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 /* The Work (homepage): the three ways of working, three equal centred
    columns on phones and up; rows with a leading icon only on very narrow
-   screens. The icons carry their own circle; they glow in their own colour
-   like every icon (Icon vibrancy). Hover follows each item's colour. */
+   screens. The icons are drawn in the theme's brass and sky blue and share
+   the Icon vibrancy glow with every other icon. Hover follows each item's colour. */
 .pathways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; --pw-icon: clamp(52px, 15vw, 72px); }
 .pathways li { display: grid; }   /* equal-height items in a row */
 .pathways__item {
@@ -1619,9 +1622,6 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 }
 .pathways__item--blue { --hl: var(--emphasis-blue); --hl-rgb: 93,184,240; }
 .pathways__icon { width: var(--pw-icon); height: var(--pw-icon); object-fit: contain; margin-bottom: 4px; }
-.pathways__icon { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.44)) drop-shadow(0 0 12px rgba(200,161,90,.24)); }
-.pathways__item--blue .pathways__icon { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(93,184,240,.44)) drop-shadow(0 0 12px rgba(93,184,240,.24)); }
-.pathways__icon[src*="shadow-work"] { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.40)) drop-shadow(0 0 12px rgba(93,184,240,.26)); }   /* gold and blue art */
 .pathways__name { font-family: var(--serif); font-size: clamp(1.05rem, 4.6vw, 1.35rem); line-height: 1.1; text-wrap: balance; transition: color var(--motion-fast) var(--ease); }
 .pathways__line { color: var(--muted); font-size: clamp(.95rem, 3.3vw, 1rem); line-height: 1.45; }
 .pathways__line > span { display: block; text-wrap: balance; }   /* one sentence per line */
