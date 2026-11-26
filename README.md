@@ -7,17 +7,30 @@ Static site. No framework, no bundler, no npm, no database.
   `vinayswaminathan.com` (harmless until the DNS is set).
 - **Final host (cPanel):** upload the contents of this folder to `public_html/`.
 
+    Thirteen pages. Eight are in the sitemap:
     index.html          Arrival, Why welcome?, 1:1 Offerings, Group Offerings,
-                        Meet Vinay, How to start (Alignment Call form)
+                        Meet Vinay, How to start
     approach.html       The approach + FACE (Focus · Admit · Connect · Embody)
     offerings.html      1:1 offerings — anchors #body #mind #emotion #action #breath
     groupwork.html      Group Offerings
     about.html          About Vinay
     training.html       Training & background
-    privacy.html        Privacy notice
+    alignment.html      Alignment Call request (form)
+    privacy.html        Privacy & Scope
+    Five are noindex (reached by link only):
+    start.html          Start Here
+    connect.html        Say hello (form)
+    collaborate.html    Collaboration enquiry (form)
+    group-interest.html Group Experience interest (form)
+    404.html            Page not found (absolute /assets paths)
+
     assets/css/site.css  One stylesheet
     assets/js/site.js    One script
-    assets/fonts/        Gillius ADF No2 (OTF)
+    assets/css/kauyumari.css, assets/js/kauyumari.js
+                         The Kauyumari doorway in the hero sigil, paused since
+                         2026-10-15; loaded only when KAUYUMARI is true in site.js
+    assets/fonts/        EB Garamond and Gillius ADF No2 (WOFF2, served);
+                         the Gillius .otf files stay for the content tools
     assets/images/       Sigil + photography (web JPGs; full-size originals are
                          kept locally in assets/images/originals/, git-ignored)
     CNAME · .nojekyll    GitHub Pages / custom-domain config
@@ -38,11 +51,12 @@ welcoming.
 All body text clears WCAG AA (7:1+) on every band; the accent clears AA as a
 link colour on every band.
 
-EB Garamond (Google Fonts) for ceremonial/display type — hero, page and section
-titles, the header name, the footer line. Gillius ADF No2 for body and UI,
-self-hosted from `assets/fonts/` (Regular 400, Bold 600, Italic 400 — the
-condensed and bold-italic files are present but not loaded). The Regular face
-is preloaded on every page.
+EB Garamond for ceremonial/display type — hero, page and section titles, the
+header name, the footer line. Gillius ADF No2 for body and UI (Regular 400,
+Bold 600, Italic 400 — the condensed and bold-italic files are present but not
+loaded). Both are self-hosted as WOFF2 from `assets/fonts/` (no Google Fonts
+request since 2026-11-27); EB Garamond's Latin file and Gillius Regular are
+preloaded on every page.
 
 Four type tiers (`--t-display`, `--t-heading`, `--t-sub`, `--t-body`) plus
 `--t-small`; spacing tokens `--s-1`…`--s-5` and `--section-y`. Hierarchy comes
@@ -60,12 +74,9 @@ section (12px rise). The mobile menu fades/unclips rather than toggling
 Anchor offset is a single rule: `[id] { scroll-margin-top: … }` driven by
 `--header-h` (+ `--subnav-h` on the Approach page).
 
-A fixed paper grain (inline SVG turbulence, `overlay`, 0.5) sits over the
-bands (`body::before`, `z-index: 3`); a soft top-light / foot-shadow wash
-(`body::after`) sits behind them. The sigil is
-neon artwork on transparency — it already glows, so it gets only a soft blue
-aura (`.aperture::before`) to seat it. Photographs get a scrim
-(`.figure::after`) so they sit in the dark world rather than glaring.
+Backgrounds are painted textures under a navy veil, one per field (see
+`SECTIONS.md`). The sigil is neon artwork on transparency — it already glows,
+so it gets only a soft blue pool (`.hero-sigil-wrap::before`) to seat it.
 
 ## Two architectural rules
 
@@ -94,7 +105,7 @@ the header flow.
   sets `font-feature-settings: "rlig" 0` so "does" never reads "dœs".
 - Mobile nav traps nothing, closes on Escape, returns focus to the toggle.
 - All body text clears WCAG AA comfortably (7:1+ on every band); the royal-blue
-  accent clears AA as a link colour on every band. Audited across all seven pages.
+  accent clears AA as a link colour on every band. Audited across the first seven pages.
 
 ## Two CSS traps worth remembering
 

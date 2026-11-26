@@ -91,23 +91,84 @@
 /* ==========================================================================
    Base elements
    ========================================================================== */
-/* Gillius ADF No2 (Arkandis Digital Foundry), self-hosted from assets/fonts/.
+/* EB Garamond (titles), self-hosted from assets/fonts/ since 2026-11-27 in place
+   of Google Fonts: the same files and faces Google served (variable font, one
+   file per style and character set; 400 and 600 share it). */
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-latin-ext.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-latin.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-latin-ext.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-latin.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-Italic-latin-ext.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-Italic-latin.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-Italic-latin-ext.woff2") format("woff2");
+  font-weight: 600; font-style: italic; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../fonts/EBGaramond-Italic-latin.woff2") format("woff2");
+  font-weight: 600; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Gillius ADF No2 (Arkandis Digital Foundry), self-hosted from assets/fonts/ as WOFF2
+   (converted 2026-11-27 from the .otf files beside them, which stay for the content tools).
    Only the variants the site uses: Regular, Bold (600) and Italic (<em>). */
+
 @font-face {
   font-family: "Gillius ADF No2";
-  src: url("../fonts/GilliusADFNo2-Regular.otf") format("opentype");
+  src: url("../fonts/GilliusADFNo2-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 
 @font-face {
   font-family: "Gillius ADF No2";
-  src: url("../fonts/GilliusADFNo2-Bold.otf") format("opentype");
+  src: url("../fonts/GilliusADFNo2-Bold.woff2") format("woff2");
   font-weight: 600; font-style: normal; font-display: swap;
 }
 
 @font-face {
   font-family: "Gillius ADF No2";
-  src: url("../fonts/GilliusADFNo2-Italic.otf") format("opentype");
+  src: url("../fonts/GilliusADFNo2-Italic.woff2") format("woff2");
   font-weight: 400; font-style: italic; font-display: swap;
 }
 
@@ -534,15 +595,16 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 
 .js.motion-ready [data-reveal-img].is-in {
   opacity: 1; transform: none;
-  transition: opacity var(--motion-image) var(--ease-image) var(--img-delay, 60ms), transform var(--motion-image) var(--ease-image) var(--img-delay, 60ms);
+  transition: opacity var(--motion-image) var(--ease-image) 60ms, transform var(--motion-image) var(--ease-image) 60ms;
 }
 
 /* The homepage hero sigil is a picture too: photo duration and curve, in its
    place in the hero sequence. */
 .js.motion-ready img[data-seq].is-in { transition-duration: var(--motion-image); transition-timing-function: var(--ease-image); }
 
-/* Homepage hero opening: background, then sigil, then title, then subtitle;
-   each hero element takes 777ms (order set by data-seq-at in index.html). */
+/* Homepage hero opening: background, then sigil and title together, then
+   subtitle; each hero element takes 777ms (order set by data-seq-at in
+   index.html; the title's 300ms offset was trimmed 2026-11-27). */
 .js.motion-ready .home-hero [data-seq].is-in { transition-duration: 777ms; }
 
 /* If site.js never arrives, the head script lets everything fade in (it
@@ -1147,29 +1209,19 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
      is firmer down the reading column and lighter at the edges, so the
      mineral texture shows around the copy. */
   .bg-1, .bg-2, .bg-3, .bg-4 { background-size: 100% 100%, cover; --tar: .5185; --th: 60px; /* 560 / 1080 */ }
-  .bg-1 { --img: url("../vinay-brand-assets/bg-01-dark-primary-mobile.webp"); background-position: 0 0, center 42%; --veil: linear-gradient(90deg, rgba(10,16,32,.36), rgba(10,16,32,.66) 24%, rgba(10,16,32,.66) 76%, rgba(10,16,32,.36)); }
-  .bg-2 { --img: url("../vinay-brand-assets/bg-light-primary-mobile.webp"); background-position: 0 0, center 48%; --veil: linear-gradient(90deg, rgba(8,22,44,.42), rgba(8,22,44,.72) 24%, rgba(8,22,44,.72) 76%, rgba(8,22,44,.42)); }
-  .bg-3 { --img: url("../vinay-brand-assets/bg-03-dark-secondary-mobile.webp"); background-position: 0 0, center 36%; --veil: linear-gradient(90deg, rgba(10,16,32,.24), rgba(10,16,32,.52) 24%, rgba(10,16,32,.52) 76%, rgba(10,16,32,.24)); }
-  .bg-4 { --img: url("../vinay-brand-assets/bg-light-secondary-mobile.webp"); background-position: 0 0, center 44%; --veil: linear-gradient(90deg, rgba(8,22,44,.26), rgba(8,22,44,.52) 24%, rgba(8,22,44,.52) 76%, rgba(8,22,44,.26)); }
-  .bg-1 { --tile: url("../vinay-brand-assets/bg-01-dark-primary-mobile-tile.webp"); }
-  .bg-2 { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile.webp"); }
+  .bg-1 { --img: url("../vinay-brand-assets/bg-01-dark-primary-mobile-q55.webp"); background-position: 0 0, center 42%; --veil: linear-gradient(90deg, rgba(10,16,32,.36), rgba(10,16,32,.66) 24%, rgba(10,16,32,.66) 76%, rgba(10,16,32,.36)); }
+  .bg-2 { --img: url("../vinay-brand-assets/bg-light-primary-mobile-q55.webp"); background-position: 0 0, center 48%; --veil: linear-gradient(90deg, rgba(8,22,44,.42), rgba(8,22,44,.72) 24%, rgba(8,22,44,.72) 76%, rgba(8,22,44,.42)); }
+  .bg-3 { --img: url("../vinay-brand-assets/bg-03-dark-secondary-mobile-q55.webp"); background-position: 0 0, center 36%; --veil: linear-gradient(90deg, rgba(10,16,32,.24), rgba(10,16,32,.52) 24%, rgba(10,16,32,.52) 76%, rgba(10,16,32,.24)); }
+  .bg-4 { --img: url("../vinay-brand-assets/bg-light-secondary-mobile-q55.webp"); background-position: 0 0, center 44%; --veil: linear-gradient(90deg, rgba(8,22,44,.26), rgba(8,22,44,.52) 24%, rgba(8,22,44,.52) 76%, rgba(8,22,44,.26)); }
+  .bg-1 { --tile: url("../vinay-brand-assets/bg-01-dark-primary-mobile-tile-q55.webp"); }
+  .bg-2 { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile-q55.webp"); }
   .bg-3 { --tile: url("../vinay-brand-assets/bg-03-dark-secondary-mobile-tile.webp"); }
   .bg-4 { --tile: url("../vinay-brand-assets/bg-light-secondary-mobile-tile.webp"); }
-  .bg-1:has(+ .bg-2) { --t-out: url("../vinay-brand-assets/transition-dark-primary-to-light-primary-mobile.webp"); }
-  .bg-1 + .bg-2 { --t-in: url("../vinay-brand-assets/transition-dark-primary-to-light-primary-mobile.webp"); }
-  .bg-2:has(+ .bg-3) { --t-out: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-mobile.webp"); }
-  .bg-2 + .bg-3 { --t-in: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-mobile.webp"); }
-  .bg-3:has(+ .bg-4) { --t-out: url("../vinay-brand-assets/transition-dark-secondary-to-light-secondary-mobile.webp"); }
-  .bg-3 + .bg-4 { --t-in: url("../vinay-brand-assets/transition-dark-secondary-to-light-secondary-mobile.webp"); }
-  .bg-4:has(+ .bg-1) { --t-out: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-mobile.webp"); }
-  .bg-4 + .bg-1 { --t-in: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-mobile.webp"); }
   main > .bg-2:last-child {
-    --t-out: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-mobile.webp");
     /* Into the footer (01 dark primary). */
     --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2");
   }
   main > .bg-4:last-child {
-    --t-out: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-mobile.webp");
     --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-01-dark-primary-mobile-compact.webp?v=2");
   }
   .m-d2 { --tile: url("../vinay-brand-assets/bg-02-dark-secondary-mobile-tile.webp"); }
@@ -1246,8 +1298,8 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
   main > :is(.bg-2, .bg-4):last-child::after { --tar: .5926; }   /* full height: 640 / 1080 */
   /* A light-secondary field that wears light primary on phones (.m-lp: Story's
      Vision). Its transitions are the light-primary ones for each neighbour. */
-  .bg-4.m-lp { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile.webp"); }
-  .bg-4.m-lp { --cover-rgb: 10, 32, 65; --base: #0B3A60; --img: url("../vinay-brand-assets/bg-light-primary-mobile.webp");
+  .bg-4.m-lp { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile-q55.webp"); }
+  .bg-4.m-lp { --cover-rgb: 10, 32, 65; --base: #0B3A60; --img: url("../vinay-brand-assets/bg-light-primary-mobile-q55.webp");
   --veil: linear-gradient(90deg, rgba(8,22,44,.42), rgba(8,22,44,.72) 24%, rgba(8,22,44,.72) 76%, rgba(8,22,44,.42)); }
   .bg-1:not(.m-d2):has(+ .bg-4.m-lp) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
   .bg-1:not(.m-d2) + .bg-4.m-lp { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
@@ -1418,7 +1470,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 .doorway-list a {
   display: grid; gap: 4px 16px; position: relative;
   padding: 18px var(--tile-arrow-inset) 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text);
-  --icon: 34px; column-gap: 16px;
+  column-gap: 16px;
   grid-template-columns: var(--icon-box) 1fr; align-items: center;
 }
 
@@ -1538,7 +1590,6 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 .doorway-list a:hover, .doorway-list a:focus-visible { background: linear-gradient(90deg, rgba(93,184,240,.06), transparent 70%); }
 
-.offering__name .area-icon { --icon: 36px; }
 
 .doorway-list, .summary-list { border-top-color: var(--line); }
 
@@ -1679,9 +1730,6 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
   .pathways__item:is(:hover, :focus-visible) .pathways__arrow--down { transform: translateY(-50%) rotate(90deg); }
   .pathways__item[aria-expanded="true"] .pathways__arrow--down { transform: translateY(-50%) rotate(-90deg); }
 }
-
-/* Alignment form: a short gloss after an option's name. */
-.choice__hint { color: var(--muted); font-size: var(--t-small); }
 
 .flow-list li > span:first-child { color: var(--text); }
 
@@ -2003,74 +2051,9 @@ textarea.finput { min-height: 112px; resize: vertical; }
 
 .sigil-flight { filter: none; }   /* plain while flying: the glow filter cost a frame on Safari */
 
-/* ==========================================================================
-   Kauyumari (site.js, [kauyumari]): a hidden doorway in the hero sigil.
-   Only the drawn sigil responds; hovering wakes its glow a little.
-   ========================================================================== */
-.home-hero__sigil { transition: filter var(--motion-text) var(--ease); }
-.hero-sigil-wrap.is-awake .home-hero__sigil {
-  filter: brightness(1.12) drop-shadow(0 0 9px rgba(93,184,240,.56)) drop-shadow(0 0 24px rgba(42,145,220,.30));
-}
-.hero-sigil-wrap.is-entering .home-hero__sigil {
-  filter: brightness(1.32) drop-shadow(0 0 12px rgba(140,205,250,.72)) drop-shadow(0 0 34px rgba(42,145,220,.42));
-}
-.hero-sigil-wrap.is-awake { cursor: pointer; }
-.home-hero__sigil:focus { outline: none; }
-.home-hero__sigil:focus-visible { outline: 1px solid rgba(200,161,90,.7); outline-offset: 10px; border-radius: 50%; }
-
-html.kauyumari-open, html.kauyumari-open body { overflow: hidden; }
-
-.kauyumari { position: fixed; inset: 0; z-index: 200; overflow: hidden; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
-.kauyumari[hidden] { display: none; }
-.kauyumari:focus { outline: none; }
-.kauyumari__veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #0a1430 0%, #050a1a 60%, #02040c 100%); opacity: 0; }
-.kauyumari__art { position: absolute; inset: 0; opacity: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform, opacity; cursor: pointer; }
-.kauyumari__img { display: block; width: 100%; height: 100%; }
-/* The artwork is never stretched: cover where the screen's shape is close to
-   the image's (cropping away from the stag), contain where it is not. */
-.kauyumari__img { object-fit: cover; object-position: 72% 35%; user-select: none; -webkit-user-drag: none; }
-.kauyumari__img { transition: opacity var(--motion-image) var(--ease-image); }
-.kauyumari__img.is-waiting { opacity: 0; }
-@media (max-aspect-ratio: 1/1) { .kauyumari__img { object-position: 80% 25%; } }
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) { .kauyumari__img { object-fit: contain; } }
-.kauyumari__bloom {
-  position: absolute; left: var(--ox, 50%); top: var(--oy, 50%); width: 240px; height: 240px; margin: -120px 0 0 -120px;
-  border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity;
-  background: radial-gradient(circle, rgba(196,228,255,.92) 0%, rgba(110,188,242,.62) 20%, rgba(42,113,190,.34) 44%, rgba(10,24,60,0) 70%);
-}
-/* Controls: small, quiet, inside the safe area; brighter on hover or focus. */
-.kauyumari__close, .kauyumari__volume {
-  position: absolute; display: flex; align-items: center; color: var(--muted);
-  background: rgba(14,20,40,.34); border: 1px solid rgba(200,161,90,.22);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  opacity: 0; transition: opacity var(--motion-text) var(--ease), color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
-}
-.kauyumari.is-open .kauyumari__close, .kauyumari.is-open .kauyumari__volume { opacity: .62; }
-.kauyumari.is-open :is(.kauyumari__close, .kauyumari__volume):is(:hover, :focus-within, :focus-visible) { opacity: 1; color: var(--text); border-color: rgba(200,161,90,.5); }
-.kauyumari__close {
-  top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)); right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
-  width: 40px; height: 40px; justify-content: center; border-radius: 50%; cursor: pointer; padding: 0;
-}
-.kauyumari__close svg { width: 14px; height: 14px; }
-.kauyumari__volume {
-  right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px)); bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px));
-  gap: 10px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px;
-}
-.kauyumari__volume[hidden] { display: none; }
-.kauyumari__volume svg { width: 16px; height: 16px; flex: none; }
-.kauyumari__range { -webkit-appearance: none; appearance: none; width: 104px; height: 24px; margin: 0; background: transparent; cursor: pointer; }
-.kauyumari__range:focus { outline: none; }
-.kauyumari__range::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent-brass) var(--fill, 0%), rgba(186,195,216,.35) var(--fill, 0%)); }
-.kauyumari__range::-moz-range-track { height: 2px; border-radius: 2px; background: rgba(186,195,216,.35); }
-.kauyumari__range::-moz-range-progress { height: 2px; border-radius: 2px; background: var(--accent-brass); }
-.kauyumari__range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--accent-brass); border: 0; box-shadow: 0 0 8px rgba(200,161,90,.45); }
-.kauyumari__range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-brass); border: 0; box-shadow: 0 0 8px rgba(200,161,90,.45); }
-.kauyumari__range:focus-visible::-webkit-slider-thumb { outline: 1px solid var(--text); outline-offset: 3px; }
-.kauyumari__range:focus-visible::-moz-range-thumb { outline: 1px solid var(--text); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .home-hero__sigil, .kauyumari__close, .kauyumari__volume { transition-duration: 1ms; } }
+/* Kauyumari, the paused doorway in the hero sigil: its rules are in
+   kauyumari.css, loaded by site.js only when the doorway is switched on. */
 /* The four closing lines read as one thought: one family (Gillius), close leading. */
-.home-hero__lead { color: #CDD4E6; max-width: 34ch; text-wrap: balance; }
-
 .home-hero__trio {
   font-family: var(--sans); font-weight: 400; font-style: normal; letter-spacing: .01em;
   margin: .2rem 0;
@@ -2137,7 +2120,7 @@ html.kauyumari-open, html.kauyumari-open body { overflow: hidden; }
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 760px;
   --areas-img: url("../vinay-brand-assets/ethereal-movement-desktop.webp");
   margin-top: calc(52px - var(--s-3)); margin-bottom: calc(36px - var(--s-3));
-  --node: 74px; --icon: 74px;
+  --node: 74px;
 }
 
 .areas a {
@@ -2203,7 +2186,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 /* "Scope & Suitability" may wrap only on the very narrowest screens */
    /* Hero subtitle lines: the same size as the next section's opening line. */
-.home-hero__lead, .home-hero__trio { font-size: var(--t-lede); line-height: 1.5; }
+.home-hero__trio { font-size: var(--t-lede); line-height: 1.5; }
 
 /* Hero capacity line in gold. */
 .home-hero__trio .trio-word--gold { color: var(--accent-brass); }
@@ -2212,12 +2195,6 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
    glowing blue. Sized to fit one line; it wraps only if a reader enlarges
    letter or word spacing, so nothing is cut off. */
 .home-hero__practices { text-wrap: balance; font-size: min(var(--t-lede), 4.3vw); }
-.home-hero__sep {
-  display: inline-block; width: .3em; height: .3em; margin: 0 .75em; vertical-align: .2em;
-  background: var(--emphasis-blue); transform: rotate(45deg);
-  box-shadow: 0 0 6px rgba(93,184,240,.7), 0 0 14px rgba(93,184,240,.35);
-}
-
 /* "A challenge may need attention through" and the "Sometimes…" lines in full white. */
 .begin__intro, .begin__close { color: var(--text); }
 
@@ -2280,7 +2257,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 /* Five-area overview (homepage + 1:1 "What is the work?"): icon, label, one
    word, all on one connected movement. */
 @media (max-width: 599px) {
-  .areas { --node: min(56px, calc((100vw - 2 * var(--gutter, 16px)) / 5 - 4px)); --icon: var(--node); margin-top: calc(40px - var(--s-3)); margin-bottom: calc(30px - var(--s-3)); }
+  .areas { --node: min(56px, calc((100vw - 2 * var(--gutter, 16px)) / 5 - 4px)); margin-top: calc(40px - var(--s-3)); margin-bottom: calc(30px - var(--s-3)); }
   .areas__word { font-size: .95rem; }
   /* "My name is Vinay Swaminathan." sized for one line on any phone; it
      wraps only if a reader enlarges text spacing. */

@@ -3,3 +3,6 @@ assets/images/originals/
 
 # Local design references
 ChatGPT Image *.png
+
+# Local secrets: never publish
+.cache
