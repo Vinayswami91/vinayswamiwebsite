@@ -2748,3 +2748,14 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 .steps-bar i { display: block; height: 100%; width: 0; background: var(--accent-brass); transition: width 300ms var(--ease); }
 .steps-nav { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .steps-bar i { transition: none; } }
+
+/* Home copy round (27 Nov): quiet header CTA, Quiet Touch note, readable footer links */
+.nav__cta.btn--outline, .nav-mobile .btn--outline { background: transparent; border-color: rgba(200,161,90,.45); font-size: var(--t-small); }
+.nav-mobile .btn--outline { font-size: 1.1rem; }
+.doorway-list__sub { display: block; font-size: .8em; opacity: .75; margin-top: 2px; }
+.site-foot__links { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px; }
+.page-home .site-foot { font-size: 13px; }
+@media (max-width: 768px) {
+  .page-home .site-foot { font-size: 13px; line-height: 1.3; flex-wrap: wrap; }
+  .page-home .site-foot__links { max-width: none; }
+}
