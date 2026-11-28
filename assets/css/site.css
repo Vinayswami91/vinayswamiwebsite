@@ -2753,8 +2753,10 @@ html.bc.bc-op.bc-open:not(.bc-opened) .hero-sigil-wrap::before { transition: opa
 @property --bc-glw { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --bc-r { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 html.bc .hero-sigil-wrap .home-hero__sigil {
-  filter: blur(calc(var(--bc-mist) * 14px)) brightness(calc(1 - var(--bc-mist) * .55))
-    drop-shadow(0 0 7px rgba(var(--glow-blue),calc(.004 + .396 * var(--bc-glw)))) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),calc(.003 + .197 * var(--bc-glw))));
+  /* 28 Nov, the iPhone white box: iOS Safari painted the deer as a solid white square whenever this filter
+     carried the mist numbers (blur, brightness, a glow from @property). The picture now keeps the flyer's
+     plain glow in every state; the mist is its own layer (.hero-sigil-mask::after, below). */
+  filter: drop-shadow(0 0 7px rgba(var(--glow-blue),.40)) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),.20));
   /* round 5 (his note 1, the glow cut flat under the snout): the glow never reaches exactly zero, so the
      browser never drops the room it paints in (a fully clear drop shadow is skipped, and when it comes back
      the picture's box can stay the edge); the picture may paint outside its own box */
@@ -2783,20 +2785,35 @@ html.bc.bc-op .hero-sigil-wrap .home-hero__sigil {
    the stops are rescaled so the reveal opens as before (.8 = the old ray over the new, about). */
 .hero-sigil-mask { display: block; }
 html.bc.bc-op .hero-sigil-mask {
-  --pad: 56px; padding: var(--pad); margin: calc(var(--pad) * -1); --bc-r: 0%;
+  --pad: 56px; padding: var(--pad); margin: calc(var(--pad) * -1); --bc-r: 0%; --bc-fa: 0; --bc-fm: 1;
   -webkit-mask-image: radial-gradient(circle at 50% calc(53.64% - var(--pad) * .0728), #000 calc(var(--bc-r) * .8), rgba(0,0,0,.35) calc(var(--bc-r) * .8 + 30%), transparent calc(var(--bc-r) * .8 + 60%));
           mask-image: radial-gradient(circle at 50% calc(53.64% - var(--pad) * .0728), #000 calc(var(--bc-r) * .8), rgba(0,0,0,.35) calc(var(--bc-r) * .8 + 30%), transparent calc(var(--bc-r) * .8 + 60%));
-  transition: --bc-r 1900ms cubic-bezier(.35,.1,.35,1) 0ms;
+  transition: --bc-r 1900ms cubic-bezier(.35,.1,.35,1) 0ms, --bc-fa 1300ms cubic-bezier(.35,0,.45,1), --bc-fm 2000ms cubic-bezier(.4,.05,.3,1) 150ms;
 }
 html.bc.bc-op.bc-open .hero-sigil-wrap .home-hero__sigil { --bc-mist: 0; --bc-glw: 1; }
-html.bc.bc-op.bc-open .hero-sigil-mask { --bc-r: 100%; }
+html.bc.bc-op.bc-open .hero-sigil-mask { --bc-r: 100%; --bc-fm: 0; }
+html.bc.bc-op.bc-open.bc-ready .hero-sigil-mask { --bc-fa: 1; }
 html.bc.bc-op.bc-open.bc-ready .hero-sigil-wrap .home-hero__sigil { opacity: 1; }
 html.bc.bc-op:is(.bc-opened, .bc-nowave) .hero-sigil-mask { -webkit-mask-image: none; mask-image: none; }
 html.bc.bc-op.bc-nowave .hero-sigil-wrap .home-hero__sigil { --bc-mist: 0; --bc-glw: 1; }
+/* 28 Nov (iPhone white box): the mist is a blurred, dimmed copy of the deer on its own layer, cross-faded
+   out as the sharp deer comes in, on the same clocks as before (fade 1300 ms, mist 2000 ms after 150 ms).
+   The picture itself never animates a filter. --bc-fa = the fade-in, --bc-fm = how much mist is left. */
+@property --bc-fa { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --bc-fm { syntax: "<number>"; inherits: true; initial-value: 0; }
+html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask { position: relative; }
+html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-wrap .home-hero__sigil { opacity: calc(var(--bc-fa) * (1 - var(--bc-fm))); transition: none; }
+html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask::after {
+  content: ""; position: absolute; inset: var(--pad); pointer-events: none;
+  background: url("../images/sigil-720.png?v=202611121500") center / 100% 100% no-repeat;
+  filter: blur(14px) brightness(.45);
+  opacity: calc(var(--bc-fa) * var(--bc-fm));
+}
 
 /* a scroll during the opening: the live flight to the header starts at once; the deer in the
    hero fades out from where it is and the flying copy fades in, instead of either changing in one frame */
 html.bc.bc-op.bc-away:not(.bc-opened) .hero-sigil-wrap .home-hero__sigil { transition: opacity 500ms linear, --bc-mist 2000ms cubic-bezier(.4,.05,.3,1) 150ms, --bc-glw 500ms linear !important; }
+html.bc.bc-op.bc-away:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask::after { opacity: 0; transition: opacity 500ms linear; }
 /* deer rise 4C (28 Nov): the flyer carries the hero's glow and pool, so on leaving and on landing
    home the hero's pool and glow change in the same frame as the flyer (no fade, no double, no dip),
    The header's one light (.hz-lit, below) comes on as it lands and goes as it leaves. The opening keeps its own fades. site.js adds html.d4c. */
@@ -2898,6 +2915,7 @@ html.bc-whole .home-hero [data-seq][data-seq], html.bc-whole [data-reveal][data-
   html .bc-g { animation: none !important; background-image: none !important; -webkit-text-fill-color: currentColor !important; }
   html.bc .hero-sigil-wrap .home-hero__sigil { opacity: 1 !important; }
   html.bc .hero-sigil-mask { -webkit-mask-image: none !important; mask-image: none !important; }
+  html.bc .hero-sigil-mask::after { display: none !important; }
   html.bc :is(.home-hero h1 > span, .home-hero__trio) { opacity: 1 !important; transition: none !important; }
   html.bc [data-reveal] .rv-item { opacity: 1 !important; transform: none !important; }
 }
