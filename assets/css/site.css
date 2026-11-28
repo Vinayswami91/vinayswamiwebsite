@@ -1064,7 +1064,7 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
   height: min(560px, 100%); width: auto; max-width: calc(100vw - 32px);   /* never larger than its block, so never cut */
   aspect-ratio: 1100 / 1132;
   transform: translate(-50%, -50%);
-  background: url("../images/sigil-720.png?v=202611281700") center / contain no-repeat;
+  background: url("../images/sigil-720.png?v=202611292200") center / contain no-repeat;
   opacity: .07; pointer-events: none;
 }
 
@@ -2805,7 +2805,7 @@ html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask { position: relat
 html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-wrap .home-hero__sigil { opacity: calc(var(--bc-fa) * (1 - var(--bc-fm))); transition: none; }
 html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask::after {
   content: ""; position: absolute; inset: var(--pad); pointer-events: none;
-  background: url("../images/sigil-720.png?v=202611281700") center / 100% 100% no-repeat;
+  background: url("../images/sigil-720.png?v=202611292200") center / 100% 100% no-repeat;
   filter: blur(14px) brightness(.45);
   opacity: calc(var(--bc-fa) * var(--bc-fm));
 }
@@ -3234,7 +3234,7 @@ html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms
    Note 10: the gold in the sigil shines like every gold word: one pale band
    crosses the deer every idle breath, every hover breath under the pointer. */
 .evo-v3 .site-head__inner::before { content: none; display: none; animation: none; }
-.evo .brand .mark { --sigil: url("../images/sigil-small-84.png?v=202611281700"); }
+.evo .brand .mark { --sigil: url("../images/sigil-small-84.png?v=202611292200"); }
 .evo .brand .mark::before {
   inset: 0; z-index: -1; background: var(--sigil) center / contain no-repeat;
   filter: blur(5px) brightness(1.5) saturate(1.3); transform: scale(1.1);
