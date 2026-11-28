@@ -2102,7 +2102,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 .hero-gold { color: var(--accent-brass); font-style: normal; }
 /* round 6 (his note 3): at hero size the brass reads duller than the small italic gold words further down
    (their breath shine covers more of each word); the hero takes the brand's lighter action gold */
-.home-hero .hero-gold { color: rgb(var(--glow-gold)); }
+.home-hero .hero-gold { color: rgb(206,168,96); }   /* round 16 (his note, 28 Nov: "a little too whitish"): the subtitle's brass hue, a shade lighter for the hero size; measured on screen, title #b89859 against the subtitle's #b59354 (was #d8bd74) */
 
 .areas a:is(:hover, :focus-visible) .areas__node { border-color: var(--hl); box-shadow: 0 0 0 4px rgba(var(--hl-rgb), .08), 0 0 22px rgba(var(--hl-rgb), .26); }
 
@@ -3522,7 +3522,7 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
    edge, as the footer's does (it stopped at the 1440 px column). */
 :root { --line-gold: linear-gradient(90deg, rgba(84,72,52,0) 0, rgb(84,72,52) 9%, rgb(95,82,58) 50%, rgb(84,72,52) 91%, rgba(84,72,52,0) 100%); }
 .evo-v3 .site-head__inner { --hz-wide: max(0px, (100vw - 1440px) / 2); }
-.evo-v3 .site-head__inner::after { left: calc(-1 * var(--hz-wide)); right: calc(-1 * var(--hz-wide)); --hz-x: calc(var(--pad) + 17px + var(--hz-wide)); }
+.evo-v3 .site-head__inner::after { left: calc(-1 * var(--hz-wide)); right: calc(-1 * var(--hz-wide)); }
 /* ...and no second line: the current page's underline sat on the header's
    line and doubled it. */
 .nav__link[aria-current="page"], .evo-v3 .nav__link[aria-current="page"] { border-bottom-color: transparent; }
@@ -3561,3 +3561,50 @@ html:active-view-transition .evo-v3 .site-head__inner::after { opacity: 1 !impor
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
+
+/* ==========================================================================
+   ROUND 15 (28 Nov): the header comes from the centre
+   ========================================================================== */
+/* Every page: the header line grows from its centre out to both ends, as the
+   footer's does, on the footer's clock. */
+.evo-v3 .site-head__inner::after { --hz-x: 50%; }
+html.hz.hz-line body.evo-v3 .site-head .site-head__inner::after { transition: opacity 300ms ease, clip-path 800ms var(--ease-line); }
+
+/* Home, fresh visit (html.hw, set by the head script; site.js runs the wave):
+   the header waits, empty glass, until the light wave from the deer reaches
+   each part. The line opens from under the deer as the wave crosses it. */
+html.hw .site-head :is(.brand, .nav > *, .nav-toggle) {
+  opacity: 0; filter: blur(4px);
+  transition: opacity 900ms var(--glow-curve), filter 900ms var(--glow-curve);   /* round 18: 900 ms (was 1400), in step with the words */
+  animation: hw-failsafe 600ms ease 9s both;   /* never left hidden */
+}
+html.hw .site-head :is(.brand, .nav > *, .nav-toggle).hw-in { opacity: 1; filter: none; }
+html.hw.hw-fast .site-head :is(.brand, .nav > *, .nav-toggle) { transition-duration: 450ms; }
+@keyframes hw-failsafe { to { opacity: 1; filter: none; } }
+html.hw.hz.hz-line body.evo-v3 .site-head .site-head__inner::after,
+html.hw body.evo-v3 .site-head .site-head__inner::after {
+  opacity: 1; clip-path: inset(0 var(--hw-r, 50%) 0 var(--hw-l, 50%)); transition: none;
+  animation: hw-line-failsafe 600ms ease 9s both;
+}
+html.hw.hw-fast body.evo-v3 .site-head .site-head__inner::after { transition: clip-path 600ms var(--ease-line); }
+@keyframes hw-line-failsafe { to { clip-path: inset(0 0 0 0); } }
+
+/* round 17 (his notes on round 16, "the wave shouldn't really be visible"): nothing of the wave is drawn.
+   While it runs (html.hw-run) the deer, the title and the line below are whole underneath and site.js shows
+   only what lies inside its soft, uneven edge (an inline mask on each). The hero's own middle-out openings
+   stand aside, but the deer keeps the old opening's way of coming: a dim soft mist (.hero-sigil-mask::after)
+   that site.js clears into the sharp deer, as one, only once the edge has passed the whole deer (--bc-fm,
+   written inline on .hero-sigil-mask: 1 = all mist, 0 = clear). */
+html.hw.hw-run.bc.bc-op .hero-sigil-mask { --bc-fa: 1; --bc-fm: 1; transition: none; }
+html.hw.hw-run.bc.bc-op .hero-sigil-wrap .home-hero__sigil.home-hero__sigil { opacity: calc(1 - var(--bc-fm)); --bc-mist: 0; transition: none; }
+html.hw.hw-run.bc.bc-op:not(.bc-opened) .hero-sigil-mask::after { opacity: calc(.9 * var(--bc-fm)); transition: none; }
+html.hw.hw-run.bc.bc-op :is(.home-hero h1, .home-hero__trio) { --bc-w: 70%; }
+html.hw.hw-run.bc.bc-op .home-hero h1 > span,
+html.hw.hw-run.bc.bc-op.js.motion-ready .home-hero .home-hero__trio[data-seq][data-seq],
+html.hw.hw-run.bc.bc-op .home-hero__trio { opacity: 1; transition: none; }
+html.hw.hw-run.bc.bc-op.js.motion-ready .home-hero h1[data-seq][data-seq] { transition: none; }
+/* WebKit can style the page once before this sheet arrives (everything visible), then fade to the
+   hidden start with the sheet's own transitions: a flash of the header and deer. Until the wave runs,
+   the hidden start is taken at once. */
+html.hw:not(.hw-run) .site-head :is(.brand, .nav > *, .nav-toggle),
+html.hw:not(.hw-run).bc-op :is(.hero-sigil-mask, .hero-sigil-wrap .home-hero__sigil, .hero-sigil-wrap::before, .home-hero h1, .home-hero h1 > span, .home-hero__trio) { transition: none !important; }

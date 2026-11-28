@@ -1397,5 +1397,121 @@
     var t = hashTarget();
     if (t && t.closest('details:not([open])')) land();
   });
+  // Header wave (round 17, 28 Nov, his notes on round 16: "The wave shouldn't really be visible ... a marriage
+  // of what was there before (in the way that the deer was being revealed) and the mechanics of what you're
+  // doing right now"; phone "a little more circular"; the stag's "entire face should become fully clear only
+  // once all of its aspects have been revealed"). Round 16 began it: on a fresh visit to Home (the head
+  // script sets html.hw) a reveal leaves the deer's brow the moment the opening starts. Nothing of the wave
+  // is drawn now: it is only a soft, uneven edge (a core and ten drifting lobes, each a soft circle in
+  // screen pixels, so it is as round on a phone as on a desk). Inside it the deer comes as the old opening
+  // did, a dim soft mist, and turns sharp as one only once the whole deer lies inside; then the title, the
+  // line below, the header line (from the centre to both ends) and each header item as the edge reaches it.
+  // A scroll, a pointer or a key in the header shows everything at once.
+  (function () {
+    if (!root.classList.contains('hw')) return;
+    var head = document.querySelector('.site-head'), inner = head && head.querySelector('.site-head__inner');
+    var deer = document.querySelector('.home-hero__sigil'), mistEl = document.querySelector('.hero-sigil-mask');
+    if (!inner || !deer) { root.classList.remove('hw'); return; }
+    var items = Array.prototype.slice.call(head.querySelectorAll('.brand, .nav > *, .nav-toggle'));
+    var heroEls = Array.prototype.slice.call(document.querySelectorAll('.hero-sigil-mask, .home-hero h1, .home-hero__trio'));
+    var started = false, done = false, raf = 0, failT = 0, hero = [];
+    /* the edge: slow lobes and finer billows, each drifting its own way (radius stays within 1 +/- .19) */
+    var LOBES = [[3, .07], [5, .05], [7, .034], [11, .02], [17, .012]].map(function (l) {
+      return { n: l[0], a: l[1], p: Math.random() * 6.2832, w: (Math.random() - .5) * .0016 };
+    });
+    var shape = function (th, t) { var s = 1; for (var i = 0; i < LOBES.length; i++) { var l = LOBES[i]; s += l.a * Math.sin(l.n * th + l.p + l.w * t); } return s; };
+    var NL = 10, EDGE = .8;   // ten soft lobes; the eye reads the edge at about .8 of the outer reach
+    var lobeTurn = Math.random() * 6.2832;
+    var setMask = function (el, g) {
+      el.style.webkitMaskImage = g; el.style.maskImage = g;
+      if (g) { el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat'; el.style.webkitMaskSize = '100% 100%'; el.style.maskSize = '100% 100%'; }
+      else ['webkitMaskRepeat', 'maskRepeat', 'webkitMaskSize', 'maskSize'].forEach(function (p) { el.style[p] = ''; });
+    };
+    var f1 = function (v) { return v.toFixed(1) + 'px'; };
+    // the soft reveal for one element: a core at the brow and ten lobes, each reaching the edge on its own axis
+    var revealMask = function (h, R, t) {
+      var parts = [], core = R * .46;
+      parts.push('radial-gradient(circle ' + f1(Math.max(1, core)) + ' at ' + f1(h.x) + ' ' + f1(h.y) + ', #000 0%, #000 55%, transparent 100%)');
+      for (var j = 0; j < NL; j++) {
+        var th = lobeTurn + j / NL * 6.2832 + .00004 * t * (j % 2 ? 1 : -1), E = R * shape(th, t), c = E * .5, r = Math.max(1, E * .5);
+        parts.push('radial-gradient(circle ' + f1(r) + ' at ' + f1(h.x + Math.cos(th) * c) + ' ' + f1(h.y + Math.sin(th) * c) + ', #000 0%, rgba(0,0,0,.85) 45%, rgba(0,0,0,.35) 75%, transparent 100%)');
+      }
+      return parts.join(', ');
+    };
+    var cleanup = function () {
+      // the hero's own opening rules take over again only once they have reached their end (html.bc-opened)
+      if (root.classList.contains('bc') && root.classList.contains('bc-op') && !root.classList.contains('bc-opened')) { window.setTimeout(cleanup, 200); return; }
+      hero.forEach(function (h) { setMask(h.el, ''); });
+      if (mistEl) mistEl.style.removeProperty('--bc-fm');
+      root.classList.remove('hw', 'hw-run', 'hw-fast');
+      items.forEach(function (el) { el.classList.remove('hw-in'); });
+      inner.style.removeProperty('--hw-l'); inner.style.removeProperty('--hw-r');
+    };
+    var finish = function (fast) {
+      if (done) return; done = true; started = true;
+      window.clearTimeout(failT); if (raf) window.cancelAnimationFrame(raf);
+      if (fast) root.classList.add('hw-fast');
+      items.forEach(function (el) { el.classList.add('hw-in'); });
+      inner.style.setProperty('--hw-l', '0px'); inner.style.setProperty('--hw-r', '0px');
+      hero.forEach(function (h) { setMask(h.el, ''); });
+      if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
+      window.setTimeout(cleanup, 1600);
+    };
+    var go = function () {
+      if (started || done) return; started = true;
+      if (window.scrollY > 2) return finish(true);
+      try {
+        var d = deer.getBoundingClientRect(), cx = d.left + d.width / 2, cy = d.top + d.height * .5364;   // the brow's light
+        if (!d.width) { cx = window.innerWidth / 2; cy = window.innerHeight * .55; }
+        var dDeer = Math.max(40, Math.hypot(Math.max(cx - d.left, d.right - cx), Math.max(cy - d.top, d.bottom - cy)) * .82);   // the deer's own drawing, its corners left out
+        var li = inner.getBoundingClientRect(), wide = Math.max(0, (window.innerWidth - li.width) / 2);
+        var lineL = li.left - wide, lineR = li.right + wide, lineY = li.bottom - .5;
+        var near = function (r) { var px = Math.min(Math.max(cx, r.left), r.right), py = Math.min(Math.max(cy, r.top), r.bottom); return [Math.hypot(px - cx, py - cy), Math.atan2(py - cy, px - cx)]; };
+        var marks = items.map(function (el) { var r = el.getBoundingClientRect(), n = r.width ? near(r) : [0, 0]; return { el: el, d: n[0], th: n[1] }; });
+        var far = Math.max(Math.hypot(cx - lineL, cy - lineY), Math.hypot(lineR - cx, cy - lineY));
+        marks.forEach(function (m) { far = Math.max(far, m.d); });
+        var R1 = far / (EDGE * .8) + 30, T = Math.max(2800, Math.min(3800, 1900 + far * 2.4));   // round 18: one even pace, header in by about 3.5 s
+        if (root.classList.contains('bc-op') && !root.classList.contains('bc-whole')) {
+          hero = heroEls.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: cx - r.left, y: cy - r.top }; });
+          hero.forEach(function (h) { setMask(h.el, 'radial-gradient(circle 1px at ' + f1(h.x) + ' ' + f1(h.y) + ', transparent 0%, transparent 100%)'); });
+        }
+        if (mistEl) mistEl.style.setProperty('--bc-fm', '1');
+        root.classList.add('hw-run');
+        var t0 = performance.now(), clear = 0;
+        var frame = function (now) {
+          if (done) return;
+          try {
+            var t = now - t0, k = Math.min(1, t / T), R = R1 * Math.pow(k, 1.3);   // round 18: a gentle start that keeps moving (was fast, then slow), so the header follows the words without a wait
+            hero.forEach(function (h) { setMask(h.el, revealMask(h, R, t)); });
+            // the deer emerges (round 18, his words: "it can be a bit blurred ... and then it becomes clear ... It
+            // needs to gradually reveal itself"): a soft blurred mist as the edge brings it in, clearing slowly and
+            // evenly into the sharp deer, as the old opening did (about 2.4 s), only fully clear once all of it is in
+            var whole = Math.min(1, Math.max(0, R * EDGE * .82 / (dDeer * 1.05))), tc = Math.min(1, Math.max(0, (t - 200) / 2400));
+            clear = Math.min(tc * tc * (3 - 2 * tc), whole);
+            if (mistEl) mistEl.style.setProperty('--bc-fm', (1 - clear).toFixed(3));
+            marks.forEach(function (m) { if (R * shape(m.th, t) * EDGE >= m.d) m.el.classList.add('hw-in'); });
+            var dy = lineY - cy, reach = function (dir) {
+              for (var x = 0; x < 3000; x += 6) { var px = dir * x, rr = Math.sqrt(px * px + dy * dy); if (rr > R * shape(Math.atan2(dy, px), t) * EDGE) return x; }
+              return 3000;
+            };
+            inner.style.setProperty('--hw-l', Math.max(0, cx - lineL - reach(-1)).toFixed(1) + 'px');
+            inner.style.setProperty('--hw-r', Math.max(0, lineR - cx - reach(1)).toFixed(1) + 'px');
+            if (k < 1) raf = window.requestAnimationFrame(frame); else finish(false);
+          } catch (e) { finish(true); }
+        };
+        raf = window.requestAnimationFrame(frame);
+      } catch (e) { finish(true); }
+    };
+    // from the very beginning: the moment the opening starts (html.bc-open), or at once without it
+    var begin = function () { if (root.classList.contains('bc-open') || !root.classList.contains('bc')) { go(); return true; } return false; };
+    if (!begin()) {
+      var mo = new MutationObserver(function () { if (begin()) mo.disconnect(); });
+      mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+    var now = function () { if (!done) finish(true); };
+    window.addEventListener('scroll', function () { if (window.scrollY > 2) now(); }, { passive: true });
+    head.addEventListener('pointerenter', now); head.addEventListener('focusin', now);
+    failT = window.setTimeout(now, 9000);
+  }());
   window.__siteJs = true;                 // tells the inline head script site.js ran to the end (set last, so a throw anywhere above still lets its 4 s fail-open show the page)
 }());

@@ -26,6 +26,7 @@
 <meta name="twitter:image:alt" content="Vinay Swaminathan">
 
 <script>(function(d){d.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('motion-ready','hz');setTimeout(function(){if(!window.__siteJs){d.classList.add('rv-fallback','assets-ready');d.classList.remove('hz')}},4000)}})(document.documentElement)</script>
+<script>/* Header wave (round 15): on a fresh visit to Home the header waits for the light wave from the deer; fails open at 9 s */(function(d){if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window)||location.hash)return;var n=performance.getEntriesByType?performance.getEntriesByType("navigation")[0]:null,i=false;try{i=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}if(i&&!(n&&n.type==="reload"))return;d.classList.add("hw");setTimeout(function(){if(!window.__siteJs)d.classList.remove("hw")},4000)})(document.documentElement)</script>
 <script>/* Beacon motion: on only when welcome; fails open at 0.6 s */(function(d){var c=d.classList;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;c.add('bc');window.__bcBoot=performance.now();var fromPage=false;try{var r=document.referrer?new URL(document.referrer):null,n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};fromPage=!!r&&r.origin===location.origin&&!/(^|\/)(index\.html)?$/.test(r.pathname)&&(!n.type||n.type==='navigate')}catch(e){}if(!fromPage&&!location.hash)c.add('bc-op');var f=window.__bcFail=function(b){if(window.__bcOK)return;if(b===true)window.__bcBroken=true;c.remove('bc','bc-op','bc-open','bc-ready','bc-lit');c.add('bc-whole')};addEventListener('error',function(e){if(e.filename&&/beacon\.js/.test(e.filename))f(true)});setTimeout(f,600)})(document.documentElement)</script>
 <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48.png?v=202611292200">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png?v=202611292200">
@@ -35,7 +36,7 @@
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-desktop-v3.webp" media="(min-width: 769px)">
 <link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-mobile-v2.webp" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202611281600">
+<link rel="stylesheet" href="assets/css/site.css?v=202611300710">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -331,7 +332,7 @@
   <p class="foot__copy">&copy; 2026 Vinay Swaminathan</p>
 </footer>
 
-<script src="assets/js/site.js?v=202611292100" defer></script>
+<script src="assets/js/site.js?v=202611300710" defer></script>
 <script src="assets/js/beacon.js?v=202611290230" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>
