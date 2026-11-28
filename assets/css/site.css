@@ -20,18 +20,23 @@
   --warn:   #E0955C;
   /* Brass: lines, nodes, labels and small threshold markers; never body text. */
   --accent-brass: #C8A15A;
-  --warm-soft:    rgba(200,161,90,.5);
-  --line:         rgba(200,161,90,.22);   /* structural rules */
-  --line-strong:  rgba(200,161,90,.7);    /* the gold rule on notes; active edges */
+  --warm-soft:    rgba(var(--brass-rgb),.5);
+  --line:         rgba(var(--brass-rgb),.22);   /* structural rules */
+  --line-strong:  rgba(var(--brass-rgb),.7);    /* the gold rule on notes; active edges */
+  --brass-rgb: 200,161,90;           /* = --accent-brass; every brass alpha reads this */
+  --ink-rgb: 14,20,40;               /* = --ink-1 */
+  --text-rgb: 247,246,242;           /* = --text */
+  --muted-rgb: 186,195,216;          /* = --muted */
+  --night-rgb: 8,16,30;              /* the open menu, toggle and tip ground */
+  --ground-rgb: 7,13,26;             /* = --evo-ground */
+  --deep-blue-rgb: 42,145,220;       /* the outer blue of every glow */
 
   /* Type: EB Garamond for display, Gillius ADF No2 for reading and UI */
   --serif: "EB Garamond", Garamond, "Times New Roman", Georgia, serif;
   --sans:  "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", sans-serif;
   --t-hero:     clamp(2.4rem, 5vw, 4.6rem);       /* home hero / page-opening display */
   --t-display:  clamp(2.2rem, 3.5vw, 3.4rem);     /* section display statements, h1/h2 */
-  --t-subtitle: clamp(1.45rem, 2.25vw, 2.1rem);   /* a title's subtitle */
   --t-heading:  clamp(1.75rem, 2.5vw, 2.45rem);   /* secondary headings and statements */
-  --t-sub:      clamp(1.2rem, 4.2vw, 1.4rem);     /* item titles, summaries */
   --t-lede:     clamp(1.12rem, 1.45vw, 1.3rem);   /* section intros, above body */
   --t-body:     clamp(1.03rem, 3.8vw, 1.125rem);
   --t-small:    0.9rem;                           /* eyebrows, metadata, labels */
@@ -62,7 +67,7 @@
   /* Reveal: site.js marks the readable blocks of each section (.rv-item,
      numbered --ci in reading order); they cascade top to bottom with one
      duration, curve and rise. site.js reads --rv-time. */
-  --rv-time: 380ms; --rv-rise: 8px; --rv-ease: cubic-bezier(.22, .61, .36, 1);
+  --rv-time: 380ms; --rv-rise: 8px; --rv-ease: var(--ease);
 }
 @media (min-width: 769px) {
   :root { --header-h: 58px; }
@@ -72,16 +77,16 @@
      titles), the same proportions on every page. */
   :root { --t-small: .94rem; --t-body: 1.2rem; --t-lede: 1.32rem; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* Phones: a little more air in the header (~9px above and below the Menu
      button); a shorter step between sections. */
   :root { --header-h: 62px; --section-y: 70px; --opening-y: 70px; }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   /* Phones: smaller display steps, a slightly quicker stagger. */
   :root {
     --t-display: clamp(1.75rem, 7.4vw, 2.1rem); --t-heading: clamp(1.45rem, 6.3vw, 1.65rem);
-    --t-subtitle: clamp(1.3rem, 5.8vw, 1.45rem); --t-lede: clamp(1.08rem, 4.6vw, 1.15rem);   /* ≈23 / 18px */
+    --t-lede: clamp(1.08rem, 4.6vw, 1.15rem);   /* ≈23 / 18px */
     --s-3: 1.25rem;
     --stagger: 50ms;
     --t-body: 1.1rem; --t-small: .95rem;   /* phone body ≈17.6px; smallest text ≈15px */
@@ -220,7 +225,7 @@ strong { font-weight: 600; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-::selection { background: rgba(93, 184, 240, .28); color: var(--text); }
+::selection { background: rgba(var(--glow-blue), .28); color: var(--text); }
 
 input, textarea, select, button { font: inherit; }
 
@@ -316,8 +321,6 @@ main > :is(.bg-2, .bg-4).section:last-child, main > .field:is(.bg-2, .bg-4):last
 /* Combined sections: a clear but compact step between the two parts. */
 .merged-block { margin-top: clamp(28px, 4vw, 44px); }
 
-.marked > :is(.marker, .eyebrow)::after { width: 42px; flex: none; min-width: 0; }
-
 main > .page-hero:first-child,
 main > .field:first-child > .page-hero:first-child { padding-top: calc(var(--opening-y) + var(--hdr-offset)); }
 
@@ -348,13 +351,13 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
   .has-subnav main .wrap { max-width: min(1120px, 100% - 2 * 180px); }
   .has-subnav main .wrap--narrow { max-width: min(680px, 100% - 2 * 180px); }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   /* Without JS the small-screen header stays in flow, so no clearance is added. */
   html:not(.js) main > .page-hero:first-child, html:not(.js) main > .field:first-child > .page-hero:first-child { padding-top: var(--opening-y); }
   /* Pages without a section strip open on the same line as those with one. */
   body:not(.has-subnav) main > .page-hero:first-child { padding-top: calc(var(--opening-y) + var(--header-h) + 51px); }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   #matters .editorial--hero > .stack { gap: 12px; }
   #matters .editorial--hero .prose { gap: 10px; }
   #matters .editorial--hero .prose > * + * { margin-top: 0; }
@@ -398,10 +401,8 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 
 /* "Why welcome life?" sits on a brighter patch of texture on wide screens:
    a soft navy halo keeps the small gold label at full reading contrast. */
-#why-title { text-shadow: 0 0 2px rgba(6,13,26,.9), 0 0 8px rgba(6,13,26,.9), 0 0 18px rgba(6,13,26,.8); }
 
 .home-hero .display-title {
-  text-shadow: 0 0 10px rgba(247,246,242,.10), 0 0 24px rgba(93,184,240,.12);
   /* Homepage hero title: "Welcoming" and "life." in EB Garamond 600; "all of
      life." in brass, upright. About 9% larger than the shared hero size;
      on phones it stays within one line. */
@@ -409,7 +410,7 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 }
 
 /* Notes: a translucent navy panel with a brass edge, so the field shows through. */
-.note { padding: 14px 18px; border-left: 2px solid var(--line-strong); border-radius: 0 12px 12px 0; background: rgba(14,20,40,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #D4DAE8; max-width: var(--measure); }
+.note { padding: 14px 18px; border-left: 2px solid var(--line-strong); border-radius: 0 12px 12px 0; background: rgba(var(--ink-rgb),.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #D4DAE8; max-width: var(--measure); }
 
 .note strong { color: var(--text); }
 
@@ -419,7 +420,7 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
   display: flex; align-items: center; gap: 14px;
   font-family: var(--sans);
   text-transform: uppercase;
-  text-wrap: nowrap;
+  white-space: nowrap; text-wrap: nowrap;
   /* The one size for the small gold section labels (the Availability / Scope
      & Suitability size), on every page and screen. */
   font-size: clamp(.95rem, 3.8vw, 1rem); letter-spacing: .14em; line-height: 1.4; font-weight: 400;
@@ -447,11 +448,10 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 .word-list li:not(:last-child)::after { content: "·"; color: var(--accent-brass); padding: 0 .45em; }
 
 /* Section-label headings that use the small brass label style. */
-.marker--wrap { text-wrap: wrap; }
+.marker--wrap { white-space: normal; text-wrap: wrap; }
 
 /* FACE close: centred. */
 .statement--face {
-  margin-inline: auto;
   /* + 24px = 34px */
   max-width: 30ch; margin: 10px auto 0; text-align: center;
 }
@@ -466,13 +466,6 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 
 /* A word list inside a definition row: a little room above, full text colour. */
 dd > .word-list { margin-top: 10px; color: var(--text); }
-
-/* Small gold section labels: a short, quiet rule (content dividers untouched). */
-.marker::after, .eyebrow::after, .marker--center::before {
-  width: 42px; height: 1px; flex: none; transform: none;
-  background: var(--accent-brass); opacity: .6;
-  -webkit-mask: none; mask: none;
-}
 
 /* Inline emphasis variants. */
 .blue-strong { color: var(--emphasis-blue); font-style: normal; font-weight: 600; }
@@ -500,7 +493,7 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 .page-approach .lede .inline-accent { color: var(--accent-brass); }
 
 /* A running-text highlight explicitly kept blue (Groups: wholeness, Sharing). */
-.inline-accent.is-blue { color: #5DB8F0; }
+.inline-accent.is-blue { color: rgb(var(--glow-blue)); }
 
 #scope .accordion__body .note {
   text-align: left;
@@ -523,19 +516,18 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
   #path .story__present > .marker + * { margin-top: 0; }   /* Story, wide: as Group Experiences */
   /* Background, wide: title to first line as Group Experiences. */
   #matters .editorial--hero .prose > .eyebrow + * { margin-top: calc(var(--s-2) - 8px); }
-  #scope .accordion__body .note { margin-inline: auto; text-align: left; border-top: 0; border-left: 2px solid var(--line-strong); border-radius: 0 12px 12px 0; }   /* the gold rule on its left */
+  #scope .accordion__body .note { margin-inline: auto; }
 }
 @media (min-width: 900px) {
   .marked > .marker, .marked > .eyebrow { grid-column: 1; grid-row: 1 / span 6; padding-top: .45rem; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* Title to first line: the same space as Group Experiences. */
   #path .story__present > .marker + * { margin-top: 8px; }
   #matters .editorial--hero .prose > .eyebrow + * { margin-top: 10px; }   /* title to first line: as Group Experiences */
 }
-@media (max-width: 599px) {
-  h1.marker, h2.marker { text-wrap: wrap; }
-  .marker::after, .eyebrow::after, .marker--center::before, .marked > :is(.marker, .eyebrow)::after { width: 26px; }
+@media (max-width: 599.98px) {
+  h1.marker, h2.marker { white-space: normal; text-wrap: wrap; }
   .statement--face { max-width: none; margin-top: 4px; }
   /* Phones: intro paragraphs use the full text width (their desktop line-length
      caps only left an empty band on the right and added lines). */
@@ -605,7 +597,7 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 /* Homepage hero opening: background, then sigil and title together, then
    subtitle; each hero element takes 777ms (order set by data-seq-at in
    index.html; the title's 300ms offset was trimmed 2026-11-27). */
-.js.motion-ready .home-hero [data-seq].is-in { transition-duration: 777ms; }
+.js.motion-ready .home-hero [data-seq].is-in { transition-duration: var(--motion-image); }
 
 /* If site.js never arrives, the head script lets everything fade in (it
    never snaps). */
@@ -647,10 +639,6 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
   border: 1px solid var(--accent-brass); box-shadow: none;
 }
 
-.btn span[aria-hidden] { display: inline-block; transition: transform var(--motion-fast) var(--ease); color: var(--accent); }
-
-.btn--solid:hover, .btn--solid:focus-visible, .btn--outline:hover, .btn--outline:focus-visible { background: var(--ink-3); }
-
 .btn:active { transform: translateY(1px); transition-duration: 55ms; }
 
 .btn[disabled] { opacity: .6; cursor: progress; }
@@ -665,12 +653,10 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
 }
 
 /* A 44px tap area without moving anything (WCAG 2.5.8, Fitts's law). */
-.text-cta, .site-foot__privacy { position: relative; }
-.text-cta::after, .site-foot__privacy::after {
+.text-cta { position: relative; }
+.text-cta::after {
   content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%);
 }
-
-.text-cta span[aria-hidden] { color: var(--accent); transition: transform var(--motion-fast) var(--ease); }
 
 .text-cta:hover span[aria-hidden], .text-cta:focus-visible span[aria-hidden] { transform: translateX(3px); }
 
@@ -678,7 +664,7 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
    meaningful word or phrase in a display line. */
 .quiet-links { display: flex; flex-wrap: wrap; gap: 4px 32px; }
 
-.btn--solid, .btn--outline { background: rgba(14,20,40,.25); border-color: var(--accent-brass); color: var(--text); }
+.btn--solid, .btn--outline { background: rgba(var(--ink-rgb),.25); border-color: var(--accent-brass); color: var(--text); }
 
 /* Links never fall back to browser blue / purple (Chrome Android leaked it on
    the homepage facilitator links). Semantic blue words are <em>/<span>, so
@@ -693,8 +679,8 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
 /* Homepage docked header: "Welcoming all of Life." plain, all white. */
    /* Hover / focus on every CTA, button and menu item: a gold hue. */
 .btn:is(:hover, :focus-visible), .btn--solid:is(:hover, :focus-visible), .btn--outline:is(:hover, :focus-visible) {
-  background: rgba(200,161,90,.10); border-color: var(--accent-brass); color: var(--text);
-  box-shadow: 0 0 0 1px rgba(200,161,90,.22), 0 0 16px rgba(200,161,90,.20);
+  background: rgba(var(--brass-rgb),.10); border-color: var(--accent-brass); color: var(--text);
+  box-shadow: 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20);
 }
 
 /* Homepage: quiet links stacked (1:1, then the Alignment Call). */
@@ -706,7 +692,7 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
 .next-section {
   position: fixed; z-index: 45; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   width: 40px; height: 40px; padding: 0; display: grid; place-items: center; cursor: pointer;
-  border-radius: 50%; border: 1px solid rgba(200,161,90,.42); color: var(--accent-brass);
+  border-radius: 50%; border: 1px solid rgba(var(--brass-rgb),.42); color: var(--accent-brass);
   background: rgba(6,25,42,.5); -webkit-backdrop-filter: blur(12px) saturate(115%); backdrop-filter: blur(12px) saturate(115%);
   opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(6px);   /* hidden until site.js shows it */
   transition: opacity 300ms ease, transform 300ms ease, visibility 0s linear 300ms, border-color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
@@ -714,14 +700,14 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
 
 .next-section.is-shown { opacity: .82; visibility: visible; pointer-events: auto; transform: none; transition: opacity 300ms ease, transform 300ms ease, visibility 0s, border-color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease); }
 
-.next-section:hover { opacity: 1; border-color: rgba(200,161,90,.75); background: rgba(8,33,54,.62); }
+.next-section:hover { opacity: 1; border-color: rgba(var(--brass-rgb),.75); background: rgba(8,33,54,.62); }
 
 .next-section:focus-visible { opacity: 1; outline: 2px solid var(--accent-brass); outline-offset: 3px; }
 
 .nav-is-open .next-section, .contact-open .next-section { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .nav-mobile .btn { border: 1px solid var(--accent-brass); border-radius: 999px; }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* Small and tucked into the 20px side gutter, so it sits clear of paragraph ends. */
   .next-section { right: 2px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 26px; height: 26px; }
   .next-section svg { width: 14px; height: 14px; }
@@ -730,7 +716,7 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
   /* a soft dark veil behind text, so cloud textures never wash it out */
   main :is(p, li, dt, dd, h1, h2, h3, summary, .lede) { text-shadow: 0 0 16px rgba(5,10,24,.85), 0 1px 3px rgba(5,10,24,.7); }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .btn { padding: 11px 17px; min-height: 44px; }
 }
 @media (hover: hover) {
@@ -746,8 +732,6 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
   position: fixed; top: 0; left: 0; right: 0; box-shadow: none;
   transition: background-color 220ms ease, -webkit-backdrop-filter 220ms ease, backdrop-filter 220ms ease;
 }
-
-.site-head.is-scrolled { background: rgba(14,20,40,.985); }
 
 .site-head__inner {
   max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); height: var(--header-h);
@@ -769,33 +753,29 @@ html.js.motion-ready [data-reveal-img]:is(.editorial__media, .story__portrait) i
   text-decoration: none; min-height: 44px;
   display: flex; align-items: center; border-bottom: 1px solid transparent;
   transition: color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
-  color: rgba(247,246,242,.82);
+  color: rgba(var(--text-rgb),.82);
   font-size: var(--t-small);   /* a step below body text, so the menu doesn't compete with reading */
 }
 
-.nav__link[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); border-bottom-color: var(--accent-brass); }
+.nav__link[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent-brass); }
 
 .nav-toggle {
   border: 1px solid var(--line);
   min-height: 44px; padding: 0 16px; align-items: center; gap: 10px; border-radius: 999px; cursor: pointer;
   transition: border-color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
-  background: rgba(8,16,30,.7); border-color: rgba(200,161,90,.45); color: var(--text);
+  background: rgba(var(--night-rgb),.7); border-color: rgba(var(--brass-rgb),.45); color: var(--text);
 }
 
 .nav-toggle__bars { display: grid; gap: 2px; }
 
 .nav-toggle__bars i { display: block; height: 1.5px; transition: transform var(--motion-base) var(--ease); background: var(--accent-brass); width: 12px; }
 
-.nav-toggle[aria-expanded="true"] .nav-toggle__bars i:first-child { transform: translateY(2.75px) rotate(45deg); }
-
-.nav-toggle[aria-expanded="true"] .nav-toggle__bars i:last-child { transform: translateY(-2.75px) rotate(-45deg); }
-
 .nav-mobile {
   position: absolute; top: 100%; left: 0; right: 0;
   box-shadow: 0 12px 24px rgba(0,0,0,.35); border-top: 1px solid var(--line);
-  background: var(--ink-1); padding: 8px var(--gutter) 24px;
-  max-height: calc(100dvh - var(--header-h)); overflow-y: auto;
-  border-top-color: rgba(255,255,255,.05); background: #08101E;
+  padding: 8px var(--gutter) 24px;
+  max-height: calc(100vh - var(--header-h)); max-height: calc(100dvh - var(--header-h)); overflow-y: auto;
+  border-top-color: rgba(255,255,255,.05); background: rgb(var(--night-rgb));
   /* Phone menu: larger links with room to breathe, and a fuller button. */
   padding-top: 4px; padding-bottom: 28px;
 }
@@ -825,27 +805,19 @@ html:not(.js) .nav-toggle { display: none !important; }
   border-bottom: 1px solid var(--line); text-decoration: none;
 }
 
-.site-head, .site-head.is-scrolled {
-  background: rgba(14,20,40,.16); border-bottom: 0;
-  -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%);
-}
-
 .nav-toggle:focus-visible { border-color: var(--accent-brass); outline-color: var(--accent-brass); }
 
 /* Open: the control carries a fuller gold edge (drawn inside, so nothing
    moves); closed, it returns to rest. Hover colour only where hover is real,
    so a tap never leaves it lit. */
 .nav-toggle[aria-expanded="true"] { border-color: var(--accent-brass); box-shadow: inset 0 0 0 1px var(--accent-brass); }
-@media (hover: hover) {
-  .nav-toggle:hover { border-color: var(--accent-brass); }
-}
 
 /* The page you are on: its name in the site's gold, on a very light gold
    wash that reaches a little past the text (drawn behind; nothing moves). */
 .nav-mobile a:not(.btn)[aria-current="page"] { color: var(--accent-brass); position: relative; }
 .nav-mobile a:not(.btn)[aria-current="page"]::before {
   content: ""; position: absolute; inset: 7px -12px; z-index: -1; pointer-events: none;
-  border-radius: 12px; background: linear-gradient(90deg, rgba(200,161,90,.15), rgba(200,161,90,.03));
+  border-radius: 12px; background: linear-gradient(90deg, rgba(var(--brass-rgb),.15), rgba(var(--brass-rgb),.03));
 }
 
 /* Touch screens keep :hover "stuck" after a tap (and after Back), which
@@ -858,13 +830,8 @@ html:not(.js) .nav-toggle { display: none !important; }
 
 }
 
-.site-head.is-scrolled {
-  background: rgba(14,20,40,.32);
-  -webkit-backdrop-filter: blur(22px) saturate(120%); backdrop-filter: blur(22px) saturate(120%);
-}
-
 .site-head:has(.nav-toggle[aria-expanded="true"]) {
-  background: #08101E;
+  background: rgb(var(--night-rgb));
   /* The open mobile menu keeps a solid ground for legibility. */
 
 }
@@ -875,12 +842,19 @@ html:not(.js) .nav-toggle { display: none !important; }
 
 /* Homepage: the header starts with the name only; site.js carries the hero
    sigil up into the brand position as the page scrolls. */
-html.js .page-home .brand img { opacity: 0; }
 
-.sigil-flight {
-  position: fixed; left: 0; top: 0; z-index: 61; margin: 0; pointer-events: none;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
+/* Deer rise 4C (28 Nov): the flying deer, its glow pool, the header's small
+   picture for the last stretch, and the impressions it leaves (site.js). */
+.deer-flight {
+  position: fixed; left: 0; top: 0; z-index: 61; margin: 0; pointer-events: none; opacity: 0;
+  transform-origin: 50% 50%; will-change: transform, opacity; backface-visibility: hidden;
+}
+.deer-flight img { display: block; width: 100%; height: 100%; }
+.deer-flight img.is-glow { filter: drop-shadow(0 0 7px rgba(var(--glow-blue),.40)) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),.20)); }
+.deer-flight img.deer-flight__sm { position: absolute; inset: 0; opacity: 0; }
+.deer-flight__pool {
+  position: absolute; inset: 12%; z-index: -1; border-radius: 50%; opacity: 0; filter: blur(18px);
+  background: radial-gradient(circle, rgba(var(--glow-blue),.24) 0%, rgba(42,113,170,.14) 36%, rgba(0,0,0,0) 72%);
 }
 
 /* Homepage header: the name starts at the normal left edge (no gap kept for
@@ -895,7 +869,7 @@ html.js .page-home .brand img { opacity: 0; }
    (a fade here showed as a flash at the end of every flight). */
 /* The header pieces and the flight clone stay rendered (opacity 0) so their
    layers are already rasterised when the flight starts: no first-frame hitch. */
-.page-home .brand img, .page-home .brand__name, .sigil-flight { visibility: visible; opacity: 0; backface-visibility: hidden; }
+.page-home .brand img, .page-home .brand__name { visibility: visible; opacity: 0; backface-visibility: hidden; }
 
 /* Header brand on small screens: the name and the docked title both stay on
    one line, scaling down together with the screen width. */
@@ -919,7 +893,7 @@ html.js .page-home .brand img { opacity: 0; }
   .site-head__inner { padding: 0 32px; }
   .nav-mobile, .nav-toggle { display: none; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   html:not(.js) .site-head { position: relative; }
   .nav { display: none; }
   .nav-toggle { display: inline-flex; }
@@ -935,13 +909,10 @@ html.js .page-home .brand img { opacity: 0; }
   .nav-toggle { padding: 0; width: 44px; min-width: 44px; justify-content: center; }
   .nav-toggle [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-head.is-scrolled { background: rgba(14,20,40,.88); }
-}
 
 /* Header: the same translucent glass from the very top (no fully clear start). */
 .site-head, .site-head.is-scrolled {
-  background: rgba(14,20,40,.32);
+  background: rgba(var(--ink-rgb),.32);
   -webkit-backdrop-filter: blur(22px) saturate(120%); backdrop-filter: blur(22px) saturate(120%);
 }
 
@@ -982,7 +953,7 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
     position: fixed; top: calc(var(--header-h) + 48px); left: 24px; z-index: 40;
     width: 158px; border: 0; padding: 8px 8px 8px 0; border-radius: 12px;
     /* a soft navy backing keeps the index legible over light sections */
-    background: rgba(14,20,40,.16);   /* same glass as the header */
+    background: rgba(var(--ink-rgb),.16);   /* same glass as the header */
     -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%);
   }
   .subnav ul {
@@ -1008,16 +979,16 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
   }
   .subnav__more { display: none; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   html:not(.js) .subnav { top: 0; position: sticky; }
   .subnav {
-      background: rgba(14,20,40,.16); border-bottom: 0;   /* same glass as the header */
+      background: rgba(var(--ink-rgb),.16); border-bottom: 0;   /* same glass as the header */
       -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%);
     position: fixed; top: var(--header-h); left: 0; right: 0;
   }
   .subnav::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(200,161,90,.55) 12%, rgba(200,161,90,.55) 88%, transparent);
+    background: linear-gradient(90deg, transparent, rgba(var(--brass-rgb),.55) 12%, rgba(var(--brass-rgb),.55) 88%, transparent);
   }
   .subnav ul { gap: 8px; scroll-padding-inline: 20px 56px; padding-right: 52px; scroll-behavior: smooth; }
   .subnav.has-more ul { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
@@ -1025,42 +996,55 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
   .subnav.has-more.is-scrolled ul { -webkit-mask: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 64px), transparent); mask: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 64px), transparent); }
   .subnav a {
     min-height: 34px; padding: 0 15px; font-size: .86rem; letter-spacing: .01em;
-    color: rgba(247,246,242,.9); border-color: rgba(247,246,242,.24); background: rgba(247,246,242,.05);
+    color: rgba(var(--text-rgb),.9); border-color: rgba(var(--text-rgb),.24); background: rgba(var(--text-rgb),.05);
   }
   .subnav a[aria-current="location"] {
-    color: var(--text); border-color: var(--accent-brass); background: rgba(200,161,90,.16);
-    box-shadow: 0 0 0 1px rgba(200,161,90,.18), 0 0 14px rgba(200,161,90,.14);
+    color: var(--text); border-color: var(--accent-brass); background: rgba(var(--brass-rgb),.16);
+    box-shadow: 0 0 0 1px rgba(var(--brass-rgb),.18), 0 0 14px rgba(var(--brass-rgb),.14);
   }
 }
 
 .text-cta:is(:hover, :focus-visible), .quiet-links a:is(:hover, :focus-visible),
 .nav__link:is(:hover, :focus-visible), .nav-mobile a:not(.btn):is(:hover, :focus-visible),
-.subnav a:is(:hover, :focus-visible), .site-foot__privacy:is(:hover, :focus-visible),
+.subnav a:is(:hover, :focus-visible),
 .contact-sheet__choices a:is(:hover, :focus-visible), .session__cta:is(:hover, :focus-visible) { color: var(--accent-brass); }
 @media (hover: none) {
   .text-cta:hover:not(:focus-visible), .quiet-links a:hover:not(:focus-visible) { color: var(--text); }
 }
+/* round 6 (his note 4): links light up on hover and stay lit while the pointer rests on them: a soft
+   gold glow on the words and the arrow, and the underline turns brass */
+:is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta) {
+  transition: color var(--motion-fast) var(--ease), text-shadow var(--glow-fade) var(--ease), background-image var(--glow-fade) var(--ease);
+}
+@media (hover: hover) {
+  :is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta):hover,
+  :is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta):focus-visible {
+    text-shadow: 0 0 .3em rgba(var(--glow-gold),.55), 0 0 .9em rgba(var(--brass-rgb),.32);
+  }
+}
+.text-cta:is(:focus-visible) { text-shadow: 0 0 .3em rgba(var(--glow-gold),.55), 0 0 .9em rgba(var(--brass-rgb),.32); }
+@media (hover: hover) { .text-cta:hover { background-image: linear-gradient(var(--accent-brass), var(--accent-brass)); } }
 
-.nav-mobile a:not(.btn) { min-height: 66px; font-family: var(--sans); font-size: min(1.3rem, 5.25vw); letter-spacing: .01em; color: rgba(247,246,242,.88); }   /* a step above the header name, scaling with it */
+.nav-mobile a:not(.btn) { min-height: 66px; font-family: var(--sans); font-size: min(1.3rem, 5.25vw); letter-spacing: .01em; color: rgba(var(--text-rgb),.88); }   /* a step above the header name, scaling with it */
 
 .subnav a:is(:hover, :focus-visible) { border-color: var(--line-strong); }
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .subnav a[aria-current="location"]::before {
     content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-brass); margin-right: 8px; flex: none;
   }
   .subnav__more {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2;
       width: 30px; height: 30px; display: grid; place-items: center; padding: 0; cursor: pointer;
-      border-radius: 50%; border: 1px solid rgba(200,161,90,.55); color: var(--accent-brass);
+      border-radius: 50%; border: 1px solid rgba(var(--brass-rgb),.55); color: var(--accent-brass);
       font: inherit; font-size: 1rem; line-height: 1;
     /* Floating section nav: the "more" arrow wears the strip's own glass. */
-    background: rgba(14,20,40,.32); border-color: rgba(200,161,90,.45);
+    background: rgba(var(--ink-rgb),.32); border-color: rgba(var(--brass-rgb),.45);
     -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%);
     transition: opacity var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
   }
   .subnav:not(.has-more) .subnav__more { opacity: 0; pointer-events: none; }
-  .subnav__more:hover, .subnav__more:focus-visible { border-color: var(--accent-brass); color: var(--text); background: rgba(200,161,90,.16); }
-  .subnav__more:active { background: rgba(200,161,90,.26); }
+  .subnav__more:hover, .subnav__more:focus-visible { border-color: var(--accent-brass); color: var(--text); background: rgba(var(--brass-rgb),.16); }
+  .subnav__more:active { background: rgba(var(--brass-rgb),.26); }
   /* Section strip on narrow screens: the "more" arrow sits in its own lane at
      the right; the chips scroll (and softly fade) within the space before it. */
   .subnav.has-lane ul { margin-right: 44px; padding-right: 12px; scroll-padding-inline: 20px 12px; }
@@ -1196,7 +1180,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 :is(.bg-1, .bg-2, .bg-3, .bg-4)::before, :is(.bg-1, .bg-2, .bg-3, .bg-4)::after { transition: opacity 700ms ease; }
 
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   /* Narrower screens: copy spans the full width, so the dark veils sit a
      little firmer (the texture still reads through). */
   .bg-1 { --veil: linear-gradient(rgba(10,16,32,.52), rgba(10,16,32,.52)); }
@@ -1204,7 +1188,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
   .bg-2 { --veil: linear-gradient(rgba(8,22,44,.62), rgba(8,22,44,.62)); }
   .bg-4 { --veil: linear-gradient(rgba(8,22,44,.46), rgba(8,22,44,.46)); }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* Mobile fields: each family framed a little differently, and a veil that
      is firmer down the reading column and lighter at the edges, so the
      mineral texture shows around the copy. */
@@ -1331,7 +1315,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
      upward rather than re-centring the same crop. */
   .bg-pos-bottom { background-position: 0 0, 50% 100%; }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   /* Groups: the concentric container diagram on every screen size. */
   .field-svg { width: min(100%, 320px); }
   .field-svg text { font-size: 21px; letter-spacing: .02em; }
@@ -1442,7 +1426,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
   #scope [data-static-desktop] > summary .accordion__label { display: inline; color: var(--accent-brass); }
   #scope .accordion > .accordion__body, #scope .accordion__body .muted { margin-inline: auto; text-align: center; justify-items: center; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   .chapter__more .accordion__body { padding-bottom: 22px; }
 }
 
@@ -1451,7 +1435,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
    ========================================================================== */
 .facts { margin: 0; display: grid; gap: var(--s-2); }
 
-.facts dt { color: var(--muted); font-size: var(--t-small); letter-spacing: .06em; text-transform: uppercase; }
+.facts dt { color: #C6CEDF; font-size: var(--t-small); letter-spacing: .06em; text-transform: uppercase; }
 
 .facts dd { margin: 2px 0 0; color: var(--text); }
 
@@ -1539,7 +1523,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 .metrics--row { border-top: 0; gap: var(--s-3); grid-template-columns: 1fr; }
 
-.metrics--row .metric { grid-column: auto; grid-template-columns: 1fr; align-items: start; align-content: start; gap: 6px; border-bottom: 0; border-top: 1px solid var(--line); padding-top: var(--s-2); border-top-color: var(--line); }
+.metrics--row .metric { grid-column: auto; grid-template-columns: 1fr; align-items: start; align-content: start; gap: 6px; border-bottom: 0; border-top: 1px solid var(--line); padding-top: var(--s-2); }
 
 .values { color: var(--muted); }
 
@@ -1558,8 +1542,6 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 .session__status { color: var(--accent); font-size: var(--t-small); }
 
 .session__cta { color: var(--text); text-decoration: none; justify-self: start; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
-
-.session__cta span[aria-hidden] { color: var(--accent); }
 
 /* Meet Vinay: quiet evidence beneath the person, not a stats dashboard. */
 .evidence {
@@ -1588,12 +1570,6 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 .doorway-list a > .area-icon { grid-row: span 2; }
 
-.doorway-list a:hover, .doorway-list a:focus-visible { background: linear-gradient(90deg, rgba(93,184,240,.06), transparent 70%); }
-
-
-.doorway-list, .summary-list { border-top-color: var(--line); }
-
-.doorway-list a, .summary-list li { border-bottom-color: var(--line); }
 
 .evidence dt, .metric dt { color: var(--accent-brass); }
 
@@ -1609,7 +1585,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 /* Group rows (homepage summary + Groups page): one shared layout; the
    arrow is absolutely placed, so it never affects the centring. */
-.icon-row:has(> .icon-box), .summary-list li > a { grid-template-columns: var(--icon-box) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+:is(.icon-row:has(> .icon-box)), .summary-list li > a { grid-template-columns: var(--icon-box) minmax(0, 1fr); column-gap: 18px; align-items: center; }
 
 .icon-row > .icon-box.icon-box, .summary-list .icon-box.icon-box { grid-row: span 2; width: var(--icon-box); height: var(--icon-box); }
 
@@ -1620,15 +1596,15 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 
 /* Icon vibrancy: one treatment for every icon on the site, glowing in its own colour. */
 :is(img[src*="icon-mind"], img[src*="icon-breath"], img[src*="breathwork-icon"], img[src*="listening-temples"], .summary-list .icon:not(.icon--gold)) {
-  filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(93,184,240,.44)) drop-shadow(0 0 12px rgba(93,184,240,.24));
+  filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(var(--glow-blue),.44)) drop-shadow(0 0 12px rgba(var(--glow-blue),.24));
 }
 
 :is(img[src*="icon-body"], img[src*="bodywork-icon"], img[src*="icon-emotion"], img[src*="icon-action"], img[src*="conscious-dance"], .icon--gold) {
-  filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.44)) drop-shadow(0 0 12px rgba(200,161,90,.24));
+  filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(var(--brass-rgb),.44)) drop-shadow(0 0 12px rgba(var(--brass-rgb),.24));
 }
 
 /* Shadow Work is gold and blue art: the same glow, one of each colour. */
-img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(200,161,90,.44)) drop-shadow(0 0 12px rgba(93,184,240,.24)); }
+img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(var(--brass-rgb),.44)) drop-shadow(0 0 12px rgba(var(--glow-blue),.24)); }
 
 .offering__name .icon-box.icon-box { margin: 0; }   /* sits inline before the name */
 /* Homepage group rows: icons at the same presence as the five areas
@@ -1638,10 +1614,10 @@ img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shado
 /* Hover/focus highlight in each item's own accent: gold for gold icons
    (Body, Emotion, Action, Conscious Dance, Experience Design), blue for
    blue ones (Mind, Breath, Group Experiences, Collaboration, ...). */
-:is(.doorway-list a, .summary-list li > a, .areas a) { --hl: var(--emphasis-blue); --hl-rgb: 93,184,240; }
+:is(.doorway-list a, .summary-list li > a, .areas a) { --hl: var(--emphasis-blue); --hl-rgb: var(--glow-blue); }
 
 :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)) {
-  --hl: var(--accent-brass); --hl-rgb: 200,161,90;
+  --hl: var(--accent-brass); --hl-rgb: var(--brass-rgb);
 }
 
 :is(.doorway-list a, .summary-list li > a):is(:hover, :focus-visible) { background: linear-gradient(90deg, rgba(var(--hl-rgb), .12), rgba(var(--hl-rgb), .04) 55%, transparent 85%); }
@@ -1656,9 +1632,9 @@ img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shado
 
 .areas .icon-box.icon-box { width: var(--node); height: var(--node); }
 
-.areas .area-icon[src*="icon-mind"], .areas .area-icon[src*="icon-breath"] { filter: drop-shadow(0 0 5px rgba(93,184,240,.28)); }
+.areas .area-icon[src*="icon-mind"], .areas .area-icon[src*="icon-breath"] { filter: drop-shadow(0 0 5px rgba(var(--glow-blue),.28)); }
 
-.areas .area-icon:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"]) { filter: drop-shadow(0 0 5px rgba(200,161,90,.28)); }
+.areas .area-icon:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"]) { filter: drop-shadow(0 0 5px rgba(var(--brass-rgb),.28)); }
 
 /* The Work (homepage): the three ways of working, three equal centred
    columns on phones and up; rows with a leading icon only on very narrow
@@ -1667,19 +1643,19 @@ img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shado
 .pathways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; --pw-icon: clamp(52px, 15vw, 72px); }
 .pathways li { display: grid; }   /* equal-height items in a row */
 .pathways__item {
-  --hl: var(--accent-brass); --hl-rgb: 200,161,90;
+  --hl: var(--accent-brass); --hl-rgb: var(--brass-rgb);
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: min-content; justify-items: center; align-content: start; row-gap: 6px; text-align: center;
-  padding: 18px 6px 46px; border: 1px solid var(--line); border-radius: 14px; background: rgba(14,20,40,.28);
+  padding: 18px 6px 46px; border: 1px solid var(--line); border-radius: 14px; background: rgba(var(--ink-rgb),.28);
   color: var(--text); text-decoration: none;
   transition: background-color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
 }
-.pathways__item--blue { --hl: var(--emphasis-blue); --hl-rgb: 93,184,240; }
+.pathways__item--blue { --hl: var(--emphasis-blue); --hl-rgb: var(--glow-blue); }
 .pathways__icon { width: var(--pw-icon); height: var(--pw-icon); object-fit: contain; margin-bottom: 4px; }
 .pathways__name { font-family: var(--serif); font-size: clamp(1.05rem, 4.6vw, 1.35rem); line-height: 1.1; text-wrap: balance; transition: color var(--motion-fast) var(--ease); }
 .pathways__line { color: var(--muted); font-size: clamp(.95rem, 3.3vw, 1rem); line-height: 1.45; }
 .pathways__line > span { display: block; text-wrap: balance; }   /* one sentence per line */
 .pathways__arrow { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); }
-.pathways__item:is(:hover, :focus-visible) { border-color: rgba(var(--hl-rgb), .5); background: linear-gradient(180deg, rgba(var(--hl-rgb), .10), rgba(var(--hl-rgb), .03) 60%, rgba(14,20,40,.28)); }
+.pathways__item:is(:hover, :focus-visible) { background: linear-gradient(180deg, rgba(var(--hl-rgb), .10), rgba(var(--hl-rgb), .03) 60%, rgba(var(--ink-rgb),.28)); }
 .pathways__item:is(:hover, :focus-visible) .pathways__name { color: var(--hl); }
 .pathways__item:is(:hover, :focus-visible) .pathways__arrow { background-color: var(--hl); transform: translateX(calc(-50% + 3px)); }
 .pathways__item:focus-visible { outline-color: var(--hl); }
@@ -1706,7 +1682,7 @@ img[src*="shadow-work-icon"] { filter: brightness(1.12) saturate(1.3) drop-shado
    description in one panel area below the row (one at a time, site.js 3c).
    Without JS every description simply shows. */
 button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
-.pathways__item[aria-expanded="true"] { border-color: rgba(var(--hl-rgb), .6); background: linear-gradient(180deg, rgba(var(--hl-rgb), .12), rgba(var(--hl-rgb), .04) 60%, rgba(14,20,40,.28)); }
+.pathways__item[aria-expanded="true"] { border-color: rgba(var(--hl-rgb), .6); background: linear-gradient(180deg, rgba(var(--hl-rgb), .12), rgba(var(--hl-rgb), .04) 60%, rgba(var(--ink-rgb),.28)); }
 .pathways__item[aria-expanded="true"] .pathways__name { color: var(--hl); }
 .pathways__item:is(:hover, :focus-visible, [aria-expanded="true"]) .pathways__blue { color: var(--emphasis-blue); }   /* Shadow gold, Work blue */
 .pathways__arrow--down,
@@ -1758,7 +1734,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
   .metrics--row { grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 769px) {
-  .icon-row:has(> .icon-box), .summary-list li > a { column-gap: 26px; }
+  :is(.icon-row:has(> .icon-box)), .summary-list li > a { column-gap: 26px; }
 }
 @media (min-width: 860px) {
   .doorway-list, .summary-list { --tile-arrow-inset: 48px; }
@@ -1768,7 +1744,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
      side, so it sits at the midpoint between icon and description. */
   .doorway-list a,
   .summary-list li > a,
-  .icon-row:has(> .icon-box) {
+  :is(.icon-row:has(> .icon-box)) {
     align-items: center;
   }
   .doorway-list a > .area-icon, .summary-list .icon-box.icon-box, .icon-row > .icon-box.icon-box { grid-row: 1; grid-column: 1; }
@@ -1778,7 +1754,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
      description follows closer behind it. */
      /* Wide screens, all icon rows: the label sits just after the icon and the
      description follows close behind (no centred label column). */
-  .summary-list li > a, .icon-row:has(> .icon-box) { grid-template-columns: var(--icon-box) 13rem minmax(0, 1fr); column-gap: 24px; }
+  .summary-list li > a, :is(.icon-row:has(> .icon-box)) { grid-template-columns: var(--icon-box) 13rem minmax(0, 1fr); column-gap: 24px; }
   .summary-list li > a > h3:not(.icon), .icon-row > .accordion__title:not(.icon) { justify-self: start; text-align: left; }
   .page-home .doorway-list a { grid-template-columns: var(--icon-box) minmax(0, 1fr); column-gap: 28px; row-gap: 2px; align-items: center; }
   .page-home .doorway-list a > .area-icon { grid-row: 1 / span 2; grid-column: 1; }
@@ -1788,11 +1764,11 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
 @media (min-width: 900px) {
   .call__intro .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); }
 }
-@media (max-width: 719px) {
+@media (max-width: 719.98px) {
   .metrics--row { gap: 0; }
   .metrics--row .metric { padding: 14px 0; }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .doorway-list, .summary-list { --tile-arrow-inset: 24px; }
 }
 @media (max-width: 339px) {
@@ -1836,7 +1812,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
 .choice input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
 
 .finput {
-  min-height: 48px; padding: 10px 12px; background: rgba(14,20,40,.42);
+  min-height: 48px; padding: 10px 12px; background: rgba(var(--ink-rgb),.42);
   border: 1px solid var(--line); border-radius: 12px; color: var(--text); width: 100%;
   transition: border-color var(--motion-fast) var(--ease);
 }
@@ -1851,7 +1827,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 
 .ffield { display: grid; gap: 6px; }
 
-.fhint { color: var(--muted); font-size: var(--t-small); }
+.fhint { color: #C6CEDF; font-size: var(--t-small); }
 
 /* Before you begin (alignment.html): inline Privacy and Scope accordions. */
 .before-begin { display: grid; gap: var(--s-1); }
@@ -1922,8 +1898,6 @@ textarea.finput { min-height: 112px; resize: vertical; }
   border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: var(--t-sub);
 }
 
-.contact-sheet__choices a span[aria-hidden] { color: var(--accent); transition: transform var(--motion-fast) var(--ease); }
-
 /* Arrows: the production arrow, drawn through a mask so it can take brass
    at rest and cyan on interaction. The arrow glyph stays in the markup. */
 .btn span[aria-hidden], .text-cta span[aria-hidden], .doorway-list__arrow, .summary-list__arrow, .pathways__arrow,
@@ -1931,15 +1905,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
   display: inline-block; width: 20px; height: 8px; flex: none; font-size: 0; line-height: 0; color: transparent;
   background: var(--accent-brass);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5H24M20 1.2L24 5L20 8.8'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5H24M20 1.2L24 5L20 8.8'/%3E%3C/svg%3E") center / contain no-repeat;   /* arrow-right.svg, redrawn at its proportions for small sizes */
-  transition: transform var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
 }
-
-.btn:hover span[aria-hidden], .btn:focus-visible span[aria-hidden],
-.text-cta:hover span[aria-hidden], .text-cta:focus-visible span[aria-hidden],
-.doorway-list a:hover .doorway-list__arrow, .doorway-list a:focus-visible .doorway-list__arrow,
-.summary-list a:hover .summary-list__arrow, .summary-list a:focus-visible .summary-list__arrow,
-.contact-sheet__choices a:hover span[aria-hidden], .contact-sheet__choices a:focus-visible span[aria-hidden],
-.nav-mobile a:hover span:last-child, .nav-mobile a:focus-visible span:last-child { background-color: var(--accent); }
 
 .btn:is(:hover, :focus-visible) span[aria-hidden],
 .text-cta:is(:hover, :focus-visible) span[aria-hidden],
@@ -1959,7 +1925,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 .contact-sheet__choices li:last-child a { border-bottom: 0; }
 
 .contact-sheet__q:focus { outline: none; }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   /* Phones: a bottom sheet. */
   .contact-sheet { inset: auto 0 0 0; width: 100%; transform: translate3d(0, 24px, 0); }
   .contact-sheet__panel { border-bottom: 0; padding: 22px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px)); }
@@ -1971,45 +1937,19 @@ textarea.finput { min-height: 112px; resize: vertical; }
    Footer
    ========================================================================== */
 .site-foot {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 24px;
-  min-height: 84px; padding: 8px max(var(--gutter), calc((100% - 1440px) / 2 + 32px));
-  color: var(--muted); font-size: var(--t-small);
-  background: url("../vinay-brand-assets/footer-dark-primary-desktop.webp") 50% 50% / cover no-repeat #0A1222;
-  position: relative;
+  grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 24px;
 }
-
-.site-foot__copy { justify-self: start; }
-
-.site-foot__privacy { justify-self: end; color: var(--muted); text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
-
-.site-foot__brand { display: grid; justify-items: center; gap: 2px; text-align: center; }
-
-.site-foot__brand p { font-family: var(--serif); font-size: .92rem; line-height: 1.2; color: var(--text); }
 
 /* Homepage header, docked state: [sigil] Welcoming all of Life. replaces the
    name (site.js flies both in from the hero). */
    /* Homepage footer: just the copyright and Privacy & Scope. */
-.page-home .site-foot__brand { display: none; }
 
 .page-home .site-foot { grid-template-columns: 1fr 1fr; }
 
-/* Footer on very narrow screens: the privacy link may wrap rather than spill
-   past the edge; on the homepage (no centre mark) it simply has the room. */
-.page-home .site-foot__copy, .page-home .site-foot__privacy { max-width: none; }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   .site-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    min-height: 66px; padding: 10px; font-size: 9px; line-height: 1.1;
-    background-image: url("../vinay-brand-assets/footer-dark-primary-mobile.webp");
+    align-items: center; justify-content: space-between; gap: 8px;
   }
-  .site-foot__copy, .site-foot__privacy { position: relative; z-index: 1; min-height: 0; max-width: calc(50% - 64px); }
-  .site-foot__privacy { text-align: right; white-space: nowrap; }
-  /* The sigil and phrase sit at the true centre of the viewport. */
-  .site-foot__brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); gap: 2px; white-space: nowrap; }
-  .site-foot__brand p { font-size: 10px; line-height: 1.1; }
-}
-@media (max-width: 300px) {
-  .site-foot__privacy { white-space: normal; }
 }
 
 /* ==========================================================================
@@ -2042,14 +1982,13 @@ textarea.finput { min-height: 112px; resize: vertical; }
 
 .hero-sigil-wrap::before {   /* a glow that needs no blend mode: a soft radial pool behind the sigil */
   content: ""; position: absolute; inset: 12%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(circle, rgba(93,184,240,.24) 0%, rgba(42,113,170,.14) 36%, rgba(0,0,0,0) 72%);
+  background: radial-gradient(circle, rgba(var(--glow-blue),.24) 0%, rgba(42,113,170,.14) 36%, rgba(0,0,0,0) 72%);
   filter: blur(18px);
   opacity: var(--glow-o, 1);
 }
 
-.home-hero__sigil { display: block; width: clamp(208px, min(72vw, 47vh), 475px); filter: drop-shadow(0 0 7px rgba(93,184,240,.40)) drop-shadow(0 0 18px rgba(42,145,220,.20)); }
+.home-hero__sigil { display: block; width: clamp(208px, min(72vw, 47vh), 475px); filter: drop-shadow(0 0 7px rgba(var(--glow-blue),.40)) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),.20)); }
 
-.sigil-flight { filter: none; }   /* plain while flying: the glow filter cost a frame on Safari */
 
 /* Kauyumari, the paused doorway in the hero sigil: its rules are in
    kauyumari.css, loaded by site.js only when the doorway is switched on. */
@@ -2096,7 +2035,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 /* Why now: two short columns, changing and calling, each with the triad's gold rule. */
 .why-now__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) clamp(24px, 5vw, 64px); width: 100%; margin-top: var(--s-1); }
 .why-now__split > div { display: grid; gap: 10px; align-content: start; }
-@media (max-width: 599px) { .why-now__split { grid-template-columns: 1fr; } }
+@media (max-width: 599.98px) { .why-now__split { grid-template-columns: 1fr; } }
 
 /* Phones: a calmer square crop on the faces and hands; wide: the natural 4:5. */
 .editorial__media--person img { width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -2143,7 +2082,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 
 .editorial__media img, .story__portrait img { border-radius: 20px; }
 
-.editorial__media--person img, .story__portrait img { border: 1px solid rgba(200,161,90,.3); }
+.editorial__media--person img, .story__portrait img { border: 1px solid rgba(var(--brass-rgb),.3); }
 
 /* 1:1 opening statements share the Where we begin scale. */
 .page-hero .begin__statements { margin-top: 0; }
@@ -2156,17 +2095,20 @@ textarea.finput { min-height: 112px; resize: vertical; }
 
 /* Gillius has no bold-italic file, so the bold is synthesised from the
    italic and given a fine stroke to read clearly as bold. */
-.home-hero__trio .trio-word { font-style: italic; font-synthesis: weight style; -webkit-text-stroke: .45px currentColor; font-weight: 400; -webkit-text-stroke: 0; text-shadow: none; }
+.home-hero__trio .trio-word { font-style: italic; font-synthesis: weight style; font-weight: 400; -webkit-text-stroke: 0; text-shadow: none; }
 
 .hero-strong { font-weight: 600; }
 
 .hero-gold { color: var(--accent-brass); font-style: normal; }
+/* round 6 (his note 3): at hero size the brass reads duller than the small italic gold words further down
+   (their breath shine covers more of each word); the hero takes the brand's lighter action gold */
+.home-hero .hero-gold { color: rgb(var(--glow-gold)); }
 
 .areas a:is(:hover, :focus-visible) .areas__node { border-color: var(--hl); box-shadow: 0 0 0 4px rgba(var(--hl-rgb), .08), 0 0 22px rgba(var(--hl-rgb), .26); }
 
 main > .home-hero:first-child { padding-top: calc(clamp(2.5rem, 7vw, 4rem) + var(--header-h)); }
 
-.areas__word { font-family: var(--serif); font-size: 1.08rem; line-height: 1.2; color: rgba(247,246,242,.82); white-space: nowrap; }
+.areas__word { font-family: var(--serif); font-size: 1.08rem; line-height: 1.2; color: rgba(var(--text-rgb),.82); white-space: nowrap; }
 
 .areas::before {   /* the ethereal movement, through the icon centres */
   content: ""; display: block; position: absolute; z-index: -1; pointer-events: none;
@@ -2238,7 +2180,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
      is square; phones already use a square crop). */
   #meet-vinay .editorial__media--person img { aspect-ratio: 4 / 5; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   .home-hero.bg-1 { background-position: 0 0, 50% 50%; --veil: linear-gradient(rgba(10,16,32,.64), rgba(10,16,32,.64)); --img: url("../vinay-brand-assets/hero-home-mobile-v2.webp"); }   /* the hero keeps its own framing */
   /* Homepage hero on phones: its own portrait artwork. */
   .areas { --areas-img: url("../vinay-brand-assets/ethereal-movement-mobile.webp"); }
@@ -2247,7 +2189,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   #meet-vinay .editorial__head { margin-bottom: 13px; }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .areas__label { font-size: .95rem; letter-spacing: 0; text-transform: none; margin-top: 4px; }   /* sentence case fits five across at a readable size */
   .begin__statements--wide p { max-width: none; font-size: clamp(1.6rem, 6.9vw, 2.55rem); }
   .home-hero__inner { transform: translateY(-28px); }
@@ -2256,7 +2198,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 /* Five-area overview (homepage + 1:1 "What is the work?"): icon, label, one
    word, all on one connected movement. */
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .areas { --node: min(56px, calc((100vw - 2 * var(--gutter, 16px)) / 5 - 4px)); margin-top: calc(40px - var(--s-3)); margin-bottom: calc(30px - var(--s-3)); }
   .areas__word { font-size: .95rem; }
   /* "My name is Vinay Swaminathan." sized for one line on any phone; it
@@ -2275,7 +2217,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
    Approach: principles, FACE, graphics
    ========================================================================== */
 .quad {
-  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--line); max-width: 760px;
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px;
   /* Approach: Where change begins — a dark-blue, see-through box. */
   box-shadow: none;
   /* Approach "Where change begins": no fill, a quiet outline like the FACE box. */
@@ -2293,7 +2235,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 .pair { display: grid; gap: var(--s-4); }
 
-.pair__item { display: grid; gap: var(--s-1); align-content: start; border-top: 1px solid var(--line); padding-top: var(--s-3); position: relative; border-top-color: var(--line); }
+.pair__item { display: grid; gap: var(--s-1); align-content: start; border-top: 1px solid var(--line); padding-top: var(--s-3); position: relative; }
 
 .wheel { display: block; width: 100%; max-width: 480px; margin: 0 auto; overflow: visible; }
 
@@ -2350,11 +2292,11 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 .face__rail::before {   /* the thread the four letters sit on */
   content: ""; position: absolute; top: 50%; left: 32px; right: 32px; height: 1px; transform: translateY(-50%);
-  background: linear-gradient(90deg, rgba(200,161,90,.45), rgba(93,184,240,.45));
+  background: linear-gradient(90deg, rgba(var(--brass-rgb),.45), rgba(var(--glow-blue),.45));
 }
 
 .face__btn {
-  --c: var(--emphasis-blue); --c-soft: rgba(93,184,240,.35); --c-glow: rgba(93,184,240,.38);
+  --c: var(--emphasis-blue); --c-soft: rgba(var(--glow-blue),.35); --c-glow: rgba(var(--glow-blue),.38);
   position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%; cursor: pointer;
   display: grid; place-items: center;
   font-family: var(--serif); font-size: 1.85rem; line-height: 1; color: var(--c);
@@ -2362,7 +2304,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
 }
 
-.face__btn--gold { --c: var(--accent-brass); --c-soft: rgba(200,161,90,.38); --c-glow: rgba(200,161,90,.36); }
+.face__btn--gold { --c: var(--accent-brass); --c-soft: rgba(var(--brass-rgb),.38); --c-glow: rgba(var(--brass-rgb),.36); }
 
 .face__btn:hover { border-color: var(--c); }
 
@@ -2374,7 +2316,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   position: absolute; top: calc(100% + 8px); left: 50%; z-index: 2;
   padding: 4px 10px; border-radius: 999px; white-space: nowrap;
   font-family: var(--sans); font-size: var(--t-small); letter-spacing: .14em; text-transform: uppercase; color: var(--text);
-  background: rgba(8,16,30,.92); border: 1px solid var(--c-soft);
+  background: rgba(var(--night-rgb),.92); border: 1px solid var(--c-soft);
   opacity: 0; transform: translate(-50%, -4px); pointer-events: none;
   transition: opacity var(--motion-fast) var(--ease), transform var(--motion-fast) var(--ease);
 }
@@ -2396,19 +2338,19 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 .quad > div:nth-child(-n+2) { border-bottom: 1px solid rgba(242,240,234,.18); }
 
-.net__web { fill: none; stroke: #5DB8F0; stroke-opacity: .3; stroke-width: .8; }
+.net__web { fill: none; stroke: rgb(var(--glow-blue)); stroke-opacity: .3; stroke-width: .8; }
 
 .net__route { fill: none; stroke: var(--accent-brass); stroke-opacity: .38; stroke-width: 1; }
 
-.net__dots circle { fill: #5DB8F0; fill-opacity: .6; }
+.net__dots circle { fill: rgb(var(--glow-blue)); fill-opacity: .6; }
 
-.net__ring { fill: #08182B; stroke: #5DB8F0; stroke-opacity: .75; stroke-width: 1; }
+.net__ring { fill: #08182B; stroke: rgb(var(--glow-blue)); stroke-opacity: .75; stroke-width: 1; }
 
 .net__ring--gold { stroke: var(--accent-brass); stroke-opacity: 1; stroke-width: 1.2; }
 
 .net__halo, .net__sig { fill: none; opacity: 0; }
 
-.net__halo { stroke: #5DB8F0; stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: net-halo 7.5s ease-out var(--d) infinite both; }
+.net__halo { stroke: rgb(var(--glow-blue)); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: net-halo 7.5s ease-out var(--d) infinite both; }
 
 .net__halo--gold { stroke: var(--accent-brass); }
 
@@ -2441,19 +2383,19 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   }
   .pair > .pair__item { grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--s-1); }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* phones and small tablets: the left rail, panel to the right */
   .face__hint { text-align: left; }
   .face.is-js .face__layout { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: stretch; justify-items: stretch; }
   .face.is-js .face__panels { align-self: center; width: 100%; max-width: none; }
   .face__rail { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; padding-block: 4px; }
-  .face__rail::before { top: 10px; bottom: 10px; left: 50%; right: auto; width: 1px; height: auto; transform: translateX(-50%); background: linear-gradient(rgba(200,161,90,.45), rgba(93,184,240,.45)); }
+  .face__rail::before { top: 10px; bottom: 10px; left: 50%; right: auto; width: 1px; height: auto; transform: translateX(-50%); background: linear-gradient(rgba(var(--brass-rgb),.45), rgba(var(--glow-blue),.45)); }
   .face__btn { width: 48px; height: 48px; font-size: 1.45rem; }
   .face__tip { display: none; }
   .face.is-js .face__panel { padding: 18px 16px 20px; }
   .face__panel h3 { font-size: clamp(1.2rem, 5vw, 1.4rem); }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .face-note { max-width: 90%; font-size: .96rem; }
   .face-note::before { width: 38px; }
   .field-svg .fx-l { transform: translateX(-22px); }
@@ -2469,9 +2411,6 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   .net__sig--gold { opacity: .6; }
   .net__halo { animation: none !important; opacity: 0; }
   .mv__line--gold { animation: none !important; stroke-dasharray: none; opacity: .75; }
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .quad > div { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 }
 
 .quad > div { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -2542,7 +2481,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   .offering__head > * { grid-column: 1; }
   .offering__meta { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   #scope.section { padding-bottom: 72px; }
 }
 
@@ -2550,7 +2489,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 @media (min-width: 769px) {
   #scope.section { padding-top: calc(var(--section-y) - 10px); }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* The privacy notice's #scope keeps the standard top space (the 1:1
      page's tighter #scope rule is for its Scope & Suitability close). */
   #scope.section:not(:has(> .scope)) { padding-top: max(var(--section-y), calc(var(--th2) + 6px)); }
@@ -2634,22 +2573,22 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   .story__grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); column-gap: var(--s-5); }
   .story__portrait img { aspect-ratio: 778 / 1100; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   .chapter { gap: 6px; padding-top: 0; border-top: 0; }
   .chapter::before { display: none; }
   .chapter__more { margin-top: 10px; }
   .chapter__more > summary { min-height: 40px; padding: 4px 0; }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .accordion > summary { min-height: 48px; padding: 12px 0; }
 }
-@media (max-width: 768px) {
-  .story-chapters:has(+ .story-chapters), .story-chapters + .story-chapters { --th: 32px; }
+@media (max-width: 768.98px) {
+  :is(.story-chapters:has(+ .story-chapters)), .story-chapters + .story-chapters { --th: 32px; }
   .vision.section { padding-bottom: 72px; }
 }
 
 .vision.section { padding-top: 36px; }   /* the whole vision block sits a little lower */
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   .chapters__bridge.story-heading { margin-top: -12px; }
   /* Vision opens below a V2 transition: copy clears it. */
   .vision.section.t-v2 { padding-top: max(var(--section-y), calc(52px + 6px)); }
@@ -2663,7 +2602,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 @container (min-width: 800px) {
   #matters .editorial--hero .editorial__media--person { min-height: 440px; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768.98px) {
   /* Story Vision on phones: the group sits just above the middle of its
      section (its centre ~43% down): centred within the reserved block, with
      a little more room kept below than above. */
@@ -2676,7 +2615,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
    tall as the rest of the screen: the words at their natural size, the
    photograph in the height that is left. Photographs are cropped from the
    bottom only: the top of each picture always shows. */
-@media (max-width: 859px) {
+@media (max-width: 859.98px) {
   /* Story: two columns from 860px. The frame's foot sits just below the
      seated figure (62% down the picture, which is width-fitted at
      1280/778), so the rock is cropped and a little of the top too. */
@@ -2689,8 +2628,8 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   /* Tighter opening lines, so the photograph has more room. */
   #path .story__present { gap: 12px; }
 }
-@media (max-width: 1099px) {
-  @container (max-width: 799px) {
+@media (max-width: 1099.98px) {
+  @container (max-width: 799.98px) {
     /* Background: two columns once its content is 800px wide. */
     #matters .editorial--hero {
       display: grid; grid-template-rows: auto minmax(110px, 1fr); align-content: start; gap: 28px;
@@ -2704,14 +2643,14 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
     }
   }
 }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .story-heading.story-heading { font-size: clamp(2rem, 8vw, 2.5rem); }
 }
 
 /* Story close: the bridge line quieter and nearer the chapters; the vision
    rises toward it, with room before the footer. */
 .chapters__bridge.story-heading { font-size: clamp(1.3rem, 1.8vw, 1.65rem); }
-@media (max-width: 599px) {
+@media (max-width: 599.98px) {
   .chapters__bridge.story-heading { font-size: clamp(1.2rem, 5vw, 1.4rem); }
 }
 
@@ -2722,7 +2661,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 /* 1 Signal colour: brass marks what you can tap. Text links carry a brass
    rule, matching the buttons' brass border. */
-.text-cta { background-image: linear-gradient(rgba(200,161,90,.6), rgba(200,161,90,.6)); }
+.text-cta { background-image: linear-gradient(rgba(var(--brass-rgb),.6), rgba(var(--brass-rgb),.6)); }
 
 /* 3 Fewer in-between sizes: subtitles take the heading size and item titles
    the lede size, leaving hero / display / heading / lede / body / small. */
@@ -2733,7 +2672,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 
 
 /* Phones and tablets: the section bar slides away while reading down and returns on scroll up (site.js toggles .is-tucked). */
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   .js .subnav { transition: transform 240ms var(--ease), opacity 240ms var(--ease); }
   .js .subnav.is-tucked { transform: translateY(-100%); opacity: 0; pointer-events: none; }
 }
@@ -2743,19 +2682,813 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 .form--steps [hidden] { display: none !important; }
 .form--steps .flabel, .form--steps legend { font-family: var(--serif); font-size: var(--t-lede); line-height: 1.3; }
 .steps-head { display: grid; gap: 8px; }
-.steps-count { margin: 0; font-size: var(--t-small); color: var(--muted); }
-.steps-bar { height: 3px; background: rgba(247,246,242,.14); border-radius: 3px; overflow: hidden; }
+.steps-count { margin: 0; font-size: var(--t-small); color: #D4DAE7; }
+.steps-bar { height: 3px; background: rgba(var(--text-rgb),.14); border-radius: 3px; overflow: hidden; }
 .steps-bar i { display: block; height: 100%; width: 0; background: var(--accent-brass); transition: width 300ms var(--ease); }
 .steps-nav { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { .steps-bar i { transition: none; } }
 
 /* Home copy round (27 Nov): quiet header CTA, Quiet Touch note, readable footer links */
-.nav__cta.btn--outline, .nav-mobile .btn--outline { background: transparent; border-color: rgba(200,161,90,.45); font-size: var(--t-small); }
+.nav__cta.btn--outline, .nav-mobile .btn--outline { background: transparent; border-color: rgba(var(--brass-rgb),.45); font-size: var(--t-small); }
 .nav-mobile .btn--outline { font-size: 1.1rem; }
 .doorway-list__sub { display: block; font-size: .8em; opacity: .75; margin-top: 2px; }
-.site-foot__links { justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px; }
-.page-home .site-foot { font-size: 13px; }
-@media (max-width: 768px) {
-  .page-home .site-foot { font-size: 13px; line-height: 1.3; flex-wrap: wrap; }
-  .page-home .site-foot__links { max-width: none; }
+@media (max-width: 768.98px) {
+  .page-home .site-foot { flex-wrap: wrap; }
+}
+/* Closing welcome: centred over the faint sigil watermark, as in the Story vision band */
+.welcome { text-align: center; }
+.welcome .stack { justify-items: center; }
+
+/* ==========================================================================
+   BEACON MOTION (step one, 27 Nov 2026). Motion only: everything above this
+   block is the live stylesheet unchanged. Agreed direction: round 4, take 2
+   of "One breath" (refinements/2026-11-27-beacon-r2/DIRECTION.md).
+   Two movers: the breath (one 11 s clock, 5.5 s in and 5.5 s out) and the
+   visitor's scroll (assets/js/beacon.js). Every hidden or moved state lives
+   under html.bc, which the head script sets only when motion is welcome and
+   drops again, at once, if beacon.js fails or is over 0.6 s late
+   (html.bc-whole). Reduced motion is honoured in CSS alone, at the end.
+   ========================================================================== */
+:root { --bc-breath: calc(var(--glow-idle) * 2); --bc-curve: var(--glow-curve); }
+@keyframes bc-breath { 0%, 100% { opacity: .3; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
+@keyframes bc-swell { 0%, 100% { transform: scale(.9); } 50% { transform: scale(1.12); } }
+@keyframes bc-point-wait { from { transform: scale(.07); } to { transform: scale(.12); } }
+@keyframes bc-point-open { from { opacity: 1; transform: scale(.095); } to { opacity: 0; transform: scale(.95); } }
+
+/* ---- the header sigil breathes on the same clock, on every page --------- */
+html.bc .brand { position: relative; }
+
+/* ---- home: the light at the sun on the deer's brow ---------------------- */
+/* 50% across, 53.64% down the drawing. Hidden without the script. */
+.bc-sun { display: none; }
+html.bc .bc-sun { display: block; position: absolute; z-index: -1; left: 50%; top: 53.64%; width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+html.bc .bc-sun i { position: absolute; inset: 0; border-radius: 50%; display: block; }
+html.bc .bc-sun__gate { opacity: 0; transition: opacity 700ms var(--ease-image); }
+html.bc .bc-sun__halo { inset: -8% !important; background: radial-gradient(circle, rgba(170,226,255,.52) 0%, rgba(var(--glow-blue),.28) 20%, rgba(var(--deep-blue-rgb),.11) 44%, rgba(0,0,0,0) 68%);
+  animation: bc-breath var(--bc-breath) var(--bc-curve) infinite; }
+html.bc .bc-sun__point { opacity: 0; background: radial-gradient(circle, rgba(232,246,255,.98) 0%, rgba(150,214,250,.62) 6%, rgba(var(--glow-blue),.26) 16%, rgba(var(--deep-blue-rgb),.1) 32%, rgba(0,0,0,0) 62%); transform: scale(.07); }
+/* the light is lit (opening, or an arrival from another page); the hand-off
+   fades it in 0.7 s on leaving the top and brings it back in 1.5 s */
+html.bc.bc-lit .bc-sun__gate { opacity: 1; transition: opacity 1500ms ease 300ms; }
+html.bc.bc-op.bc-open:not(.bc-back) .bc-sun__gate { transition: opacity 2100ms ease 350ms; }
+html.bc.bc-lit.bc-away .bc-sun__gate { opacity: 0; transition: opacity 700ms var(--ease-image); }
+
+/* ---- home: the opening, once per visit (html.bc-op) ---------------------
+   Before it starts the point of light is at the sun, in the first painted
+   frame. Round 4 (his Opera look: "slowly peeling", not emerging): the whole
+   deer comes out of full dark as one faint soft mist, brightening and
+   sharpening together, spreading from the brow's light. No patches, no edge
+   sweep. Mist clear at about 2.2 s. The words then open from the middle of
+   each line out to both ends: the title from 1.6 s, the line below just after. */
+html.bc.bc-op .bc-sun__point { opacity: 1; animation: bc-point-wait 2200ms ease-in-out infinite alternate; }
+html.bc.bc-op.bc-open .bc-sun__point { animation: bc-point-open 1800ms var(--ease-image) forwards; }
+html.bc.bc-opened .bc-sun__point, html.bc:not(.bc-op) .bc-sun__point { display: none; }
+/* the live hero opening (data-seq) makes way for this one */
+html.bc.bc-op.js.motion-ready .home-hero [data-seq][data-seq] { opacity: 1; transform: none; transition: none; }
+/* the live glow behind the deer waits for the light, then comes with it */
+html.bc.bc-op:not(.bc-open) .hero-sigil-wrap::before { opacity: 0; }
+html.bc.bc-op.bc-open:not(.bc-opened) .hero-sigil-wrap::before { transition: opacity 2100ms ease 350ms; }
+/* the deer's own glow (its drop shadow) and the mist are two numbers, so both can fade */
+@property --bc-mist { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bc-glw { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --bc-r { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+html.bc .hero-sigil-wrap .home-hero__sigil {
+  filter: blur(calc(var(--bc-mist) * 14px)) brightness(calc(1 - var(--bc-mist) * .55))
+    drop-shadow(0 0 7px rgba(var(--glow-blue),calc(.004 + .396 * var(--bc-glw)))) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),calc(.003 + .197 * var(--bc-glw))));
+  /* round 5 (his note 1, the glow cut flat under the snout): the glow never reaches exactly zero, so the
+     browser never drops the room it paints in (a fully clear drop shadow is skipped, and when it comes back
+     the picture's box can stay the edge); the picture may paint outside its own box */
+  overflow: visible;
+}
+/* the glow fades with the flight, out and back, instead of switching (his round-3 note 5, round-4 note 1):
+   coming home it waits for the deer to land, then comes up with it */
+html.bc:is(.bc-opened, :not(.bc-op)) .hero-sigil-wrap::before { transition: opacity 1100ms var(--ease-flight) 420ms !important; }   /* site.js writes transition:none inline on the wrap */
+html.bc.bc-away:is(.bc-opened, :not(.bc-op)) .hero-sigil-wrap::before { transition: opacity 900ms var(--ease-flight) !important; }
+html.bc:is(.bc-opened, :not(.bc-op)) .hero-sigil-wrap .home-hero__sigil { transition: opacity 0ms, --bc-glw 1200ms var(--ease-flight) 520ms !important; }   /* site.js writes transition:none inline */
+/* leaving the top: the hero deer (with its glow) fades under the plain flying copy instead of vanishing */
+html.bc.bc-away .hero-sigil-wrap .home-hero__sigil.home-hero__sigil.home-hero__sigil { --bc-glw: 0; }   /* beats the opening's own rules (bc-op stays on all visit) */
+html.bc.bc-away:is(.bc-opened, :not(.bc-op)) .hero-sigil-wrap .home-hero__sigil { transition: opacity 260ms linear, --bc-glw 260ms linear !important; }
+html.bc.bc-lit:not(.bc-away):is(.bc-opened, :not(.bc-op)) .bc-sun__gate { transition: opacity 1400ms ease 500ms; }
+/* the opening: from full dark, a soft mist, clearing as one from the brow outward */
+html.bc.bc-op .hero-sigil-wrap .home-hero__sigil {
+  opacity: 0; --bc-mist: 1; --bc-glw: 0;
+  transition: opacity 1300ms cubic-bezier(.35,0,.45,1),
+    --bc-mist 2000ms cubic-bezier(.4,.05,.3,1) 150ms,
+    --bc-glw 1400ms ease 900ms;
+}
+/* round 6 (his note 1, the glow cut flat under the diamond, seen again in the pane): a mask always cuts
+   everything outside its own box, the deer's glow included (mask-clip: no-clip is not in Chromium). So the
+   opening's mask now sits on a span that reaches --pad past the picture on every side (pulled back by a
+   negative margin, so nothing moves): the glow lies inside the mask's box and is never cut. The centre and
+   the stops are rescaled so the reveal opens as before (.8 = the old ray over the new, about). */
+.hero-sigil-mask { display: block; }
+html.bc.bc-op .hero-sigil-mask {
+  --pad: 56px; padding: var(--pad); margin: calc(var(--pad) * -1); --bc-r: 0%;
+  -webkit-mask-image: radial-gradient(circle at 50% calc(53.64% - var(--pad) * .0728), #000 calc(var(--bc-r) * .8), rgba(0,0,0,.35) calc(var(--bc-r) * .8 + 30%), transparent calc(var(--bc-r) * .8 + 60%));
+          mask-image: radial-gradient(circle at 50% calc(53.64% - var(--pad) * .0728), #000 calc(var(--bc-r) * .8), rgba(0,0,0,.35) calc(var(--bc-r) * .8 + 30%), transparent calc(var(--bc-r) * .8 + 60%));
+  transition: --bc-r 1900ms cubic-bezier(.35,.1,.35,1) 0ms;
+}
+html.bc.bc-op.bc-open .hero-sigil-wrap .home-hero__sigil { --bc-mist: 0; --bc-glw: 1; }
+html.bc.bc-op.bc-open .hero-sigil-mask { --bc-r: 100%; }
+html.bc.bc-op.bc-open.bc-ready .hero-sigil-wrap .home-hero__sigil { opacity: 1; }
+html.bc.bc-op:is(.bc-opened, .bc-nowave) .hero-sigil-mask { -webkit-mask-image: none; mask-image: none; }
+html.bc.bc-op.bc-nowave .hero-sigil-wrap .home-hero__sigil { --bc-mist: 0; --bc-glw: 1; }
+
+/* a scroll during the opening: the live flight to the header starts at once; the deer in the
+   hero fades out from where it is and the flying copy fades in, instead of either changing in one frame */
+html.bc.bc-op.bc-away:not(.bc-opened) .hero-sigil-wrap .home-hero__sigil { transition: opacity 500ms linear, --bc-mist 2000ms cubic-bezier(.4,.05,.3,1) 150ms, --bc-glw 500ms linear !important; }
+/* deer rise 4C (28 Nov): the flyer carries the hero's glow and pool, so on leaving and on landing
+   home the hero's pool and glow change in the same frame as the flyer (no fade, no double, no dip),
+   The header's one light (.hz-lit, below) comes on as it lands and goes as it leaves. The opening keeps its own fades. site.js adds html.d4c. */
+html.bc.d4c:is(.bc-opened, :not(.bc-op), .bc-away) .hero-sigil-wrap::before { transition: none !important; }
+html.bc.d4c:is(.bc-opened, :not(.bc-op)) .hero-sigil-wrap .home-hero__sigil.home-hero__sigil.home-hero__sigil.home-hero__sigil { --bc-glw: 1; transition: none !important; }
+/* the words: each line opens from its middle out to both ends (round-4 note 3), by a soft mask and opacity */
+@property --bc-w { syntax: "<percentage>"; inherits: false; initial-value: 70%; }
+html.bc.bc-op:not(.bc-nowave) :is(.home-hero h1, .home-hero__trio) {
+  --bc-w: 0%;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - var(--bc-w) - 16%), #000 calc(50% - var(--bc-w)), #000 calc(50% + var(--bc-w)), transparent calc(50% + var(--bc-w) + 16%));
+          mask-image: linear-gradient(90deg, transparent calc(50% - var(--bc-w) - 16%), #000 calc(50% - var(--bc-w)), #000 calc(50% + var(--bc-w)), transparent calc(50% + var(--bc-w) + 16%));
+  -webkit-mask-repeat: repeat; mask-repeat: repeat;      /* tiles past the box, so the title's soft halo is never cut off */
+  mask-clip: no-clip;
+  transition: --bc-w 1500ms cubic-bezier(.3,.15,.3,1) var(--bc-d, 1600ms);
+}
+html.bc.bc-op .home-hero h1 { --bc-d: 1600ms; }
+/* the mask is cut at the heading's own box, and at line-height 1.02 the tail of the "g" in "Welcoming"
+   hangs below it (his note, 27 Nov): room above and below, given back by the margin, so nothing moves */
+html.bc.bc-op .home-hero h1 { padding-block: .3em; margin-block: -.3em; }
+html.bc.bc-op .home-hero h1 > span { --bc-d: 1600ms; }
+html.bc.bc-op .home-hero__trio { --bc-d: 1850ms; }   /* round-4 note 4: right after the title */
+html.bc.bc-op.bc-open :is(.home-hero h1, .home-hero__trio) { --bc-w: 70%; }
+html.bc.bc-opened :is(.home-hero h1, .home-hero__trio) { -webkit-mask-image: none; mask-image: none; }
+html.bc.bc-op .home-hero h1 > span, html.bc.bc-op .home-hero__trio { opacity: 0; transition: opacity 900ms cubic-bezier(.25,.5,.35,1) var(--bc-d, 1600ms); }
+html.bc.bc-op.bc-open :is(.home-hero h1 > span, .home-hero__trio) { opacity: 1; }
+html.bc.bc-opened :is(.home-hero h1 > span, .home-hero__trio) { transition: none; }
+/* the line below is also one of the live opening's lines: it waits here too */
+html.bc.bc-op.js.motion-ready .home-hero h1[data-seq][data-seq] { transition: --bc-w 1500ms cubic-bezier(.3,.15,.3,1) var(--bc-d, 1600ms); }   /* the live opening's transition:none would make the title open at once */
+html.bc.bc-opened.js.motion-ready .home-hero h1[data-seq][data-seq] { transition: none; }
+html.bc.bc-op.js.motion-ready .home-hero .home-hero__trio[data-seq][data-seq] { opacity: 0; transition: opacity 900ms cubic-bezier(.25,.5,.35,1) var(--bc-d, 1850ms), --bc-w 1500ms cubic-bezier(.3,.15,.3,1) var(--bc-d, 1850ms); }
+html.bc.bc-op.bc-open.js.motion-ready .home-hero .home-hero__trio[data-seq][data-seq] { opacity: 1; }
+html.bc.bc-opened.js.motion-ready .home-hero .home-hero__trio[data-seq][data-seq] { transition: none; }
+
+/* ---- every page: the blocks answer the scroll, both ways ----------------
+   beacon.js writes each block's opacity and a drift of at most 6 px, a pure
+   function of where it sits on the screen, followed softly: it fades as it
+   leaves and comes back by the same road. The live one-way reveal makes way.
+   A list arrives as one thing. */
+html.bc.js.motion-ready [data-reveal] .rv-item { transform: none; transition: none; }
+html.bc:not(.bc-joined).js.motion-ready [data-reveal] .rv-item { opacity: 0; }
+html.bc.js.motion-ready [data-reveal] [data-stagger] > * { opacity: 1; transform: none; transition: none; }
+
+/* ---- gold: the site's brass, with a whisper of a shine -------------------
+   Only on words beacon.js has measured (.bc-g). One soft pale band per
+   line crosses it during each in-breath, on the breath's own clock, and
+   rests off the words through the out-breath; while the page moves, a
+   second pale band crosses each gold line as the line rises through the
+   screen, as strong as the scroll is quick (--bc-sa, 0 at rest). Every gold
+   word in a line shares the line's own coordinates, so a line shines as
+   one. Paler when lit, never yellower; no glow. At rest it is live brass. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html.bc .bc-g {
+    background-image:
+      linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.6em), rgba(255,248,230,calc(var(--bc-sa, 0) * .5)) calc(50% - 1.1em), rgba(255,252,242,var(--bc-sa, 0)) 50%, rgba(255,248,230,calc(var(--bc-sa, 0) * .5)) calc(50% + 1.1em), rgba(255,247,226,0) calc(50% + 2.6em)),
+      linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.1em), rgba(255,247,228,.3) calc(50% - 1em), rgba(255,249,236,.74) 50%, rgba(255,247,228,.3) calc(50% + 1em), rgba(255,247,226,0) calc(50% + 2.1em)),
+      linear-gradient(currentColor, currentColor);
+    background-size: 1400px 100%, 1400px 100%, 100% 100%; background-repeat: no-repeat;
+    background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    padding: 0 .14em; margin: 0 -.14em;          /* room for italic overhang; no change to the line */
+    text-shadow: none;                            /* the live dark halo would sit ON the clipped gold and darken it (his round-3 note 1, 8) */
+  }
+}
+
+/* ---- round 4: gold glints and blue mists while the page moves ----------
+   beacon.js finds every gold and blue thing and lights each as it passes the
+   middle of the screen, only while the page moves (--bc-k, 0 at rest).
+   Other gold words take the scroll shine only (.bc-gs); marks drawn by
+   ::before/::after brighten; blue words take a soft neon mist. At rest only
+   the highlighted words move: the gold breath shine above, and the blue
+   words breathing a faint mist on the same clock (.bc-bw). The words' own
+   dark halo stays underneath (--bc-ts), so they read as before. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html.bc .bc-g.bc-gs { animation: none; background-position: var(--bc-sx, -3000px) 0, -3000px 0, 0 0; }
+}
+html.bc [data-bcp~="b"]::before, html.bc [data-bcp~="a"]::after {
+  filter: brightness(calc(1 + var(--bc-k, 0) * .6)) drop-shadow(0 0 calc(var(--bc-k, 0) * 4px) rgba(var(--bc-tc, 255,226,160), calc(var(--bc-k, 0) * .6)));
+}
+@property --bc-br { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes bc-blue { 0%, 100% { --bc-br: .15; } 50% { --bc-br: .5; } }
+html.bc .bc-bl {
+  --bc-m: max(var(--bc-br, 0), var(--bc-k, 0));
+}
+
+/* ---- round 5 (27 Nov, his notes 2 and 5) ---------------------------------
+   The title's white matches Why Now: no blue halo on "Welcoming" (with or
+   without scripts). The blue words' breath mist is about 5% stronger. */
+.home-hero h1.display-title, .home-hero h1.display-title > span { text-shadow: none; }
+
+/* ---- fails open: beacon.js missing, broken or over 0.6 s late ----------- */
+html.bc-whole .home-hero [data-seq][data-seq], html.bc-whole [data-reveal][data-reveal], html.bc-whole [data-reveal] .rv-item, html.bc-whole [data-reveal] [data-stagger] > * {
+  opacity: 1 !important; transform: none !important; transition: none !important;
+}
+
+/* ---- stillness: reduced motion, with or without scripts ----------------- */
+@media (prefers-reduced-motion: reduce) {
+  html .bc-sun { display: none !important; }
+  html .bc-bl { animation: none !important; text-shadow: var(--bc-ts) !important; }
+  html .bc-g { animation: none !important; background-image: none !important; -webkit-text-fill-color: currentColor !important; }
+  html.bc .hero-sigil-wrap .home-hero__sigil { opacity: 1 !important; }
+  html.bc .hero-sigil-mask { -webkit-mask-image: none !important; mask-image: none !important; }
+  html.bc :is(.home-hero h1 > span, .home-hero__trio) { opacity: 1 !important; transition: none !important; }
+  html.bc [data-reveal] .rv-item { opacity: 1 !important; transform: none !important; }
+}
+/* ========================== end BEACON MOTION ========================== */
+
+
+/* ==========================================================================
+   HORIZON header and footer (27 Nov 2026, version 3 of the head-foot study,
+   refinements/2026-11-27-head-foot). Every page carries body.evo.evo-v3.
+   ========================================================================== */
+/* Header and footer study, 27 Nov 2026. Shared ground for the three versions.
+   Loads after the Beacon r2 stylesheet and changes only the header and footer. */
+:root { --evo-in: var(--glow-idle); --evo-curve: var(--glow-curve); --evo-ground: #070D1A; }
+@keyframes evo-breath { from { opacity: var(--lo, .4); } to { opacity: 1; } }
+
+/* Beacon's disc of light behind the header sigil is off in every version. */
+html .evo .brand::before { content: none; }
+
+.evo .brand { gap: 11px; }
+.evo .mark { position: relative; display: block; flex: none; line-height: 0; isolation: isolate; }
+.evo .brand .mark, .evo .brand .mark img { width: 34px; }
+.evo .mark img { display: block; height: auto; position: relative; }
+/* round 6 (his note 2): the docked sigil on home sits exactly where every other page has it (centred in the
+   header, the name not moving): the old absolute placement (top 50%, -15 px) pre-dates the mark span and
+   sat it 7.5 px high */
+.evo.page-home .brand .mark img { position: relative; left: auto; top: auto; margin: 0; }
+.evo .mark::before, .evo .mark::after { content: ""; position: absolute; pointer-events: none; }
+
+/* ---- footer ground: one calm closing in place of the 84 px strip ---------- */
+.evo .site-foot.foot {
+  display: block; min-height: 0; padding: 0; position: relative; isolation: isolate;
+  background: var(--foot-bg, none); color: var(--muted); font-size: var(--t-small); line-height: 1.5; text-align: center;
+}
+.evo .foot a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; transition: color var(--motion-fast) var(--ease), text-shadow var(--glow-fade) var(--ease); }
+.evo .foot a:is(:hover, :focus-visible) { color: var(--text); }
+.evo .foot__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 30px; }
+.evo .foot__nav a { color: rgba(var(--text-rgb),.82); }
+.evo .foot__phrase { font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; color: var(--text); margin: 0; }
+.evo .foot__base {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px;
+  max-width: 1440px; margin: 0 auto; padding: 6px 32px 14px; border-top: 1px solid var(--line);
+}
+.evo .foot__links { display: flex; flex-wrap: wrap; gap: 0 26px; justify-content: center; }
+/* The section above dissolves into the footer's ground: no seam. */
+.evo .site-foot.foot::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; pointer-events: none;
+  background: linear-gradient(rgba(var(--ground-rgb),0), var(--foot-top, var(--evo-ground)));
+}
+@media (max-width: 768.98px) {
+  .evo .foot__base { flex-direction: column-reverse; justify-content: center; padding: 8px 20px 18px; }
+  .evo .foot__nav { gap: 0 22px; padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .evo .mark::before, .evo .mark::after { animation: none !important; opacity: .8 !important; } }
+
+/* VERSION 3, "Horizon". The deer stays still and sharp. The light is a thin
+   line under the header, like first light on a horizon: gold along its length,
+   brightest under the deer, where a low dome of blue rises and breathes.
+   The page you are on is a brighter stretch of the same line. */
+.evo-v3 { --pad: 20px; }
+@media (min-width: 1100px) { .evo-v3 { --pad: 32px; } }
+@media (max-width: 340px) { .evo-v3 { --pad: 14px; } }
+.evo-v3 .site-head__inner::after {     /* the line */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+}
+@media (min-width: 1100px) {
+  .evo-v3 .nav { align-self: stretch; }
+  .evo-v3 .nav__link { align-self: stretch; }
+  .evo-v3 .nav__link[aria-current="page"] { position: relative; z-index: 1; }
+}
+/* Footer: the same horizon closes the page, the deer standing on it. */
+.evo-v3 .foot { padding-top: 24px; --foot-bg: var(--evo-ground); }
+.evo-v3 .foot__rise { position: relative; display: grid; justify-items: center; padding-bottom: 12px; }
+.evo-v3 .mark--foot, .evo-v3 .mark--foot img { width: 56px; }
+.evo-v3 .foot__rise::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+}
+.evo-v3 .foot__cols { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px 40px; max-width: 1440px; margin: 0 auto; padding: 40px 32px 20px; }
+.evo-v3 .foot__nav { justify-content: flex-start; gap: 0 26px; }
+.evo-v3 .foot__links { justify-content: flex-end; }
+.evo-v3 .foot__copy { margin: 0; padding: 0 20px 22px; font-size: .86rem; color: rgba(var(--muted-rgb),.8); }
+@media (max-width: 1099.98px) {
+  .evo-v3 .foot__cols { grid-template-columns: 1fr; justify-items: center; padding: 34px 20px 14px; gap: 14px; }
+  .evo-v3 .foot__phrase { order: -1; margin-bottom: 8px; }
+  .evo-v3 .foot__nav { justify-content: center; gap: 0 20px; padding-inline: 0; }
+  .evo-v3 .foot__links { justify-content: center; }
+}
+
+/* ---- round 5 (27 Nov, his notes 6 and 7): the horizon comes with the sigil ----
+   No breathing loop. The header's light and line wait, hidden, until the sigil
+   lands in the header (site.js adds .hz-lit: home as it flies in, every other
+   page as it opens); then the light rises once and the thin gold line spreads
+   slowly out from the point where the light lands, and both rest still. The
+   footer's horizon does the same as it comes into view, from its centre.
+   Without site.js (no html.hz) or with reduced motion: whole and still. */
+.evo-v3 .site-head__inner::after { --hz-x: calc(var(--pad) + 17px); }
+.evo-v3 .foot__rise::after { --hz-x: 50%; }
+html.hz .evo-v3 :is(.site-head, .site-foot):not(.hz-lit) :is(.site-head__inner, .foot__rise)::after {
+  opacity: 0; clip-path: inset(0 calc(100% - var(--hz-x)) 0 var(--hz-x));
+  transition: opacity 400ms linear, clip-path 0s linear 400ms;
+}
+html.hz .evo-v3 :is(.site-head, .site-foot).hz-lit :is(.site-head__inner, .foot__rise)::after {
+  clip-path: inset(0 0 0 0);
+  transition: opacity 500ms ease, clip-path 1900ms var(--ease-line) 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .evo-v3 :is(.site-head__inner, .foot__rise)::after { opacity: 1 !important; clip-path: none !important; transition: none !important; }
+}
+
+/* ---- round 7 (28 Nov, his note 1): a calmer, even header horizon ----------
+   The header line took too much attention and was not even: bright gold by the
+   deer, a long uneven fade, and a hard bright stretch under the current page.
+   Now one quiet line: a soft lift under the deer easing out in many small steps
+   to an even low glow along the rest of the header; the light under the deer
+   and its pale stretch are dimmer; the current page is marked by a quiet
+   stretch of the same gold, no glow. The footer's centred horizon is unchanged. */
+@media (min-width: 1100px) {
+  .evo-v3 .nav__link[aria-current="page"] { box-shadow: none; }
+}
+
+/* ---- round 7 (28 Nov, his note 3): the home closing ----------------------
+   "Here, you are welcome." comes back as the last section after Group
+   Offerings, built like the Story Vision band (centred words over the faint
+   sigil) but compact: a smaller sigil and a shorter block, the two links
+   tight under the line. */
+.welcome__inner {
+  display: grid; justify-items: center; align-content: center; gap: var(--s-3);
+}
+.welcome > .welcome__inner { min-height: clamp(240px, 26vw, 340px); }   /* overrides the old 400/300 */
+.welcome__inner::before { height: min(340px, 100%) !important; }
+.welcome__statement { font-family: var(--serif); font-weight: 400; font-size: clamp(2.15rem, 3.4vw, 3.25rem); line-height: 1.08; text-wrap: balance; margin: 0; }
+.welcome .quiet-links { justify-content: center; gap: 12px 28px; }
+.welcome.section { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(48px, 7vw, 88px); }
+@media (max-width: 768.98px) {
+  .welcome > .welcome__inner { min-height: 220px; }
+  .welcome__inner::before { height: min(260px, 100%) !important; }
+}
+
+/* round 7 (his note 4): with the footer line gone, the three-column footer
+   left its links in the empty middle column. Two columns now: pages on the
+   left, links on the right; the centred horizon above stays. */
+@media (min-width: 1100px) {
+  .evo-v3 .foot__cols { grid-template-columns: 1fr 1fr; }
+}
+
+/* ==========================================================================
+   ROUND 8 (28 Nov, his "final refinements")
+   ========================================================================== */
+/* Note 1: the header horizon, about a third quieter again, evenly. The light
+   under the deer stays the brightest point. */
+@media (min-width: 1100px) {
+  .evo-v3 .nav__link[aria-current="page"] { border-bottom-color: rgba(226,190,120,.32); }
+}
+
+/* Note 2: the footer keeps its clean line; the blurred blue dome above it
+   goes (with the footer sigil gone it read as a smudge). */
+.evo-v3 .foot__rise::before { content: none; display: none; animation: none; }
+
+/* Note 4: "Why welcome life?" in the same gold as every other label. Its old
+   navy halo (an id rule, so it beat the shine's own "text-shadow: none")
+   painted over the clipped gold and dulled it. */
+#why-title, html.bc #why-title.bc-g { text-shadow: none; }
+
+/* ==========================================================================
+   GLOW SYSTEM (round 9, 28 Nov): one set of tokens for every glow on the
+   site. The table and its reasons: GLOW-SYSTEM.md in this folder. Every
+   glow below reads only these; no element keeps a speed of its own.
+   ========================================================================== */
+:root {
+  --glow-gold: 219,192,117;            /* the glow of brass */
+  --glow-blue: 93,184,240;             /* the glow of the sigil's blue */
+  --glow-curve: cubic-bezier(.445,.05,.55,.95);   /* the breath's own ease, in and out */
+  --glow-idle: 5.5s;
+  --glow-fade: 380ms;                  /* a halo fading in or out under the pointer */
+  --ease-flight: cubic-bezier(.33,0,.67,1);   /* the deer's flight */
+  --ease-line: cubic-bezier(.3,.1,.3,1);      /* the header and footer gold line drawing */                   /* one idle breath: half the deer's 11 s breath (Vinay, 27 Nov: "match the breath") */
+  --glow-hover: 2.75s;                 /* one hover breath: twice the idle pace, a quarter of the deer's */
+  --glow-halo: .3em;                   /* the steady halo's reach */
+  --glow-band: linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.1em), rgba(255,247,228,.3) calc(50% - 1em), rgba(255,249,236,.74) 50%, rgba(255,247,228,.3) calc(50% + 1em), rgba(255,247,226,0) calc(50% + 2.1em));
+}
+
+/* Row 1, highlighted gold word: idle shine. One pale band crosses in the
+   in-breath, rests through the out-breath, every idle breath. */
+html.bc .bc-g:not(.bc-gs) { animation: bc-sheen var(--glow-idle) linear infinite; }
+@keyframes bc-sheen {
+  0% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0; animation-timing-function: var(--glow-curve); }
+  50%, 100% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s1, -3000px) 0, 0 0; }
+}
+/* Row 2, highlighted blue word: idle breath, a soft mist rising and falling. */
+html.bc .bc-bw { animation: bc-blue var(--glow-idle) var(--glow-curve) infinite; }
+/* Row 3, titles and labels: the shine only as they scroll in (beacon.js, as before). */
+
+/* Rows 4 and 5, hover: links and buttons with words (text + rule + arrow),
+   and cards. Gold: brass, a steady halo on words and arrow for the whole
+   hover, and the shine crossing once every hover breath. Blue: blue, a
+   steady halo on words and arrow, breathing clearly every hover breath. */
+@keyframes glow-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  50%, 100% { background-position: -35% 0, 0 0; }
+}
+@property --glow-k { syntax: "<number>"; inherits: true; initial-value: .6; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    body :is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover,
+    :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__name, h3, .areas__label)),
+    body .pathways__item:not(.pathways__item--blue):hover .pathways__name {
+      color: var(--accent-brass);
+      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: none; filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
+      animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+    body .text-cta:hover { box-shadow: inset 0 -1px 0 var(--accent-brass); }   /* the background draws the words, so the rule is drawn here */
+  }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):not(:has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold))):hover :is(.doorway-list__name, h3, .areas__label)),
+  body .pathways__item--blue:hover .pathways__name {
+    color: var(--emphasis-blue);
+    animation: glow-breath var(--glow-hover) var(--glow-curve) infinite;
+  }
+  /* The arrow glows with its words. It is drawn through a mask, and a mask
+     cuts off its own glow, so on hover it is drawn as a picture instead. */
+  body :is(.text-cta, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover span[aria-hidden],
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__arrow {
+    -webkit-mask: none; mask: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' fill='none' stroke='%23C8A15A' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5H24M20 1.2L24 5L20 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):not(:has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold))):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item--blue:hover .pathways__arrow {
+    -webkit-mask: none; mask: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' fill='none' stroke='%235DB8F0' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5H24M20 1.2L24 5L20 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+@media (hover: hover) { body.evo .foot a:is(:hover, :focus-visible) { color: var(--accent-brass); } }   /* footer links take the same gold as every other link */
+
+/* ---- round 9, his notes 1 and 2: the horizons --------------------------
+   Header: the line is there from the moment the page opens on every page
+   (home included; only the small light under the deer waits for the sigil),
+   spreading out in 0.7 s. Less dome; one even line with soft ends. Footer:
+   the line's centre is warm gold, no longer near-white. */
+html.hz.hz-line body.evo-v3 .site-head .site-head__inner::after {
+  opacity: 1; clip-path: inset(0 0 0 0);
+  transition: opacity 250ms ease, clip-path 700ms var(--ease-line);
+}
+html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms ease, clip-path 800ms var(--ease-line); }
+
+/* ==========================================================================
+   ROUND 10 (27 Nov, his "bits and bobs" notes). Reads only the glow tokens.
+   ========================================================================== */
+
+/* Note 1: icons in their text's colour take the same effect as the text.
+   Gold icons: a steady gold halo and the shine, one brightening that passes
+   in step with the band on the words. Blue icons: the blue breath. */
+@keyframes glow-icon-shine {
+  0% { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(var(--glow-gold), .6)) drop-shadow(0 0 14px rgba(var(--glow-gold), .32)); animation-timing-function: var(--glow-curve); }
+  25% { filter: brightness(1.5) saturate(1.35) drop-shadow(0 0 7px rgba(var(--glow-gold), .85)) drop-shadow(0 0 16px rgba(var(--glow-gold), .45)); animation-timing-function: var(--glow-curve); }
+  50%, 100% { filter: brightness(1.12) saturate(1.3) drop-shadow(0 0 6px rgba(var(--glow-gold), .6)) drop-shadow(0 0 14px rgba(var(--glow-gold), .32)); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Note 4: a blue word inside a card ("Space") breathes with the card. */
+  body :is(.pathways__item, .doorway-list a, .summary-list li > a, .areas a):hover :is(.inline-accent.is-blue, .bc-bw) {
+    color: var(--emphasis-blue);
+    animation: glow-breath var(--glow-hover) var(--glow-curve) infinite;
+  }
+
+  /* Note 5: Shadow Work, "Shadow" shines gold while "Work" breathes blue.
+     The title itself stops drawing the gold so each word carries its own. */
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    body .pathways__item:has(.pathways__gold):not(.pathways__item--blue):hover .pathways__name {
+      background-image: none; -webkit-text-fill-color: currentColor; filter: none; animation: none;
+    }
+    body .pathways__item:hover .pathways__gold {
+      color: var(--accent-brass);
+      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
+      animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+  }
+  body .pathways__item:hover .pathways__blue {
+    color: var(--emphasis-blue); -webkit-text-fill-color: var(--emphasis-blue);
+    animation: glow-breath var(--glow-hover) var(--glow-curve) infinite;
+  }
+  /* its arrow runs gold into blue, like the title */
+  body .pathways__item:has(.pathways__gold):not(.pathways__item--blue):hover .pathways__arrow {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' fill='none' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23C8A15A'/%3E%3Cstop offset='1' stop-color='%235DB8F0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath stroke='url(%23g)' d='M1.5 5H24M20 1.2L24 5L20 8.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Note 9: the Menu button: its gold border glows, and its word shines. */
+  .nav-toggle:hover {
+    border-color: var(--accent-brass);
+    box-shadow: 0 0 var(--glow-halo) rgba(var(--glow-gold), .55), 0 0 1em rgba(var(--glow-gold), .22), inset 0 0 .45em rgba(var(--glow-gold), .14);
+    transition: border-color var(--glow-fade) var(--ease), box-shadow var(--glow-fade) var(--ease);
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .nav-toggle:hover [data-label] {
+      color: var(--accent-brass);
+      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
+      animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+  }
+  .nav-toggle:hover .nav-toggle__bars i { box-shadow: 0 0 4px rgba(var(--glow-gold), .8); }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .nav-toggle:hover { border-color: var(--accent-brass); box-shadow: 0 0 var(--glow-halo) rgba(var(--glow-gold), .5); }
+}
+
+/* Note 6: the header changes from Horizon to "Lit from within" (version 2 of
+   the head-and-foot study): no dome of light; a soft copy of the deer behind
+   the drawing brightens and dims with the deer's 11 s breath, so the light
+   follows the antlers like the big deer's.
+   Note 10: the gold in the sigil shines like every gold word: one pale band
+   crosses the deer every idle breath, every hover breath under the pointer. */
+.evo-v3 .site-head__inner::before { content: none; display: none; animation: none; }
+.evo .brand .mark { --sigil: url("../images/sigil-small-84.png"); }
+.evo .brand .mark::before {
+  inset: 0; z-index: -1; background: var(--sigil) center / contain no-repeat;
+  filter: blur(5px) brightness(1.5) saturate(1.3); transform: scale(1.1);
+  --lo: .28; animation: evo-breath var(--evo-in) var(--evo-curve) infinite alternate;
+}
+.evo .brand .mark::after {
+  inset: 0; z-index: 1;
+  background: var(--glow-band) no-repeat; background-size: 250% 100%; background-position: 135% 0;
+  -webkit-mask: var(--sigil) center / contain no-repeat; mask: var(--sigil) center / contain no-repeat;
+  mix-blend-mode: screen; opacity: .8;
+  animation: glow-sweep var(--glow-idle) linear infinite;
+}
+@media (hover: hover) { .evo .brand:hover .mark::after { animation-duration: var(--glow-hover); } }
+/* home: the light comes only once the deer has landed in the header */
+html.hz body.evo .site-head:not(.hz-lit) .brand .mark::before,
+html.hz body.evo .site-head:not(.hz-lit) .brand .mark::after { opacity: 0; animation: none; }
+@media (prefers-reduced-motion: reduce) { .evo .brand .mark::after { animation: none !important; opacity: 0 !important; } }
+
+/* Notes 7 and 8: the header's lower line and the footer's upper line are the
+   same line: even gold from edge to edge, soft only at the very ends. */
+:root { --line-gold: linear-gradient(90deg, rgba(var(--brass-rgb),0) 0, rgba(var(--brass-rgb),.4) 9%, rgba(208,170,98,.44) 50%, rgba(var(--brass-rgb),.4) 91%, rgba(var(--brass-rgb),0) 100%); }
+.evo-v3 .site-head__inner::after, .evo-v3 .foot__rise::after { background: var(--line-gold); }
+
+/* ==========================================================================
+   ROUND 11 (27 Nov, his notes 11-15). Note 11 (the deer snapping into the
+   header on a fast swipe) is in site.js ("round 11"); no CSS.
+   ========================================================================== */
+
+/* Note 13: the boxes in the work section keep their border still: no glow
+   or change at rest, on scroll or on hover (a pointer resting while the
+   page scrolls made each border light and fade in turn). */
+.pathways__item:is(:hover, :focus-visible) { border-color: var(--line); }
+
+/* Note 14: gold icons shine like gold words: a band of light crosses the
+   icon in step with the band on its words, over a steady gold halo. No
+   brightness pulse (that read as the blue breath). The band is a moving
+   mask: outside it the icon sits a touch dimmer, inside it at full light. */
+@keyframes glow-icon-sweep {
+  0% { -webkit-mask-position: 135% 0; mask-position: 135% 0; animation-timing-function: var(--glow-curve); }
+  50%, 100% { -webkit-mask-position: -35% 0; mask-position: -35% 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body :is(.pathways__item, .doorway-list a, .summary-list li > a, .areas a):hover :is(img[src*="icon-body"], img[src*="bodywork-icon"], img[src*="icon-emotion"], img[src*="icon-action"], img[src*="conscious-dance"], .icon--gold, img[src*="shadow-work-icon"]) {
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+    animation: glow-icon-sweep var(--glow-hover) linear infinite;
+  }
+}
+
+/* Note 12: the Shadow Work card is half gold, half blue, like its icon:
+   gold on the left, blue on the right, meeting in a soft blend across the
+   middle fifth (a version with a seed of each colour in the other half, like
+   the yin-yang's dots, read as smudges, so it was left out). Each half as strong as Body Work's gold and Breath Work's blue. The tint
+   holds still; the title, icon and arrow carry the motion. */
+.pathways__item:has(.pathways__gold):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background:
+    linear-gradient(180deg, rgba(var(--ink-rgb),0) 35%, rgba(var(--ink-rgb),.25) 100%),
+    linear-gradient(100deg, rgba(var(--brass-rgb),.17) 0%, rgba(var(--brass-rgb),.12) 38%, rgba(var(--glow-blue),.12) 62%, rgba(var(--glow-blue),.17) 100%),
+    rgba(var(--ink-rgb),.28);
+}
+
+/* ==========================================================================
+   ROUND 12 (27 Nov, his two notes after round 11)
+   ========================================================================== */
+
+/* Note 16: the arrows' glow was "gold smoke": two wide halos (3 px and 7 px)
+   on a 10 px arrow, and inside a gold link a third (the link's own halo)
+   on top. Now one tight halo, as strong as the words' own, easing in.
+   Inside a link that already halos its words, the arrow takes that halo only. */
+.btn span[aria-hidden], .text-cta span[aria-hidden], .doorway-list__arrow, .summary-list__arrow, .pathways__arrow,
+.contact-sheet__choices a span[aria-hidden], .session__cta span[aria-hidden], .nav-mobile a:not(.btn) span:last-child {
+  /* round 13 (his note 1): no background-color fade. On hover the arrow drops its mask
+     for a picture; a fading fill with no mask showed as a small gold block. */
+  transition: transform var(--motion-fast) var(--ease), filter var(--glow-fade) var(--ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body :is(.text-cta, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover span[aria-hidden] { filter: none; }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__arrow { filter: drop-shadow(0 0 2.5px rgba(var(--glow-gold), .45)); }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):not(:has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold))):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item--blue:hover .pathways__arrow { filter: drop-shadow(0 0 2.5px rgba(var(--glow-blue), .5)); }
+  body .pathways__item:has(.pathways__gold):not(.pathways__item--blue):hover .pathways__arrow { filter: drop-shadow(-1px 0 2.5px rgba(var(--glow-gold), .4)) drop-shadow(1px 0 2.5px rgba(var(--glow-blue), .35)); }
+}
+
+/* Note 17: bring the blue breath back, letters still crisp. Round 11 made it
+   so faint the breath could not be seen. The glow stays outside the letters
+   (no pale inner layer), but it now rises from almost nothing to a clear
+   glow and back, every hover breath; at rest the mist returns to its
+   round 10 strength. */
+@keyframes glow-breath { 0%, 100% { --glow-k: .2; } 50% { --glow-k: 1; } }
+/* The cause of "no breathing whatsoever": round 11 put the blue glow in one
+   token on :root, and a token is worked out where it is set, so it froze at
+   the root's resting --glow-k (.6) and never followed the breath. The glow is
+   now written on the breathing words themselves. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):not(:has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold))):hover :is(.doorway-list__name, h3, .areas__label)),
+  body .pathways__item--blue:hover .pathways__name,
+  body :is(.pathways__item, .doorway-list a, .summary-list li > a, .areas a):hover :is(.inline-accent.is-blue, .bc-bw),
+  body .pathways__item:hover .pathways__blue {
+    text-shadow: 0 0 .16em rgba(var(--glow-blue), calc(var(--glow-k) * .6)), 0 0 .45em rgba(var(--glow-blue), calc(var(--glow-k) * .38)), 0 0 .9em rgba(var(--deep-blue-rgb), calc(var(--glow-k) * .22));
+  }
+}
+html.bc .bc-bl {
+  text-shadow: 0 0 .16em rgba(var(--glow-blue),calc(var(--bc-m) * .16)), 0 0 .45em rgba(var(--deep-blue-rgb),calc(var(--bc-m) * .09)), var(--bc-ts, 0 0 0 transparent);
+}
+
+/* Notes 18-20 (his three edits after round 11, through the chief).
+   20: every icon in the same colour as its words, one value each. The icon
+   art already is: the line icons are drawn in #5DB8F0 / #C8A15A, the card
+   pictures' main colours measure the same. What moved them on hover was the
+   brightness and saturation boost (blue went paler and greener, gold paler
+   and yellower). That boost is gone from blue icons; their glow is the
+   words' own blue (--glow-blue = #5DB8F0). Gold icons keep only the shine's
+   own lift, balanced so outside the band they sit at the words' brass
+   (mask .8 x brightness 1.25 = 1). Blue icons keep round 11's breath depth
+   (they had their own, before the words' breath was deepened in 17). */
+@keyframes glow-breath-icon { 0%, 100% { --glow-k: .45; } 50% { --glow-k: .93; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body :is(.pathways__item, .doorway-list a, .summary-list li > a, .areas a):hover :is(img[src*="icon-mind"], img[src*="icon-breath"], img[src*="breathwork-icon"], img[src*="listening-temples"], .summary-list .icon:not(.icon--gold)) {
+    filter: drop-shadow(0 0 4px rgba(var(--glow-blue), calc(var(--glow-k) * .55))) drop-shadow(0 0 10px rgba(var(--glow-blue), calc(var(--glow-k) * .25)));
+    animation: glow-breath-icon var(--glow-hover) var(--glow-curve) infinite;
+  }
+  body :is(.pathways__item, .doorway-list a, .summary-list li > a, .areas a):hover :is(img[src*="icon-body"], img[src*="bodywork-icon"], img[src*="icon-emotion"], img[src*="icon-action"], img[src*="conscious-dance"], .icon--gold) {
+    -webkit-mask-image: linear-gradient(100deg, rgba(0,0,0,.8) 40%, #000 47%, #000 53%, rgba(0,0,0,.8) 60%);
+            mask-image: linear-gradient(100deg, rgba(0,0,0,.8) 40%, #000 47%, #000 53%, rgba(0,0,0,.8) 60%);
+    filter: brightness(1.25) drop-shadow(0 0 5px rgba(var(--glow-gold), .45));
+  }
+
+  /* 18: the Breath Work card's icon (a detailed picture) glowed so much it
+     looked smeared. One tight, faint glow now; it still breathes. Breath and
+     Mind (line icons) keep theirs. */
+  body .pathways__item.pathways__item.pathways__item:hover img[src*="breathwork-icon"][src] {   /* (0,6,2): outranks the shared blue-icon rule, whose :is() list counts as (0,5,3) */
+    filter: drop-shadow(0 0 2px rgba(var(--glow-blue), calc(var(--glow-k) * .45)));
+  }
+}
+
+/* 19: Shadow Work's icon, half shine, half glow. Two copies of the same
+   picture, one over the other. At rest only the lower copy shows: the one
+   picture, untouched. On hover the gold (left) half shines like "Shadow"
+   and the blue (right) half breathes like "Work", cut at exactly half; the
+   icon is held to an even number of pixels so the cut falls on a pixel
+   edge and leaves no seam. */
+.pw-split { position: relative; display: block; width: var(--pw-icon); height: var(--pw-icon); width: round(down, var(--pw-icon), 2px); height: round(down, var(--pw-icon), 2px); }
+.pw-split > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pw-split__gold { opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body .pathways__item:is(:hover, :focus-visible) img.pw-split__gold.pw-split__gold { opacity: 1; }
+}
+@keyframes glow-split-sweep {
+  0% { -webkit-mask-position: 0 0, 135% 0; mask-position: 0 0, 135% 0; animation-timing-function: var(--glow-curve); }
+  50%, 100% { -webkit-mask-position: 0 0, -35% 0; mask-position: 0 0, -35% 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body .pathways__item:is(:hover, :focus-visible) img.pw-split__gold.pw-split__gold {   /* doubled class: outranks round 11's icon rules, whose :is() lists count as (0,3,4) */
+    -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 50%), linear-gradient(100deg, rgba(0,0,0,.8) 40%, #000 47%, #000 53%, rgba(0,0,0,.8) 60%);
+            mask-image: linear-gradient(90deg, #000 50%, transparent 50%), linear-gradient(100deg, rgba(0,0,0,.8) 40%, #000 47%, #000 53%, rgba(0,0,0,.8) 60%);
+    -webkit-mask-size: 100% 100%, 250% 100%; mask-size: 100% 100%, 250% 100%;
+    -webkit-mask-repeat: no-repeat, repeat-x; mask-repeat: no-repeat, repeat-x;
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    filter: brightness(1.25) drop-shadow(0 0 5px rgba(var(--glow-gold), .45));
+    animation: glow-split-sweep var(--glow-hover) linear infinite;
+  }
+  body .pathways__item:is(:hover, :focus-visible) img.pw-split__blue.pw-split__blue {
+    -webkit-mask: linear-gradient(90deg, transparent 50%, #000 50%) no-repeat; mask: linear-gradient(90deg, transparent 50%, #000 50%) no-repeat;
+    filter: drop-shadow(0 0 4px rgba(var(--glow-blue), calc(var(--glow-k) * .55))) drop-shadow(0 0 10px rgba(var(--glow-blue), calc(var(--glow-k) * .25)));
+    animation: glow-breath-icon var(--glow-hover) var(--glow-curve) infinite;
+  }
+}
+
+/* Note 21 (round 12, his words: "Get in touch needed to have remained
+   white, and then when I hover over it, it becomes gold, and then it
+   glints"). Every button with words: white at rest; on hover the words turn
+   gold and the gold shine crosses them every hover breath, like the gold
+   links. The button's own gold fill and glow stay as they were; the fill is
+   drawn as an inner shadow, because the words now use the background. */
+@media (hover: hover) {
+  body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) { color: var(--accent-brass); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {
+      background: none; background-color: transparent;
+      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      box-shadow: inset 0 0 0 100vmax rgba(var(--brass-rgb),.10), 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20);
+      animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+    body .nav__cta.nav__cta:is(.btn--solid, .btn--outline):is(:hover, :focus-visible) { box-shadow: 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20); }   /* the header button has no fill on hover */
+  }
+}
+
+/* ---- deer rise 4C (28 Nov): the header's one light fades, never switches ----
+   Home only. The small deer's light (its breathing soft copy and the gold
+   sweep, round 12) comes up as the deer lands (0.9 s) and goes as it leaves
+   (0.3 s), always from where it is, so a quick turn never makes it jump.
+   --hz-k gates it; the breath and the sweep keep running underneath. */
+@property --hz-k { syntax: "<number>"; inherits: true; initial-value: 1; }
+html.hz body.evo.page-home .brand .mark { --hz-k: 0; transition: --hz-k 300ms var(--evo-curve); }
+html.hz body.evo.page-home .site-head.hz-lit .brand .mark { --hz-k: 1; transition: --hz-k 900ms var(--ease-image); }
+html.hz body.evo.page-home .site-head .brand .mark::before {
+  opacity: 1; animation: evo-breath var(--evo-in) var(--evo-curve) infinite alternate;
+  filter: blur(5px) brightness(1.5) saturate(1.3) opacity(var(--hz-k));
+}
+html.hz body.evo.page-home .site-head .brand .mark::after { opacity: calc(.8 * var(--hz-k)); animation: glow-sweep var(--glow-idle) linear infinite; }
+@media (hover: hover) { html.hz body.evo.page-home .site-head .brand:hover .mark::after { animation-duration: var(--glow-hover); } }
+@media (prefers-reduced-motion: reduce) {
+  html.hz body.evo.page-home .brand .mark { transition: none; }
+  html.hz body.evo.page-home .site-head .brand .mark::after { animation: none !important; opacity: 0 !important; }
+}
+
+/* I-004 approved fixes (28 Nov 2026).
+   Small grey text: #C6CEDF (.facts dt, .fhint) and #D4DAE7 (.steps-count) are the muted grey
+   (#BAC3D8) lifted just enough for 4.5:1 on their real backgrounds (contrast.js, worst pixel).
+   Phone tap areas: an invisible 44px hit area on the section pills (34px) and the "more" arrow
+   (30px); nothing moves or shows. The arrow links already have theirs (.text-cta::after). */
+@media (max-width: 1099.98px) {
+  .subnav a { position: relative; }
+  .subnav a::after { content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+  .subnav__more::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+}
+
+/* Story opening photo: shown as it arrives, outside the opening fade
+   (the words keep theirs). Speed check 28 Nov 2026, I-004. */
+html.js .story__portrait.story__portrait--now img { opacity: 1; }
+/* Phones take a copy cut to the shape they show (centre 52% of the height). */
+.story__portrait picture { display: contents; }
+
+/* ==========================================================================
+   ROUND 13 (28 Nov 2026, his notes after the full look)
+   ========================================================================== */
+/* Note 4: the gold shine band crossing the header sigil is gone; it pulled
+   the eye. The sigil and its soft blue breathing light (::before) stay, on
+   every page, and on Home still come up as the deer lands (--hz-k). */
+.evo .brand .mark::after,
+html.hz body.evo.page-home .site-head .brand .mark::after { content: none; animation: none; }
+
+/* Note 2: blue words breathe the same on every page, from this one rule.
+   The glow is the shape and depth of Home's blue breath (round 10 note 17),
+   on the idle clock every highlighted blue word already shares (bc-blue,
+   kept in step by beacon.js): --bc-br .15-.5 maps to the breath's .2-1. The
+   scroll light (--bc-k) lifts it as before; the words' dark halo stays under. */
+@media (prefers-reduced-motion: no-preference) {
+  html.bc .bc-bw {
+    --bw-k: max(calc((var(--bc-br, .15) - .15) * 2.2857 + .2), var(--bc-k, 0));
+    text-shadow: 0 0 .16em rgba(var(--glow-blue), calc(var(--bw-k) * .6)), 0 0 .45em rgba(var(--glow-blue), calc(var(--bw-k) * .38)), 0 0 .9em rgba(var(--deep-blue-rgb), calc(var(--bw-k) * .22)), var(--bc-ts, 0 0 0 transparent);
+  }
+}
+
+/* Note 3: the FACE letters. Gold letters (F, C) shine like every gold word,
+   blue letters (A, E) breathe like every blue word, on the idle clock; under
+   the pointer at the hover pace, with the ring glowing in its colour. */
+.face__btn > span[aria-hidden]:first-child { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    html.bc .face__btn--gold > span[aria-hidden]:first-child {
+      color: var(--accent-brass);
+      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .4));
+      animation: glow-sweep var(--glow-idle) linear infinite;
+    }
+  }
+  html.bc .face__btn--blue > span[aria-hidden]:first-child {
+    animation: glow-breath var(--glow-idle) var(--glow-curve) infinite;
+    text-shadow: 0 0 .16em rgba(var(--glow-blue), calc(var(--glow-k) * .6)), 0 0 .45em rgba(var(--glow-blue), calc(var(--glow-k) * .38)), 0 0 .9em rgba(var(--deep-blue-rgb), calc(var(--glow-k) * .22));
+  }
+  @media (hover: hover) {
+    html.bc .face__btn:hover > span[aria-hidden]:first-child { animation-duration: var(--glow-hover); }
+    .face__btn:not([aria-expanded="true"]):hover {
+      box-shadow: 0 0 var(--glow-halo) var(--c-glow), 0 0 1em var(--c-glow), inset 0 0 .45em var(--c-glow);
+      transition: border-color var(--glow-fade) var(--ease), box-shadow var(--glow-fade) var(--ease);
+    }
+  }
 }

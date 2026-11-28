@@ -25,7 +25,8 @@
 <meta name="twitter:image" content="https://www.vinayswaminathan.com/assets/images/vinay-facilitator.jpg">
 <meta name="twitter:image:alt" content="Vinay Swaminathan">
 
-<script>(function(d){d.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('motion-ready');setTimeout(function(){if(!window.__siteJs)d.classList.add('rv-fallback','assets-ready')},4000)}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){d.classList.add('motion-ready','hz');setTimeout(function(){if(!window.__siteJs){d.classList.add('rv-fallback','assets-ready');d.classList.remove('hz')}},4000)}})(document.documentElement)</script>
+<script>/* Beacon motion: on only when welcome; fails open at 0.6 s */(function(d){var c=d.classList;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;c.add('bc');window.__bcBoot=performance.now();var fromPage=false;try{var r=document.referrer?new URL(document.referrer):null,n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};fromPage=!!r&&r.origin===location.origin&&!/(^|\/)(index\.html)?$/.test(r.pathname)&&(!n.type||n.type==='navigate')}catch(e){}if(!fromPage&&!location.hash)c.add('bc-op');var f=window.__bcFail=function(b){if(window.__bcOK)return;if(b===true)window.__bcBroken=true;c.remove('bc','bc-op','bc-open','bc-ready','bc-lit');c.add('bc-whole')};addEventListener('error',function(e){if(e.filename&&/beacon\.js/.test(e.filename))f(true)});setTimeout(f,600)})(document.documentElement)</script>
 <link rel="icon" type="image/png" sizes="48x48" href="assets/images/favicon-48.png?v=202611121500">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png?v=202611121500">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=202611121500">
@@ -33,8 +34,8 @@
 <link rel="preload" href="assets/fonts/EBGaramond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-desktop-v3.webp" media="(min-width: 769px)">
-<link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-mobile-v2.webp" media="(max-width: 768px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202611271200">
+<link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-mobile-v2.webp" media="(max-width: 768.98px)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=202611291900">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -109,13 +110,13 @@
 }
 </script>
 </head>
-<body class="page-home">
+<body class="page-home evo evo-v3">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-head" id="site-head">
   <div class="site-head__inner">
     <a class="brand" href="./">
-      <img src="assets/images/sigil-small-84.png?v=202611271200" alt="" width="28" height="29">
+      <span class="mark"><img src="assets/images/sigil-small-84.png?v=202611272000" alt="" width="34" height="35"></span>
       <span class="brand__name">Vinay Swaminathan</span>
     </a>
     <nav class="nav" aria-label="Primary">
@@ -146,7 +147,7 @@
 <section class="home-hero bg-1" aria-labelledby="hero-title">
   <div class="home-hero__inner">
     <h1 data-seq data-seq-at="0" id="hero-title" class="display-title"><span class="hero-strong">Welcoming</span> <span class="hero-gold">all of</span> <span class="hero-gold">life.</span></h1>
-    <span data-seq data-seq-at="0" class="hero-sigil-wrap"><img class="home-hero__sigil" src="assets/images/sigil.png?v=202611121500" srcset="assets/images/sigil-720.png?v=202611121500 720w, assets/images/sigil-900.png?v=202611121500 900w, assets/images/sigil.png?v=202611121500 1100w" sizes="(max-width: 768px) 72vw, 360px" alt="" width="1100" height="1132" fetchpriority="high"></span>
+    <span data-seq data-seq-at="0" class="hero-sigil-wrap"><span class="bc-sun" aria-hidden="true"><span class="bc-sun__gate"><i class="bc-sun__halo"></i></span><i class="bc-sun__point"></i></span><span class="hero-sigil-mask"><img class="home-hero__sigil" src="assets/images/sigil.png?v=202611121500" srcset="assets/images/sigil-720.png?v=202611121500 720w, assets/images/sigil-900.png?v=202611121500 900w, assets/images/sigil.png?v=202611121500 1100w" sizes="(max-width: 768px) 72vw, 360px" alt="" width="1100" height="1132" fetchpriority="high"></span></span>
     <p data-seq data-seq-at="300" class="home-hero__trio home-hero__practices">For times of <em class="trio-word trio-word--gold">change</em> and <em class="trio-word trio-word--gold">uncertainty</em></p>
   </div>
 </section>
@@ -227,8 +228,8 @@
         <span class="pathways__arrow" aria-hidden="true">&rarr;</span>
       </a></li>
       <li><a class="pathways__item" href="offerings.html#shadow-work">
-        <img class="pathways__icon" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async">
-        <h3 class="pathways__name">Shadow <span class="pathways__blue">Work</span></h3>
+        <span class="pathways__icon pw-split" aria-hidden="true"><img class="pw-split__blue" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"><img class="pw-split__gold" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
+        <h3 class="pathways__name"><span class="pathways__gold">Shadow</span> <span class="pathways__blue">Work</span></h3>
         <p class="pathways__line"><span>Honesty in the Shadows.</span> <span><span class="split-word"><span aria-hidden="true"><em class="gold-accent">Free</em><em class="inline-accent is-blue">dom</em></span><span class="visually-hidden">Freedom</span></span> in life.</span></p>
         <span class="pathways__arrow" aria-hidden="true">&rarr;</span>
       </a></li>
@@ -305,9 +306,9 @@
   </div>
 </section>
 
-<section id="welcome" data-scroll-section class="section bg-1 m-d2" aria-labelledby="welcome-title">
-  <div data-reveal class="wrap stack stack--lg">
-    <h2 id="welcome-title" class="statement">Here you are welcome.</h2>
+<section id="welcome" data-scroll-section class="section welcome watermark bg-1 m-d2" aria-labelledby="welcome-title">
+  <div data-reveal="soft" class="wrap--narrow welcome__inner">
+    <h2 id="welcome-title" class="welcome__statement">Here, you are welcome.</h2>
     <nav class="quiet-links" aria-label="Stay in touch">
       <a class="text-cta" href="https://www.instagram.com/vinay.swaminathan/" rel="noopener">Instagram <span aria-hidden="true">&rarr;</span></a>
       <a class="text-cta" href="connect.html">Write to me <span aria-hidden="true">&rarr;</span></a>
@@ -317,17 +318,20 @@
 
 </main>
 
-<footer class="site-foot">
-  <span class="site-foot__copy">&copy; 2026 Vinay Swaminathan</span>
-  <div class="site-foot__brand">
-    <p>Welcoming all of life.</p>
+<footer class="site-foot foot foot--v3">
+  <div class="foot__rise" aria-hidden="true"></div>
+  <div class="foot__cols">
+    <nav class="foot__nav" aria-label="Pages">
+      <a href="./">Home</a><a href="about.html">Story</a><a href="approach.html">Approach</a><a href="offerings.html">One to one</a><a href="groupwork.html">Groups</a>
+    </nav>
+    <nav class="foot__links" aria-label="Stay in touch">
+      <a href="privacy.html">Privacy &amp; Scope</a>
+    </nav>
   </div>
-  <div class="site-foot__links">
-    <a class="site-foot__privacy" href="https://www.instagram.com/vinay.swaminathan/" rel="noopener">Instagram</a>
-    <a class="site-foot__privacy" href="privacy.html">Privacy &amp; Scope</a>
-  </div>
+  <p class="foot__copy">&copy; 2026 Vinay Swaminathan</p>
 </footer>
 
-<script src="assets/js/site.js?v=202611271200" defer></script>
+<script src="assets/js/site.js?v=202611291900" defer></script>
+<script src="assets/js/beacon.js?v=202611290230" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>

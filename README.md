@@ -37,16 +37,21 @@ Static site. No framework, no bundler, no npm, no database.
 
 ## Design system
 
-Deep royal-blue ground, warm off-white light. Never flat black, never a cold
-white. The warmth of the text against the cool ground is what keeps it
-welcoming.
+Deep navy ground, warm off-white text, two lights: the sigil's blue and brass.
+Never flat black, never a cold white. Values live in the first `:root` of
+`assets/css/site.css`; this list mirrors it (28 Nov 2026).
 
-    ivory #151C34 · parchment #111830 · sand #0E1428  (grounds, mid → deep)
-    stone #33406B                                     (raised lines and cues)
-    ink #F4EFE3 · ink-soft #E4DDCC · muted #B7AF9C · muted-light #9B927D
-    night #0A0F20 · night-2 #0C1224                   (deepest inset bands)
-    accent #6C8CFF · accent-dim #4C6EF5 · accent-lift #A9BEFF   (royal blue)
-    clay #E0955C · clay-text #E8A870   (warm secondary accent, used sparingly)
+    ink-1 #0E1428 · ink-2 #151C34 · ink-3 #1B2448     (grounds: page, band, raised)
+    text #F7F6F2 · muted #BAC3D8                        (one muted tone for running text)
+    accent / emphasis-blue #5DB8F0                      (the sigil's cyan; retuned on light fields)
+    accent-brass #C8A15A · line = brass at .22 · line-strong = brass at .7
+    warn #E0955C
+    glow: --glow-gold 219,192,117 · --glow-blue 93,184,240 (GLOW-SYSTEM.md)
+
+Every repeated colour is written once as an `r,g,b` channel token and used as
+`rgba(var(--x), a)`: `--brass-rgb`, `--ink-rgb`, `--text-rgb`, `--muted-rgb`,
+`--night-rgb`, `--ground-rgb`, `--deep-blue-rgb`, `--glow-gold`, `--glow-blue`.
+Never swap a raw sigil blue for `var(--accent)`: `--accent` is retuned per field.
 
 All body text clears WCAG AA (7:1+) on every band; the accent clears AA as a
 link colour on every band.
@@ -58,8 +63,8 @@ loaded). Both are self-hosted as WOFF2 from `assets/fonts/` (no Google Fonts
 request since 2026-11-27); EB Garamond's Latin file and Gillius Regular are
 preloaded on every page.
 
-Four type tiers (`--t-display`, `--t-heading`, `--t-sub`, `--t-body`) plus
-`--t-small`; spacing tokens `--s-1`…`--s-5` and `--section-y`. Hierarchy comes
+Type tiers `--t-hero`, `--t-display`, `--t-heading`, `--t-lede`, `--t-body`,
+`--t-small` (`--t-subtitle` and `--t-sub` are aliases of heading and lede); spacing tokens `--s-1`…`--s-5` and `--section-y`. Hierarchy comes
 from scale, space and typeface contrast, not weight.
 
 Progressive disclosure uses one native `<details class="accordion">` pattern.
@@ -67,9 +72,11 @@ Progressive disclosure uses one native `<details class="accordion">` pattern.
 skipped under reduced motion); without JS the native toggle still works. A hash
 link to an element inside a closed accordion opens it.
 
-Motion uses one ease-out curve and three durations (`--motion-fast` 180ms,
-`--motion-base` 260ms, `--motion-slow` 500ms). Reveals are one block per
-section (12px rise). The mobile menu fades/unclips rather than toggling
+Motion uses one ease-out curve (`--ease`) and four durations (`--motion-fast`
+222ms, `--motion-base` 333ms, `--motion-text` 555ms, `--motion-image` 777ms);
+the glows breathe on `--glow-idle` 5.5s (half the deer's 11 s breath) with
+`--glow-curve`, and fade in `--glow-fade` 380ms. Reveals are one block per
+section (`--rv-rise` 8px over `--rv-time` 380ms). The mobile menu fades/unclips rather than toggling
 `display`, so closing animates too.
 Anchor offset is a single rule: `[id] { scroll-margin-top: … }` driven by
 `--header-h` (+ `--subnav-h` on the Approach page).
@@ -77,6 +84,15 @@ Anchor offset is a single rule: `[id] { scroll-margin-top: … }` driven by
 Backgrounds are painted textures under a navy veil, one per field (see
 `SECTIONS.md`). The sigil is neon artwork on transparency — it already glows,
 so it gets only a soft blue pool (`.hero-sigil-wrap::before`) to seat it.
+
+**Deer rise 4C (28 Nov 2026).** On the homepage the hero deer rises into the
+header on scroll and comes home at the very top (`site.js`, "Homepage: deer
+rise 4C"; `site.css`, `.deer-flight` and the `html.d4c` rules). One progress
+value drives everything; a turn mid-flight plans a new leg from the deer's
+current place and speed, so fast swipes never snap. The study and its
+reasoning: `refinements/2026-11-27-deer-rise/README.md` (study `?s=7`).
+Stress test on the real page: `refinements/2026-11-27-combined/stress-4c-site.mjs`
+(39 cases; Chromium and WebKit, desktop and phone).
 
 ## Two architectural rules
 
@@ -154,11 +170,11 @@ items, the Upcoming Sessions section and its index link stay hidden.
 
 ## Cache-busting
 
-Pages link `assets/css/site.css?v=…` and `assets/js/site.js?v=…`. GitHub
+Pages link `assets/css/site.css?v=…`, `assets/js/site.js?v=…` and `assets/js/beacon.js?v=…`. GitHub
 Pages caches assets for 10 minutes, so bump the `v` value in every page
 whenever CSS or JS changes, or visitors may keep the old file:
 
-    V=$(date +%Y%m%d%H%M); sed -i '' -E "s#(site\.(css|js))(\?v=[0-9]+)?\"#\1?v=$V\"#" *.html
+    V=$(date +%Y%m%d%H%M); sed -i '' -E "s#(site\.(css|js)|beacon\.js)(\?v=[0-9]+)?\"#\1?v=$V\"#" *.html
 
 ## Photography
 

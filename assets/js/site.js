@@ -15,7 +15,6 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  window.__siteJs = true;                 // tells the inline head script we arrived
   root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -95,7 +94,7 @@
          (the CSS cover), which fades to reveal the texture: nothing ever
          appears abruptly and nothing is fetched that the visit never reaches.
          .assets-ready follows the first screen's textures and the web fonts,
-         capped at 1.3s. On Save-Data or 2G, only the first screen gets its
+         capped at 400 ms. On Save-Data or 2G, only the first screen gets its
          textures; the rest stay plain (and light).
      --------------------------------------------------------------------- */
   var conn = navigator.connection || {};
@@ -258,27 +257,89 @@
     markScrolled();
   }
 
-  // Homepage: the moment the visitor scrolls down from the top, the hero
-  // sigil flies up into the header and "Vinay Swaminathan" slides right to
-  // make room, so the docked header matches every other page:
-  // [sigil] Vinay Swaminathan. Back at the very top it flies home and the
-  // name slides back. One fixed-length animation, identical however fast the
-  // scroll. A fixed-position clone does the flying (transform + opacity
-  // only); geometry is measured on load/resize, never per frame.
+  // Horizon (round 5, 27 Nov, his notes 6 and 7): the header's first light and its thin gold line come
+  // with the sigil. They rise once as the sigil lands in the header (home: as it flies in; every other
+  // page: as the page opens), the line spreading slowly out from where the light lands, then rest still.
+  // The footer's horizon does the same as it comes into view. Without this script, or with reduced
+  // motion, both are simply there, whole and still (CSS: html.hz gates the hidden state).
+  var hzHead = document.querySelector('.evo-v3 .site-head');
+  var hzLit = function (on) { if (hzHead) hzHead.classList.toggle('hz-lit', !!on); };
+  if (document.body && document.body.classList.contains('evo-v3')) {
+    root.classList.add('hz');
+    afterTwoFrames(function () { root.classList.add('hz-line'); });   // round 9: the header line opens with the page, everywhere
+    if (!document.querySelector('.page-home .home-hero__sigil')) {
+      var hzGo = function () { afterTwoFrames(function () { hzLit(true); }); };
+      hzGo();   // round 9: at once, not after every image has loaded
+    }
+    var hzFoot = document.querySelector('.evo-v3 .site-foot');
+    if (hzFoot && 'IntersectionObserver' in window) {
+      var hzIo = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { hzFoot.classList.add('hz-lit'); hzIo.disconnect(); } });
+      }, { threshold: .35 });
+      hzIo.observe(hzFoot.querySelector('.foot__rise') || hzFoot);
+    } else if (hzFoot) hzFoot.classList.add('hz-lit');
+  }
+
+  // Homepage: deer rise 4C, "Steady" (Vinay's pick, 28 Nov; the study is
+  // refinements/2026-11-27-deer-rise, ?s=7). Scrolling down from the top, the
+  // hero deer rises along a curve into the header, leaving three impressions
+  // of itself that fade where they stand; back at the very top it comes home,
+  // leaving three more. The name never moves (round 6).
+  // One progress value p (0 home in the hero, 1 in the header). A flight is
+  // one "leg": a plan for p over time, played as Web Animations (so it runs
+  // off the main thread). A turn mid-flight reads where the deer is and how
+  // fast it is going and plans a new leg from there, so position and speed
+  // never jump, however fast or often the visitor turns. Which picture shows,
+  // the glow pool and the impressions are worked out from p. In the header
+  // there is no cross-fade: the header's own small picture comes up inside
+  // the flyer, and at p = 1 the two swap in one frame. The header light has
+  // one driver (hzLit). No timers: a hidden tab, a page restored from the
+  // back cache, Reduce Motion and a changed window width settle straight to
+  // what scrollY says. Geometry is measured at rest, never under a flight.
   var heroSig = document.querySelector('.page-home .home-hero__sigil');
   var brandImg = document.querySelector('.page-home .brand img');
   var brandName = document.querySelector('.page-home .brand__name');
   if (heroSig && brandImg && brandName) {
-    var DUR = 650, EASE = 'cubic-bezier(.45, 0, .2, 1)', SHIFT = 40;
-    var sigWrap = heroSig.parentNode;
-    var sFly = heroSig.cloneNode(false);
-    sFly.removeAttribute('fetchpriority');
-    sFly.className = 'home-hero__sigil sigil-flight';
-    sFly.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(sFly);
-    var geo = null, docked = false, anims = [], token = 0, handing = false, leaving = false, pendingFly = null;
-    var flight = null;                                // { home: bool, t0 } while a flight runs
-    // Only the visitor's own scrolling flies the sigil. Scrolls before the
+    var bez = function (x1, y1, x2, y2) {
+      var X = function (t) { return 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t; };
+      var Y = function (t) { return 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t; };
+      return function (x) { var lo = 0, hi = 1, t = x; for (var i = 0; i < 22; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } return Y(t); };
+    };
+    var T = 1375, HERO_FADE = 300, BREATH = 1.04;          // one eighth of the deer's 11 s breath
+    var DOCK = bez(.45, 0, .22, 1), HOME = bez(.4, 0, .2, 1);
+    var STAMPS = [{ p: .2, o: .5, f: 800 }, { p: .4, o: .4, f: 750 }, { p: .6, o: .3, f: 650 }];          // going up
+    var STAMPS_HOME = [{ p: .8, o: .45, f: 560 }, { p: .62, o: .36, f: 560 }, { p: .44, o: .26, f: 520 }];   // coming home
+    var sigWrap = heroSig.closest('.hero-sigil-wrap') || heroSig.parentNode;   // round 6: the deer sits in its own mask span
+    root.classList.add('d4c');                       // site.css: the hero's pool and glow follow the flight in one frame
+    var flyers = [];
+    var makeFly = function (withPool) {
+      var d = document.createElement('div'); d.className = 'deer-flight'; d.setAttribute('aria-hidden', 'true');
+      if (withPool) { var pl = document.createElement('i'); pl.className = 'deer-flight__pool'; d.appendChild(pl); }
+      var im = document.createElement('img'); im.alt = ''; im.src = heroSig.currentSrc || heroSig.src; d.appendChild(im);
+      document.body.appendChild(d); flyers.push(d);
+      return d;
+    };
+    var echoEls = [0, 1, 2].map(function () { return makeFly(false); });
+    var fly = makeFly(true), flyImg = fly.querySelector('img'), fpool = fly.querySelector('.deer-flight__pool');
+    flyImg.className = 'is-glow';                    // it keeps its glow all the way
+    var flySm = document.createElement('img'); flySm.className = 'deer-flight__sm'; flySm.alt = ''; flySm.src = brandImg.currentSrc || brandImg.src; fly.appendChild(flySm);   // the header's own picture, for the last stretch
+    var homeEls = [0, 1, 2].map(function () { return makeFly(false); });
+
+    var g = null, docked = false, handing = false, leaving = false;
+    var measure = function () {
+      var hw = heroSig.offsetWidth, hh = heroSig.offsetHeight, mw = brandImg.offsetWidth;
+      if (!hw || !hh || !mw) return false;
+      var h = heroSig.getBoundingClientRect(), m = brandImg.getBoundingClientRect();   // centres: a breath (scale) never moves them
+      g = { w: hw, h: hh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, k: mw / hw };
+      flyers.forEach(function (el) {
+        el.style.width = hw + 'px'; el.style.height = hh + 'px';
+        var im = el.querySelector('img'), src = heroSig.currentSrc;
+        if (src && im.src !== src) im.src = src;      // the picture the hero chose from its srcset
+      });
+      return true;
+    };
+    var past = function () { return window.scrollY > 2; };
+    // Only the visitor's own scrolling flies the deer. Scrolls before the
     // first touch, wheel, key or click are the browser placing the page
     // (in-app browsers such as Instagram's adjust scroll and viewport while
     // loading): the header simply settles, nothing flies.
@@ -286,109 +347,150 @@
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) {
       window.addEventListener(ev, function () { touched = true; }, { once: true, passive: true, capture: true });
     });
-    var past = function () { return window.scrollY > 2; };
-    var X = function (on) { return on ? 'translateX(' + SHIFT + 'px)' : 'translateX(0px)'; };
-    var measure = function () {
-      if (anims.length) return;                       // never re-measure mid-flight
-      var y = window.scrollY, sr = heroSig.getBoundingClientRect(), tr = brandImg.getBoundingClientRect();
-      if (!sr.width || !tr.width) return;
-      geo = { x: sr.left, y: sr.top + y, k: tr.width / sr.width, tx: tr.left, ty: tr.top };
-      sFly.style.width = sr.width + 'px'; sFly.style.height = sr.height + 'px';
-      if (pendingFly !== null) { var d = pendingFly; pendingFly = null; fly(d); }
+
+    var p = 0, leg = null, og = { hx: 0, hy: 0 }, breathA = null, heroA = null, fadeA = null, b0 = 1, lastW = window.innerWidth, doneCb = null;
+    var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+    var sm = function (a, b, x) { var t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    var centre = function (pp, o) {                  // up first, then across: the curve comes in from below, never along the name
+      var cx = o.hx + (g.mx - o.hx) * .12, cy = o.hy + (g.my - o.hy) * .74, u = 1 - pp;
+      return { x: u * u * o.hx + 2 * u * pp * cx + pp * pp * g.mx, y: u * u * o.hy + 2 * u * pp * cy + pp * pp * g.my };
     };
-    var at = function (home) {
-      return home ? 'translate3d(' + geo.x + 'px,' + (geo.y - window.scrollY) + 'px,0) scale(1)'
-                  : 'translate3d(' + geo.tx + 'px,' + geo.ty + 'px,0) scale(' + geo.k + ')';
+    var tf = function (c, sc) { return 'translate3d(' + (c.x - g.w / 2).toFixed(2) + 'px,' + (c.y - g.h / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')'; };
+    var size = function (pp) { return Math.pow(g.k, pp) * (1 + (b0 - 1) * cl((pp - .85) / .15)); };   // it shrinks evenly to the eye
+    var kill = function (a) { if (a) { a.onfinish = null; a.cancel(); } };
+    // where the deer is right now
+    var at = function () {
+      if (!leg) return { p: p, v: 0, s: 0, o: og, ov: 0 };
+      var t = leg.main.currentTime || 0, s = cl(t / leg.D), e = .004, a = Math.max(0, s - e), b = Math.min(1, s + e), w = (b - a) * leg.D;
+      return { p: leg.P(s), v: (leg.P(b) - leg.P(a)) / w, s: s, o: leg.o(s), ov: (leg.o(b).hy - leg.o(a).hy) / w };
     };
-    var cancelAll = function () {
-      anims.forEach(function (an) { an.cancel(); }); anims = [];
-      [sFly, brandName].forEach(function (el) { if (el.getAnimations) el.getAnimations().forEach(function (an) { an.cancel(); }); });
+    var finish = function () { var cb = doneCb; doneCb = null; if (cb) cb(); };
+    var stopLeg = function () {
+      if (!leg) return;
+      leg.anims.forEach(kill);
+      leg.stamps.forEach(function (x) { var t = x.a.currentTime; if (t === null || t < x.delay) kill(x.a); });   // impressions not yet left are dropped; ones already fading finish where they stand
+      leg = null;
     };
-    var rest = function (d) {                       // the settled state, no clone
-      sFly.style.opacity = '0';
+    // at rest, with nothing moving
+    var rest = function (d) {
+      stopLeg(); p = d ? 1 : 0; b0 = 1;
+      kill(fadeA); fadeA = null;
+      fly.style.opacity = '0';
+      kill(heroA); heroA = null;
       heroSig.style.opacity = d ? '0' : '';
-      sigWrap.style.setProperty('--glow-o', d ? '0' : '1');
       brandImg.style.opacity = d ? '1' : '0';
       brandName.style.opacity = '1';
-      brandName.style.transform = d ? X(true) : '';
+      sigWrap.style.setProperty('--glow-o', d ? '0' : '1');
     };
-    var fly = function (toDock, onDone) {
-      if (!geo) measure();
-      if (reduce.matches) { cancelAll(); rest(toDock); if (onDone) onDone(); return; }
-      if (!geo) { pendingFly = toDock; return; }
-      var my = ++token;
-      var mid = anims.length > 0;
-      // Scrolled during the opening: the copy starts at however far the hero
-      // sigil has faded in, and the hero's opening completes underneath.
-      var sO = mid ? 1 : +window.getComputedStyle(sigWrap).opacity;
-      sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');
-      heroSig.style.transition = 'none';
-      var fromT = mid ? window.getComputedStyle(sFly).transform : at(toDock);
-      var fromN = window.getComputedStyle(brandName).transform;
-      if (!fromN || fromN === 'none') fromN = X(false);
-      cancelAll();
-      heroSig.style.opacity = '0'; brandImg.style.opacity = '0';
-      sigWrap.style.setProperty('--glow-o', toDock ? '0' : '1');
-      sFly.style.transform = fromT;
-      sFly.style.opacity = toDock && sO < .99 ? String(sO) : '1';
-      anims.push(sFly.animate([{ transform: fromT }, { transform: at(!toDock) }], { duration: DUR, easing: EASE, fill: 'forwards' }));
-      if (toDock && sO < .99) anims.push(sFly.animate([{ opacity: sO }, { opacity: 1, offset: .45 }, { opacity: 1 }], { duration: DUR, fill: 'forwards' }));
-      anims.push(brandName.animate([{ transform: fromN }, { transform: X(toDock) }], { duration: DUR, easing: EASE, fill: 'forwards' }));
-      flight = { home: !toDock, t0: performance.now(), y0: window.scrollY };
-      var land = function () {
-        if (my !== token) return;
-        flight = null;
-        cancelAll();
-        rest(toDock);                                  // same frame as the clone leaves: no flash
-        if (onDone) onDone();
-      };
-      anims[0].onfinish = land;
-      flight.land = land;
-    };
-    // A flight home lands where the hero sigil is NOW: if the page moves
-    // under it (a viewport resize, a late image or font, scroll movement),
-    // it continues from where it is to the new spot in the time left, so
-    // it never arrives off target and snaps.
-    var retarget = function () {
-      if (!flight || !flight.home || !anims.length) return;
-      var left = DUR - (performance.now() - flight.t0);
-      if (left < 34) return;
-      var sr = heroSig.getBoundingClientRect();
-      if (!sr.width) return;
-      var y = window.scrollY;
-      if (Math.abs(sr.left - geo.x) < .5 && Math.abs(sr.top + y - geo.y) < .5 && Math.abs(sr.width - parseFloat(sFly.style.width)) < .5) {
-        if (Math.abs(y - flight.y0) < .5) return;     // nothing moved
+    var arrive = function (d) {
+      rest(d);
+      if (d && !handing) {
+        hzLit(true);                                 // the header's light and line come once the deer is in
+        kill(breathA);
+        breathA = brandImg.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + BREATH + ')', offset: .4 }, { transform: 'scale(1)' }], { duration: 1375, delay: 120, easing: 'cubic-bezier(.445,.05,.55,.95)' });
       }
-      geo.x = sr.left; geo.y = sr.top + y;
-      sFly.style.width = sr.width + 'px'; sFly.style.height = sr.height + 'px';
-      var from = window.getComputedStyle(sFly).transform;
-      anims[0].onfinish = null; anims[0].cancel();
-      anims[0] = sFly.animate([{ transform: from }, { transform: at(true) }], { duration: left, easing: 'cubic-bezier(.2, 0, .2, 1)', fill: 'forwards' });
-      anims[0].onfinish = flight.land;
-      flight.y0 = y;
+      finish();
     };
+    // no flight at all: Reduce Motion, a hidden tab, a changed window width, the browser placing the page
+    var hard = function (d) {
+      rest(d);
+      echoEls.concat(homeEls).forEach(function (el) { el.getAnimations().forEach(kill); el.style.opacity = '0'; });
+      kill(breathA); breathA = null;
+      if (!handing) hzLit(d);
+      finish();
+    };
+    var go = function (toDock, done) {
+      var tgt = toDock ? 1 : 0;
+      doneCb = done || null;                         // a new flight drops the old one's ending
+      if (reduce.matches || document.hidden) { hard(toDock); return; }
+      var now = at(), fresh = !leg, r = heroSig.getBoundingClientRect(), sO = 1;
+      if (fresh) {
+        if (!measure()) { hard(toDock); return; }
+        og = { hx: g.hx, hy: toDock ? Math.max(g.hy, -g.h / 2) : g.hy + window.scrollY };   // a hard fling: it starts just above the top edge, not a thousand pixels away
+        now.o = og; now.ov = 0;
+        if (toDock) {                                // leaving home: the flyer takes over in the same frame; the big deer lingers under it as the after-image
+          // Scrolled during the hero's opening: the hero fades out from where it is
+          // (site.css, 500 ms) and the flyer fades in from the same strength.
+          sO = Math.min(+getComputedStyle(sigWrap).opacity, +getComputedStyle(heroSig).opacity);
+          sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');   // the hero's own opening completes underneath
+          heroSig.style.opacity = '0'; sigWrap.style.setProperty('--glow-o', '0');
+          kill(heroA); heroA = null;
+          if (sO > .99) heroA = heroSig.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HERO_FADE });
+        } else {                                     // leaving the header: carry the small deer's breath so nothing steps
+          var m = getComputedStyle(brandImg).transform; b0 = m && m !== 'none' ? parseFloat(m.split('(')[1]) || 1 : 1;
+          kill(breathA); breathA = null; brandImg.style.opacity = '0';
+        }
+      } else if (!toDock) og = { hx: r.left + r.width / 2, hy: r.top + r.height / 2 + window.scrollY };   // coming home it lands where the big deer sits once the page is at the very top
+      if (!toDock) hzLit(false);                     // leaving the header: its light goes with it
+      stopLeg();
+      var p0 = now.p, v0 = now.v, dist = Math.abs(tgt - p0), D = fresh ? T : T * (.4 + .6 * dist), ease = toDock ? DOCK : HOME;
+      var P = fresh ? function (s) { return p0 + (tgt - p0) * ease(s); }
+                    : function (s) { return cl(p0 + (tgt - p0) * (3 * s * s - 2 * s * s * s) + D * v0 * (s * s * s - 2 * s * s + s)); };
+      // The path's start can move between legs (the page has scrolled). It glides from the old start to the
+      // new one, keeping its speed, so the deer never jumps or changes direction in one frame.
+      var o0 = now.o, ov = now.ov, o1 = og;
+      var o = function (s) { var h = s * s * (3 - 2 * s); return { hx: o0.hx + (o1.hx - o0.hx) * h, hy: o0.hy + (o1.hy - o0.hy) * h + D * ov * (s * s * s - 2 * s * s + s) }; };
+      var c = function (s) { return centre(P(s), o(s)); };
+      var N = 60, kT = [], kB = [], kS = [], kG = [];
+      for (var i = 0; i <= N; i++) {
+        var s = i / N, pp = P(s);
+        kT.push({ transform: tf(c(s), size(pp)), offset: s });
+        kB.push({ opacity: 1 - sm(.92, .985, pp), offset: s });   // the big picture lets go only after the small one is fully there: no dip, no double
+        kS.push({ opacity: sm(.7, .92, pp), offset: s });
+        kG.push({ opacity: 1 - sm(0, .6, pp), offset: s });
+      }
+      var opt = { duration: D, easing: 'linear', fill: 'both' };
+      fly.style.opacity = '1';
+      if (sO < .99) { kill(fadeA); fadeA = fly.animate([{ opacity: sO }, { opacity: 1 }], { duration: 500 }); }
+      var main = fly.animate(kT, opt);
+      leg = { P: P, D: D, o: o, main: main, stamps: [], anims: [main, flyImg.animate(kB, opt), flySm.animate(kS, opt), fpool.animate(kG, opt)] };
+      // impressions: left where the deer passes, each fades where it stands
+      var list = toDock ? STAMPS : STAMPS_HOME, els = toDock ? echoEls : homeEls;
+      list.forEach(function (st, n) {
+        if (toDock ? p0 >= st.p : p0 <= st.p) return;
+        for (var j = 1, sx = -1; j <= 240; j++) { var q = P(j / 240); if (toDock ? q >= st.p : q <= st.p) { sx = j / 240; break; } }
+        if (sx < 0) return;
+        var el = els[n], rise = 55, f = st.f;
+        el.getAnimations().forEach(kill);
+        el.style.transform = tf(c(sx), Math.pow(g.k, st.p));
+        var a = el.animate([{ opacity: 0 }, { opacity: st.o, offset: rise / (rise + f), easing: 'cubic-bezier(.3,.4,.4,1)' }, { opacity: 0 }], { duration: rise + f, delay: sx * D });
+        leg.stamps.push({ a: a, delay: sx * D });
+      });
+      var t0 = document.timeline.currentTime;        // start on this frame's clock: without it the new leg waits a frame and the deer stalls at every turn
+      leg.anims.forEach(function (a) { a.startTime = t0; });
+      leg.stamps.forEach(function (x) { x.a.startTime = t0; });
+      main.onfinish = function () { arrive(toDock); };
+    };
+    var flying = function () { return !!leg; };
+
     var check = function () {
       if (handing) return;                           // a page hand-off is running; it settles itself
       var want = past();
-      if (want === docked) { retarget(); return; }
+      if (want === docked) return;
       docked = want;
-      if (!touched && !anims.length) { measure(); rest(want); return; }   // the browser placing the page
-      fly(want);
+      if (!touched && !leg) { measure(); hard(want); return; }   // the browser placing the page
+      go(want);
     };
     onScroll(check);
-    var remeasure = function () { if (anims.length) { retarget(); return; } measure(); if (!handing) rest(docked); };
-    onResize(remeasure);
+    var settle = function () { handing = false; docked = past(); hard(docked); };
+    window.addEventListener('visibilitychange', function () { if (!leaving) settle(); });
+    onResize(function () {
+      var w = window.innerWidth, same = w === lastW; lastW = w;
+      if (!same) { if (!leaving) settle(); measure(); return; }
+      if (!leg) measure();                           // height alone changes when a phone's address bar hides: a flight carries on
+    });
+    var remeasure = function () { if (!leg) measure(); };
     window.addEventListener('load', remeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
-    // Late fonts and images change these boxes; re-measure exactly then.
+    // Late fonts and images change these boxes; re-measure exactly then (never under a flight).
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(function () { window.requestAnimationFrame(remeasure); });
       [heroSig, brandImg, brandName, siteHead].forEach(function (el) { if (el) ro.observe(el); });
     }
 
     // Page switches. The docked header already matches other pages, so only
-    // leaving from the top needs a hand-off (the sigil rises, the name steps
-    // aside); arriving at the top plays it in reverse.
+    // leaving from the top needs a hand-off (the deer rises into the header);
+    // arriving at the top plays it in reverse.
     var isHome = function (path) { return /(^|\/)(index\.html)?$/.test(path); };
     document.addEventListener('click', function (e) {
       var link = e.target.closest && e.target.closest('a[href]');
@@ -402,20 +504,14 @@
         window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
         return;
       }
-      if (docked && !anims.length) return;              // header already matches the next page
-      if (reduce.matches || !geo) return;               // plain navigation
+      if (docked && !leg) return;                       // header already matches the next page
+      if (reduce.matches || !measure()) return;         // plain navigation
       e.preventDefault(); leaving = true; handing = true;
-      fly(true, function () { location.href = url.href; });
+      go(true, function () { location.href = url.href; });
     });
-    var settle = function () {
-      cancelAll();
-      handing = false;
-      docked = past();
-      rest(docked);
-    };
     window.addEventListener('pageshow', function (e) {   // back to a cached homepage: settle cleanly
       if (!e.persisted) return;
-      leaving = false; token++; settle();
+      leaving = false; doneCb = null; settle();
     });
     var cameFromPage = false;
     try {
@@ -427,21 +523,21 @@
       if (nav.type && nav.type !== 'navigate') cameFromPage = false;
     } catch (err) { cameFromPage = false; }
     docked = past();
-    rest(docked); measure();
+    measure(); hard(docked);
     if (cameFromPage && !reduce.matches && !docked && !location.hash) {
       // Start as the previous page ended — [sigil] Vinay Swaminathan — then,
-      // once the page has settled, the sigil drops into the hero.
+      // once the page has settled, the deer comes down into the hero.
       handing = true;
       rest(true);
       sigWrap.style.transition = 'none'; sigWrap.style.opacity = '1'; sigWrap.style.transform = 'none';
-      var arrive = function () {
-        measure();
-        if (!geo || past()) return settle();
+      var arriveHome = function () {
+        if (!handing) return;                        // already settled (a hidden tab, a resize)
+        if (!measure() || past()) return settle();
         docked = true;
-        fly(false, function () { handing = false; docked = past(); if (docked) fly(true); });
+        go(false, function () { handing = false; docked = past(); if (docked) go(true); });
       };
       var whenSettled = function () {
-        assetsReady.then(function () { afterTwoFrames(arrive); });
+        assetsReady.then(function () { afterTwoFrames(arriveHome); });
       };
       if (document.readyState === 'complete') whenSettled();
       else window.addEventListener('load', whenSettled, { once: true });
@@ -454,7 +550,7 @@
     if (KAUYUMARI) {
       window.__kauyumari = {
         root: root, reduce: reduce, heroSig: heroSig, sigWrap: sigWrap, onScroll: onScroll, onResize: onResize,
-        busy: function () { return docked || anims.length > 0 || handing || leaving; }   // flying, or just landed
+        busy: function () { return docked || flying() || handing || leaving; }   // flying, or just landed
       };
       var kCss = document.createElement('link');
       kCss.rel = 'stylesheet'; kCss.href = 'assets/css/kauyumari.css?v=202611271200';
@@ -463,6 +559,7 @@
       kJs.src = 'assets/js/kauyumari.js?v=202611271200'; kJs.async = true;
       document.head.appendChild(kJs);
     }
+    window.__deer = { state: function () { return { docked: docked, flying: flying(), handing: handing, at: at() }; } };   // read by the check scripts
   }
 
 
@@ -828,17 +925,14 @@
   var subnav = document.querySelector('.subnav');
   /* Phones and tablets: tuck the section bar away on scroll down, bring it back on scroll up. */
   if (subnav && window.matchMedia) {
-    var narrow = window.matchMedia('(max-width: 1099px)'), lastY = window.scrollY, ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function () {
-        var y = window.scrollY;
-        if (!narrow.matches || y < 160) subnav.classList.remove('is-tucked');
-        else if (y > lastY + 6) subnav.classList.add('is-tucked');
-        else if (y < lastY - 6) subnav.classList.remove('is-tucked');
-        lastY = y; ticking = false;
-      });
-    }, { passive: true });
+    var narrow = window.matchMedia('(max-width: 1099.98px)'), lastY = window.scrollY;
+    onScroll(function () {   // rides the page's one scroll listener
+      var y = window.scrollY;
+      if (!narrow.matches || y < 160) subnav.classList.remove('is-tucked');
+      else if (y > lastY + 6) subnav.classList.add('is-tucked');
+      else if (y < lastY - 6) subnav.classList.remove('is-tucked');
+      lastY = y;
+    });
   }
   var subnavLinks = document.querySelectorAll('.subnav [data-section]');
   if (subnav && subnavLinks.length) {
@@ -870,7 +964,8 @@
             }
           }
         }
-        a.setAttribute('aria-current', on ? 'location' : 'false');
+        var cur = on ? 'location' : 'false';
+        if (a.getAttribute('aria-current') !== cur) a.setAttribute('aria-current', cur);
       });
     };
     onScroll(setActive);
@@ -925,10 +1020,9 @@
       current = i;
       btns.forEach(function (b, k) {
         b.setAttribute('aria-expanded', k === i ? 'true' : 'false');
-        b.classList.toggle('is-active', k === i);
         panels[k].hidden = k !== i;
       });
-      face.classList.toggle('has-open', i >= 0);
+      face.dispatchEvent(new Event('toggle'));   // round 13: beacon.js sets the shine up again for the panel now shown
     };
     btns.forEach(function (b, i) {
       b.addEventListener('click', function () { open(current === i ? -1 : i); });
@@ -1164,7 +1258,7 @@
       '<button type="button" class="contact-sheet__close" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
       '<h2 class="contact-sheet__q" id="contact-q">What are you reaching out about?</h2>' +
       '<ul class="contact-sheet__choices">' + CHOICES.map(function (c) {
-        return '<li><a href="' + c[1] + '">' + c[0] + ' <span aria-hidden="true">&rarr;</span></a></li>';
+        return '<li><a href="' + new URL('../../' + c[1], cssBase).href + '">' + c[0] + ' <span aria-hidden="true">&rarr;</span></a></li>';
       }).join('') + '</ul></div>';
     document.body.appendChild(sheet);
     var opener = null, closeTimer = null;
@@ -1195,6 +1289,7 @@
       if (e.key !== 'Tab') return;
       var f = Array.prototype.slice.call(sheet.querySelectorAll('a[href], button'));
       var i = f.indexOf(document.activeElement);
+      if (i < 0 && e.shiftKey) i = 0;          // from the question: Shift+Tab goes to the last choice
       e.preventDefault();
       f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     });
@@ -1302,4 +1397,5 @@
     var t = hashTarget();
     if (t && t.closest('details:not([open])')) land();
   });
+  window.__siteJs = true;                 // tells the inline head script site.js ran to the end (set last, so a throw anywhere above still lets its 4 s fail-open show the page)
 }());
