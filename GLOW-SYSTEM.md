@@ -43,3 +43,8 @@ They live at the top of the "GLOW SYSTEM" block at the end of `assets/css/site.c
 - Menu button: on hover its gold border glows (steady halo) and "Menu" shines.
 - Header sigil ("Lit from within"): a soft copy of the deer behind it breathes on the deer's 11 s; the gold shine crosses it every idle breath (5.5 s), every hover breath (2.75 s) under the pointer.
 - The header's lower line and the footer's upper line are one token, `--line-gold`: even gold edge to edge, soft only at the ends.
+
+## Round 14 additions (28 Nov)
+
+- `--line-gold` is now painted solid, in the colours the footer line shows on its own ground, so the header line looks the same as the footer line whatever lies behind the header's glass. The header line runs edge to edge on screens wider than 1440 px.
+- The current page has no underline. It is lit from below: a soft pool of gold light under its name (`.nav__lit`), which glides to the new name when you change page (cross-page view transition; it rises in place where that is not supported; still under reduced motion).

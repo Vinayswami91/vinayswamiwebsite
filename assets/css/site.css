@@ -3510,3 +3510,64 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
     }
   }
 }
+
+/* ==========================================================================
+   ROUND 14 (28 Nov, his two header notes)
+   ========================================================================== */
+/* Note 1: the header's lower line is the footer's upper line, mirrored. The
+   footer's line is the source: the same gold read on the footer's own ground
+   (#070D1A), painted solid, so the header's glass and the page behind it no
+   longer warm or brighten it. On the footer's ground it is the same picture as
+   before, pixel for pixel. On screens wider than 1440 px it now runs edge to
+   edge, as the footer's does (it stopped at the 1440 px column). */
+:root { --line-gold: linear-gradient(90deg, rgba(84,72,52,0) 0, rgb(84,72,52) 9%, rgb(95,82,58) 50%, rgb(84,72,52) 91%, rgba(84,72,52,0) 100%); }
+.evo-v3 .site-head__inner { --hz-wide: max(0px, (100vw - 1440px) / 2); }
+.evo-v3 .site-head__inner::after { left: calc(-1 * var(--hz-wide)); right: calc(-1 * var(--hz-wide)); --hz-x: calc(var(--pad) + 17px + var(--hz-wide)); }
+/* ...and no second line: the current page's underline sat on the header's
+   line and doubled it. */
+.nav__link[aria-current="page"], .evo-v3 .nav__link[aria-current="page"] { border-bottom-color: transparent; }
+
+/* Note 2: the current page is lit from below: a soft pool of the horizon's
+   light rising under its name, no line. Moving from page to page, the light
+   glides along the horizon to the new name (a cross-page view transition:
+   Chrome, Edge, Safari 18.2+; elsewhere the light rises in place). */
+.nav__lit { display: none; }
+@media (min-width: 1100px) {
+  .nav__link[aria-current="page"] { position: relative; z-index: 1; }
+  .nav__lit {
+    display: block; position: absolute; z-index: -1; pointer-events: none;
+    left: 50%; bottom: 0; width: calc(100% + 56px); height: 36px; transform: translateX(-50%);
+    background: radial-gradient(50% 100% at 50% 100%, rgba(var(--glow-gold),.42), rgba(var(--glow-gold),.17) 42%, rgba(var(--glow-gold),.05) 72%, rgba(var(--glow-gold),0) 100%);
+    view-transition-name: nav-lit;
+  }
+  /* option A, a soft glow pill (demo only) */
+  html[data-navmark="a"] .nav__lit {
+    top: 50%; bottom: auto; width: calc(100% + 30px); height: 34px; transform: translate(-50%, -50%); border-radius: 999px;
+    background: rgba(var(--brass-rgb),.09); box-shadow: inset 0 0 0 1px rgba(var(--brass-rgb),.3), 0 0 16px rgba(var(--glow-gold),.14);
+  }
+  /* option C, the gold word and a gliding gold star (demo only) */
+  html[data-navmark="c"] .nav__link[aria-current="page"] { color: var(--accent-brass); text-shadow: 0 0 .3em rgba(var(--glow-gold),.45); }
+  html[data-navmark="c"] .nav__lit {
+    bottom: 9px; width: 5px; height: 5px; border-radius: 1px; transform: translateX(-50%) rotate(45deg);
+    background: rgb(var(--glow-gold)); box-shadow: 0 0 8px 2px rgba(var(--glow-gold),.5);
+  }
+}
+@view-transition { navigation: auto; }
+/* The page itself changes as it always has, at once; only the light moves. */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(nav-lit) { animation-duration: 750ms; animation-timing-function: var(--glow-curve); }
+::view-transition-old(nav-lit), ::view-transition-new(nav-lit) { animation-duration: 750ms; animation-timing-function: var(--glow-curve); }
+/* while the light glides, the header line is already whole (it no longer
+   spreads out again on every page) */
+html:active-view-transition .evo-v3 .site-head__inner::after { opacity: 1 !important; clip-path: none !important; transition: none !important; }
+/* where the glide is not available the light rises in place */
+@keyframes nav-lit-rise { from { opacity: 0; transform: translateX(-50%) scaleY(.4); transform-origin: 50% 100%; } }
+@supports not selector(:active-view-transition) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    html:not([data-navmark]) .nav__lit { transform-origin: 50% 100%; animation: nav-lit-rise 900ms var(--glow-curve) 200ms both; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
