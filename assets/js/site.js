@@ -1397,24 +1397,26 @@
     var t = hashTarget();
     if (t && t.closest('details:not([open])')) land();
   });
-  // Header wave (round 17, 28 Nov, his notes on round 16: "The wave shouldn't really be visible ... a marriage
-  // of what was there before (in the way that the deer was being revealed) and the mechanics of what you're
-  // doing right now"; phone "a little more circular"; the stag's "entire face should become fully clear only
-  // once all of its aspects have been revealed"). Round 16 began it: on a fresh visit to Home (the head
-  // script sets html.hw) a reveal leaves the deer's brow the moment the opening starts. Nothing of the wave
-  // is drawn now: it is only a soft, uneven edge (a core and ten drifting lobes, each a soft circle in
-  // screen pixels, so it is as round on a phone as on a desk). Inside it the deer comes as the old opening
-  // did, a dim soft mist, and turns sharp as one only once the whole deer lies inside; then the title, the
-  // line below, the header line (from the centre to both ends) and each header item as the edge reaches it.
-  // A scroll, a pointer or a key in the header shows everything at once.
+  // Home opening and header (round 19, 28 Nov). Rounds 16-18 built the reveal: on a fresh visit to Home (the
+  // head script sets html.hw) a soft, uneven edge leaves the light at the deer's brow the moment the opening
+  // starts; nothing of the wave is drawn. Inside it the stag emerges from a blurred mist and clears slowly
+  // (his round 18 words: "it can be a bit blurred ... and then it becomes clear"), with the title and the line
+  // below. Round 19 (his words: "once the sigil and the text above it appear, then create that pulse in the
+  // centre of the bottom line of the header and generate that gold line. Then all of the text within the header
+  // can also fade in at a similar pace to how the text was fading in" in the title and the line below): the
+  // header no longer follows the edge. Once the deer is clear and the title is in, the plain gold line grows
+  // from the centre of the header's line to both ends (round 20: no pulse), and then the header's words fade
+  // in together at the title's pace. A scroll, a pointer or a key in the header shows everything at once.
   (function () {
     if (!root.classList.contains('hw')) return;
     var head = document.querySelector('.site-head'), inner = head && head.querySelector('.site-head__inner');
     var deer = document.querySelector('.home-hero__sigil'), mistEl = document.querySelector('.hero-sigil-mask');
+    var title = document.querySelector('.home-hero h1');
     if (!inner || !deer) { root.classList.remove('hw'); return; }
     var items = Array.prototype.slice.call(head.querySelectorAll('.brand, .nav > *, .nav-toggle'));
     var heroEls = Array.prototype.slice.call(document.querySelectorAll('.hero-sigil-mask, .home-hero h1, .home-hero__trio'));
-    var started = false, done = false, raf = 0, failT = 0, hero = [];
+    var started = false, done = false, headOn = false, raf = 0, failT = 0, hero = [], timers = [];
+    var later = function (fn, ms) { timers.push(window.setTimeout(fn, ms)); };
     /* the edge: slow lobes and finer billows, each drifting its own way (radius stays within 1 +/- .19) */
     var LOBES = [[3, .07], [5, .05], [7, .034], [11, .02], [17, .012]].map(function (l) {
       return { n: l[0], a: l[1], p: Math.random() * 6.2832, w: (Math.random() - .5) * .0016 };
@@ -1438,23 +1440,51 @@
       }
       return parts.join(', ');
     };
+    // the header: the plain gold line from its centre to both ends, then its words
+    var LINE_AT = 0, WORDS_AT = 800;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
+    var headerIn = function (fast) {
+      if (headOn) return; headOn = true;
+      if (fast) {
+        root.classList.add('hw-fast', 'hw-line');
+        items.forEach(function (el) { el.style.transitionDelay = ''; el.classList.add('hw-in'); });
+        return;
+      }
+      later(function () { root.classList.add('hw-line'); }, LINE_AT);
+      // the words together, at the title's pace; a breath of order from the centre outward (at most .18 s)
+      var mid = window.innerWidth / 2;
+      items.forEach(function (el) {
+        var r = el.getBoundingClientRect(), off = r.width ? Math.min(1, Math.abs(r.left + r.width / 2 - mid) / Math.max(1, mid)) : 0;
+        el.style.transitionDelay = Math.round(off * 180) + 'ms';
+      });
+      later(function () { items.forEach(function (el) { el.classList.add('hw-in'); }); }, WORDS_AT);
+      later(finish, WORDS_AT + 1500);
+    };
     var cleanup = function () {
       // the hero's own opening rules take over again only once they have reached their end (html.bc-opened)
       if (root.classList.contains('bc') && root.classList.contains('bc-op') && !root.classList.contains('bc-opened')) { window.setTimeout(cleanup, 200); return; }
       hero.forEach(function (h) { setMask(h.el, ''); });
       if (mistEl) mistEl.style.removeProperty('--bc-fm');
-      root.classList.remove('hw', 'hw-run', 'hw-fast');
-      items.forEach(function (el) { el.classList.remove('hw-in'); });
-      inner.style.removeProperty('--hw-l'); inner.style.removeProperty('--hw-r');
+      // round 20 (his note: "the golden line appears for a microsecond before disappearing"): WebKit restarted the
+      // line's own grow from the centre when the wave's classes left, so the whole line vanished and grew again.
+      // It is held whole, with no transition, across the hand-over, then let go two frames later.
+      root.classList.add('hw-settle');
+      root.classList.remove('hw', 'hw-run', 'hw-fast', 'hw-line');
+      items.forEach(function (el) { el.classList.remove('hw-in'); el.style.transitionDelay = ''; });
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.setTimeout(function () { root.classList.remove('hw-settle'); }, 50); }); });
+    };
+    var heroDone = false;
+    var heroEnd = function () {
+      if (heroDone) return; heroDone = true;
+      if (raf) window.cancelAnimationFrame(raf);
+      hero.forEach(function (h) { setMask(h.el, ''); });
+      if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
     };
     var finish = function (fast) {
       if (done) return; done = true; started = true;
-      window.clearTimeout(failT); if (raf) window.cancelAnimationFrame(raf);
-      if (fast) root.classList.add('hw-fast');
-      items.forEach(function (el) { el.classList.add('hw-in'); });
-      inner.style.setProperty('--hw-l', '0px'); inner.style.setProperty('--hw-r', '0px');
-      hero.forEach(function (h) { setMask(h.el, ''); });
-      if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
+      window.clearTimeout(failT);
+      if (fast === true) { timers.forEach(window.clearTimeout); headOn = false; headerIn(true); }
+      else headerIn(true);
+      heroEnd();
       window.setTimeout(cleanup, 1600);
     };
     var go = function () {
@@ -1464,13 +1494,15 @@
         var d = deer.getBoundingClientRect(), cx = d.left + d.width / 2, cy = d.top + d.height * .5364;   // the brow's light
         if (!d.width) { cx = window.innerWidth / 2; cy = window.innerHeight * .55; }
         var dDeer = Math.max(40, Math.hypot(Math.max(cx - d.left, d.right - cx), Math.max(cy - d.top, d.bottom - cy)) * .82);   // the deer's own drawing, its corners left out
+        // the pace stays the one he approved in round 18 (it was set by the far ends of the header line)
         var li = inner.getBoundingClientRect(), wide = Math.max(0, (window.innerWidth - li.width) / 2);
         var lineL = li.left - wide, lineR = li.right + wide, lineY = li.bottom - .5;
-        var near = function (r) { var px = Math.min(Math.max(cx, r.left), r.right), py = Math.min(Math.max(cy, r.top), r.bottom); return [Math.hypot(px - cx, py - cy), Math.atan2(py - cy, px - cx)]; };
-        var marks = items.map(function (el) { var r = el.getBoundingClientRect(), n = r.width ? near(r) : [0, 0]; return { el: el, d: n[0], th: n[1] }; });
         var far = Math.max(Math.hypot(cx - lineL, cy - lineY), Math.hypot(lineR - cx, cy - lineY));
-        marks.forEach(function (m) { far = Math.max(far, m.d); });
-        var R1 = far / (EDGE * .8) + 30, T = Math.max(2800, Math.min(3800, 1900 + far * 2.4));   // round 18: one even pace, header in by about 3.5 s
+        var R1 = far / (EDGE * .8) + 30, T = Math.max(2800, Math.min(3800, 1900 + far * 2.4));
+        // how far the edge must reach to have shown the title, and all of the hero
+        var corner = function (r) { return Math.max(Math.hypot(r.left - cx, r.top - cy), Math.hypot(r.right - cx, r.top - cy), Math.hypot(r.left - cx, r.bottom - cy), Math.hypot(r.right - cx, r.bottom - cy)); };
+        var tR = title ? corner(title.getBoundingClientRect()) : 0, allR = tR;
+        heroEls.forEach(function (el) { allR = Math.max(allR, corner(el.getBoundingClientRect())); });
         if (root.classList.contains('bc-op') && !root.classList.contains('bc-whole')) {
           hero = heroEls.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: cx - r.left, y: cy - r.top }; });
           hero.forEach(function (h) { setMask(h.el, 'radial-gradient(circle 1px at ' + f1(h.x) + ' ' + f1(h.y) + ', transparent 0%, transparent 100%)'); });
@@ -1479,24 +1511,18 @@
         root.classList.add('hw-run');
         var t0 = performance.now(), clear = 0;
         var frame = function (now) {
-          if (done) return;
+          if (done || heroDone) return;
           try {
-            var t = now - t0, k = Math.min(1, t / T), R = R1 * Math.pow(k, 1.3);   // round 18: a gentle start that keeps moving (was fast, then slow), so the header follows the words without a wait
+            var t = now - t0, k = Math.min(1, t / T), R = R1 * Math.pow(k, 1.3), seen = R * EDGE * .81;
             hero.forEach(function (h) { setMask(h.el, revealMask(h, R, t)); });
-            // the deer emerges (round 18, his words: "it can be a bit blurred ... and then it becomes clear ... It
-            // needs to gradually reveal itself"): a soft blurred mist as the edge brings it in, clearing slowly and
-            // evenly into the sharp deer, as the old opening did (about 2.4 s), only fully clear once all of it is in
-            var whole = Math.min(1, Math.max(0, R * EDGE * .82 / (dDeer * 1.05))), tc = Math.min(1, Math.max(0, (t - 200) / 2400));
+            // the deer emerges: a soft blurred mist, clearing slowly and evenly (about 2.4 s), fully clear only once all of it is in
+            var whole = Math.min(1, Math.max(0, seen * 1.01 / (dDeer * 1.05))), tc = Math.min(1, Math.max(0, (t - 200) / 2400));
             clear = Math.min(tc * tc * (3 - 2 * tc), whole);
             if (mistEl) mistEl.style.setProperty('--bc-fm', (1 - clear).toFixed(3));
-            marks.forEach(function (m) { if (R * shape(m.th, t) * EDGE >= m.d) m.el.classList.add('hw-in'); });
-            var dy = lineY - cy, reach = function (dir) {
-              for (var x = 0; x < 3000; x += 6) { var px = dir * x, rr = Math.sqrt(px * px + dy * dy); if (rr > R * shape(Math.atan2(dy, px), t) * EDGE) return x; }
-              return 3000;
-            };
-            inner.style.setProperty('--hw-l', Math.max(0, cx - lineL - reach(-1)).toFixed(1) + 'px');
-            inner.style.setProperty('--hw-r', Math.max(0, lineR - cx - reach(1)).toFixed(1) + 'px');
-            if (k < 1) raf = window.requestAnimationFrame(frame); else finish(false);
+            // the deer is clear and the title is in: the header's turn
+            if (!headOn && clear > .97 && seen >= tR) headerIn(false);
+            if (seen >= allR * 1.05 && clear >= 1) { heroEnd(); return; }
+            if (k < 1) raf = window.requestAnimationFrame(frame); else heroEnd();
           } catch (e) { finish(true); }
         };
         raf = window.requestAnimationFrame(frame);
