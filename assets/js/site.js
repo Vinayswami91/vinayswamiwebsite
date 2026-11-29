@@ -1441,7 +1441,7 @@
       return parts.join(', ');
     };
     // the header: the plain gold line from its centre to both ends, then its words
-    var LINE_AT = 0, WORDS_AT = 800;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
+    var LINE_AT = 0, WORDS_AT = 450;   // 29 Nov (his note: header "a little too slow"): words 800 -> 450 ms after the line;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
     var headerIn = function (fast) {
       if (headOn) return; headOn = true;
       if (fast) {
@@ -1457,7 +1457,7 @@
         el.style.transitionDelay = Math.round(off * 180) + 'ms';
       });
       later(function () { items.forEach(function (el) { el.classList.add('hw-in'); }); }, WORDS_AT);
-      later(finish, WORDS_AT + 1500);
+      later(finish, WORDS_AT + 1100);
     };
     var cleanup = function () {
       // the hero's own opening rules take over again only once they have reached their end (html.bc-opened)
@@ -1520,7 +1520,7 @@
             clear = Math.min(tc * tc * (3 - 2 * tc), whole);
             if (mistEl) mistEl.style.setProperty('--bc-fm', (1 - clear).toFixed(3));
             // the deer is clear and the title is in: the header's turn
-            if (!headOn && clear > .97 && seen >= tR) headerIn(false);
+            if (!headOn && clear > .8 && seen >= tR) headerIn(false);   // 29 Nov: the header starts as the deer is nearly clear (was .97)
             if (seen >= allR * 1.05 && clear >= 1) { heroEnd(); return; }
             if (k < 1) raf = window.requestAnimationFrame(frame); else heroEnd();
           } catch (e) { finish(true); }

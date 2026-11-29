@@ -3577,7 +3577,7 @@ html.hw .site-head :is(.brand, .nav > *, .nav-toggle) {
   opacity: 0; filter: blur(3px);
   /* round 19 (his words: the header's words "fade in at a similar pace to how the text was fading in" in the
      title and the line below): the title's own curve, a little longer, together, after the gold line */
-  transition: opacity 1300ms cubic-bezier(.25,.5,.35,1), filter 1300ms cubic-bezier(.25,.5,.35,1);
+  transition: opacity 900ms cubic-bezier(.25,.5,.35,1), filter 900ms cubic-bezier(.25,.5,.35,1);   /* 29 Nov (his note: "a little too slow"): 1300 -> 900 ms */
   animation: hw-failsafe 600ms ease 9s forwards;   /* never left hidden. "forwards", not "both": a backwards fill holds the hidden value and Chromium then skips the fade */
 }
 html.hw .site-head :is(.brand, .nav > *, .nav-toggle).hw-in { opacity: 1; filter: none; }
@@ -3589,7 +3589,7 @@ html.hw body.evo-v3 .site-head .site-head__inner::after {
   opacity: 1; clip-path: inset(0 50% 0 50%); transition: none;
   animation: hw-line-failsafe 600ms ease 9s forwards;   /* "forwards": see hw-failsafe */
 }
-html.hw.hw-line.hw-line.hw-line body.evo-v3 .site-head .site-head__inner::after { clip-path: inset(0 0 0 0); transition: clip-path 1300ms var(--ease-line); }   /* round 20: strong enough to beat the html.hw.hz.hz-line rule above (in round 19 it never won, so the line only came at the end) */
+html.hw.hw-line.hw-line.hw-line body.evo-v3 .site-head .site-head__inner::after { clip-path: inset(0 0 0 0); transition: clip-path 900ms var(--ease-line); }   /* 29 Nov: 1300 -> 900 ms   /* round 20: strong enough to beat the html.hw.hz.hz-line rule above (in round 19 it never won, so the line only came at the end) */
 html.hw.hw-fast.hw-fast.hw-fast.hw-fast body.evo-v3 .site-head .site-head__inner::after { transition: clip-path 600ms var(--ease-line); }
 @keyframes hw-line-failsafe { to { clip-path: inset(0 0 0 0); } }
 /* round 20: held whole, with no transition, while the wave hands the line back (site.js, html.hw-settle) */
