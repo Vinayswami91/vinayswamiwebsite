@@ -330,7 +330,8 @@
       var hw = heroSig.offsetWidth, hh = heroSig.offsetHeight, mw = brandImg.offsetWidth;
       if (!hw || !hh || !mw) return false;
       var h = heroSig.getBoundingClientRect(), m = brandImg.getBoundingClientRect();   // centres: a breath (scale) never moves them
-      g = { w: hw, h: hh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, k: mw / hw };
+      g = { w: hw, h: hh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, k: mw / hw,
+            ns: Math.max(0, brandName.offsetLeft - brandImg.parentNode.offsetLeft) };   // how far the name sits left while the sigil is away (offsets ignore its transform)
       flyers.forEach(function (el) {
         el.style.width = hw + 'px'; el.style.height = hh + 'px';
         var im = el.querySelector('img'), src = heroSig.currentSrc;
@@ -380,6 +381,7 @@
       heroSig.style.opacity = d ? '0' : '';
       brandImg.style.opacity = d ? '1' : '0';
       brandName.style.opacity = '1';
+      brandName.style.transform = d || !g ? '' : 'translateX(' + (-g.ns) + 'px)';   // 2 Dec (his ask, as on 6 Oct): the name sits fully left until the sigil comes
       sigWrap.style.setProperty('--glow-o', d ? '0' : '1');
     };
     var arrive = function (d) {
@@ -431,19 +433,20 @@
       var o0 = now.o, ov = now.ov, o1 = og;
       var o = function (s) { var h = s * s * (3 - 2 * s); return { hx: o0.hx + (o1.hx - o0.hx) * h, hy: o0.hy + (o1.hy - o0.hy) * h + D * ov * (s * s * s - 2 * s * s + s) }; };
       var c = function (s) { return centre(P(s), o(s)); };
-      var N = 60, kT = [], kB = [], kS = [], kG = [];
+      var N = 60, kT = [], kB = [], kS = [], kG = [], kN = [];
       for (var i = 0; i <= N; i++) {
         var s = i / N, pp = P(s);
         kT.push({ transform: tf(c(s), size(pp)), offset: s });
         kB.push({ opacity: 1 - sm(.92, .985, pp), offset: s });   // the big picture lets go only after the small one is fully there: no dip, no double
         kS.push({ opacity: sm(.7, .92, pp), offset: s });
         kG.push({ opacity: 1 - sm(0, .6, pp), offset: s });
+        kN.push({ transform: 'translateX(' + (-g.ns * (1 - sm(.6, .97, pp))).toFixed(2) + 'px)', offset: s });   // the name steps right as the sigil lands
       }
       var opt = { duration: D, easing: 'linear', fill: 'both' };
       fly.style.opacity = '1';
       if (sO < .99) { kill(fadeA); fadeA = fly.animate([{ opacity: sO }, { opacity: 1 }], { duration: 500 }); }
       var main = fly.animate(kT, opt);
-      leg = { P: P, D: D, o: o, main: main, stamps: [], anims: [main, flyImg.animate(kB, opt), flySm.animate(kS, opt), fpool.animate(kG, opt)] };
+      leg = { P: P, D: D, o: o, main: main, stamps: [], anims: [main, flyImg.animate(kB, opt), flySm.animate(kS, opt), fpool.animate(kG, opt), brandName.animate(kN, opt)] };
       // impressions: left where the deer passes, each fades where it stands
       var list = toDock ? STAMPS : STAMPS_HOME, els = toDock ? echoEls : homeEls;
       list.forEach(function (st, n) {
@@ -1441,7 +1444,7 @@
       return parts.join(', ');
     };
     // the header: the plain gold line from its centre to both ends, then its words
-    var LINE_AT = 0, WORDS_AT = 450;   // 29 Nov (his note: header "a little too slow"): words 800 -> 450 ms after the line;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
+    var LINE_AT = 0, WORDS_AT = 300;   // 2 Dec (his note: faster still): words 450 -> 300 ms after the line;   // 29 Nov (his note: header "a little too slow"): words 800 -> 450 ms after the line;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
     var headerIn = function (fast) {
       if (headOn) return; headOn = true;
       if (fast) {
@@ -1457,7 +1460,7 @@
         el.style.transitionDelay = Math.round(off * 180) + 'ms';
       });
       later(function () { items.forEach(function (el) { el.classList.add('hw-in'); }); }, WORDS_AT);
-      later(finish, WORDS_AT + 1100);
+      later(finish, WORDS_AT + 900);
     };
     var cleanup = function () {
       // the hero's own opening rules take over again only once they have reached their end (html.bc-opened)
@@ -1520,7 +1523,7 @@
             clear = Math.min(tc * tc * (3 - 2 * tc), whole);
             if (mistEl) mistEl.style.setProperty('--bc-fm', (1 - clear).toFixed(3));
             // the deer is clear and the title is in: the header's turn
-            if (!headOn && clear > .8 && seen >= tR) headerIn(false);   // 29 Nov: the header starts as the deer is nearly clear (was .97)
+            if (!headOn && clear > .4) headerIn(false);   // 2 Dec (his note: faster still): the header starts as the deer is half way to clear, without waiting for the title (was .8 and the title in)
             if (seen >= allR * 1.05 && clear >= 1) { heroEnd(); return; }
             if (k < 1) raf = window.requestAnimationFrame(frame); else heroEnd();
           } catch (e) { finish(true); }

@@ -3577,7 +3577,7 @@ html.hw .site-head :is(.brand, .nav > *, .nav-toggle) {
   opacity: 0; filter: blur(3px);
   /* round 19 (his words: the header's words "fade in at a similar pace to how the text was fading in" in the
      title and the line below): the title's own curve, a little longer, together, after the gold line */
-  transition: opacity 900ms cubic-bezier(.25,.5,.35,1), filter 900ms cubic-bezier(.25,.5,.35,1);   /* 29 Nov (his note: "a little too slow"): 1300 -> 900 ms */
+  transition: opacity 650ms cubic-bezier(.25,.5,.35,1), filter 650ms cubic-bezier(.25,.5,.35,1);   /* 2 Dec (his note: faster still): 900 -> 650 ms. 29 Nov (his note: "a little too slow"): 1300 -> 900 ms */
   animation: hw-failsafe 600ms ease 9s forwards;   /* never left hidden. "forwards", not "both": a backwards fill holds the hidden value and Chromium then skips the fade */
 }
 html.hw .site-head :is(.brand, .nav > *, .nav-toggle).hw-in { opacity: 1; filter: none; }
@@ -3589,7 +3589,7 @@ html.hw body.evo-v3 .site-head .site-head__inner::after {
   opacity: 1; clip-path: inset(0 50% 0 50%); transition: none;
   animation: hw-line-failsafe 600ms ease 9s forwards;   /* "forwards": see hw-failsafe */
 }
-html.hw.hw-line.hw-line.hw-line body.evo-v3 .site-head .site-head__inner::after { clip-path: inset(0 0 0 0); transition: clip-path 900ms var(--ease-line); }   /* 29 Nov: 1300 -> 900 ms   /* round 20: strong enough to beat the html.hw.hz.hz-line rule above (in round 19 it never won, so the line only came at the end) */
+html.hw.hw-line.hw-line.hw-line body.evo-v3 .site-head .site-head__inner::after { clip-path: inset(0 0 0 0); transition: clip-path 650ms var(--ease-line); }   /* 2 Dec: 900 -> 650 ms. 29 Nov: 1300 -> 900 ms   /* round 20: strong enough to beat the html.hw.hz.hz-line rule above (in round 19 it never won, so the line only came at the end) */
 html.hw.hw-fast.hw-fast.hw-fast.hw-fast body.evo-v3 .site-head .site-head__inner::after { transition: clip-path 600ms var(--ease-line); }
 @keyframes hw-line-failsafe { to { clip-path: inset(0 0 0 0); } }
 /* round 20: held whole, with no transition, while the wave hands the line back (site.js, html.hw-settle) */
@@ -3614,3 +3614,25 @@ html.hw.hw-run.bc.bc-op.js.motion-ready .home-hero h1[data-seq][data-seq] { tran
    the hidden start is taken at once. */
 html.hw:not(.hw-run) .site-head :is(.brand, .nav > *, .nav-toggle),
 html.hw:not(.hw-run).bc-op :is(.hero-sigil-mask, .hero-sigil-wrap .home-hero__sigil, .hero-sigil-wrap::before, .home-hero h1, .home-hero h1 > span, .home-hero__trio) { transition: none !important; }
+
+/* ==========================================================================
+   2 Dec (his note: "one slim line"): the footer on one line under its horizon.
+   Desktop: pages left, the name in the middle, Privacy right. Phone: the pages,
+   then the name and Privacy together, both rows tight.
+   ========================================================================== */
+.evo-v3 .foot { padding-top: 12px; }
+.evo-v3 .foot__rise { padding-bottom: 0; }
+.evo-v3 .foot__cols {
+  grid-template-columns: 1fr auto 1fr; grid-template-areas: "nav copy links";
+  gap: 0 32px; padding: 10px 32px 12px;
+}
+.evo-v3 .foot__nav { grid-area: nav; }
+.evo-v3 .foot__links { grid-area: links; }
+.evo-v3 .foot__copy { grid-area: copy; padding: 0; white-space: nowrap; }
+@media (max-width: 899.98px) {
+  .evo-v3 .foot__cols {
+    grid-template-columns: auto auto; grid-template-areas: "nav nav" "copy links";
+    justify-content: center; justify-items: center; gap: 0 22px; padding: 6px 16px 10px;
+  }
+  .evo-v3 .foot__nav { gap: 0 18px; }
+}
