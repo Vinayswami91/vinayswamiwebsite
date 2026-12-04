@@ -102,6 +102,13 @@
     var want = clamp(speed / .3);
     sa += (want - sa) * (1 - Math.exp(-dt / (want > sa ? SA_ON : SA_OFF)));
     if (sa < .02 && want < sa) sa = 0;
+    // GLINT-QUIET (3 Dec): one line at a time (the one nearest the middle), at half strength
+    var best = -1, bestD = 1e9;
+    for (var j = 0; j < lines.length; j++) {
+      if (!lines[j].geo || !lines[j].geo.length) continue;
+      var rj = lines[j].el.getBoundingClientRect(), dj = Math.abs(rj.top + rj.height / 2 - vh * .52);
+      if (dj < vh * .22 && dj < bestD) { bestD = dj; best = j; }
+    }
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i]; if (!ln.geo || !ln.geo.length) continue;
       var r = ln.el.getBoundingClientRect();
@@ -110,11 +117,11 @@
         continue;
       }
       var c = r.top + r.height / 2, p = clamp((vh * .74 - c) / (vh * .44));
-      var L = -ln.pad + p * (ln.far + 2 * ln.pad), k = sa.toFixed(3);
+      var L = -ln.pad + p * (ln.far + 2 * ln.pad), k = (i === best ? sa * QUIET : 0).toFixed(3);
       if (k === ln.k && Math.abs(L - (ln.L || 0)) < .5) continue;
       ln.k = k; ln.L = L;
       ln.geo.forEach(function (q) { q[0].style.setProperty('--bc-sx', (L - SHEEN - q[1]).toFixed(1) + 'px'); q[0].style.setProperty('--bc-sa', k); });
-      ln.sa = sa;
+      ln.sa = +k;
     }
     glint(y);
     return sa > 0;
@@ -130,15 +137,16 @@
      small marks brightened, blue things given a soft neon mist. */
   var things = [], PALE = { g: [255, 238, 198], b: [178, 228, 255] };
   var GLOW = { g: '255,226,160', b: '120,205,250' };
-  var band = function (c) { var d = Math.abs(c - vh * .52) / (vh * .24); return d >= 1 ? 0 : smooth(1 - d); };
+  var QUIET = .5;                                     // GLINT-QUIET: every glint at half its round-4 strength
+  var band = function (c) { var d = Math.abs(c - vh * .52) / (vh * .16); return d >= 1 ? 0 : smooth(1 - d); };
   // toward the pale light, and a faint rule (most of the site's lines are 22% brass) toward solid
   var mix = function (c, w, k) { return 'rgba(' + Math.round(c[0] + (w[0] - c[0]) * k) + ',' + Math.round(c[1] + (w[1] - c[1]) * k) + ',' + Math.round(c[2] + (w[2] - c[2]) * k) + ',' + (c[3] + (Math.max(c[3], .9) - c[3]) * k).toFixed(3) + ')'; };
   var light = function (t, k) {
     var st = t.el.style;
     if (t.kind === 'e') {
-      t.sides.forEach(function (sd) { if (k) st.setProperty(sd[0], mix(sd[1], PALE[t.c], k * .85)); else st.removeProperty(sd[0]); });
+      t.sides.forEach(function (sd) { if (k) st.setProperty(sd[0], mix(sd[1], PALE[t.c], k * .6)); else st.removeProperty(sd[0]); });
     } else if (t.kind === 'f') {
-      if (k) st.filter = (t.f0 ? t.f0 + ' ' : '') + 'brightness(' + (1 + k * .55).toFixed(3) + ') drop-shadow(0 0 ' + (k * 5).toFixed(2) + 'px rgba(' + GLOW[t.c] + ',' + (k * .55).toFixed(3) + '))';
+      if (k) st.filter = (t.f0 ? t.f0 + ' ' : '') + 'brightness(' + (1 + k * .4).toFixed(3) + ') drop-shadow(0 0 ' + (k * 3).toFixed(2) + 'px rgba(' + GLOW[t.c] + ',' + (k * .45).toFixed(3) + '))';
       else st.removeProperty('filter');
     } else {                                          // a mark drawn by ::before/::after, or a blue word: CSS reads --bc-k
       if (k) { st.setProperty('--bc-k', k.toFixed(3)); if (t.kind === 'p') t.el.setAttribute('data-bcp', t.ps); }
@@ -146,9 +154,12 @@
     }
   };
   var glint = function (y) {
+    // GLINT-QUIET: never two at once, only the thing nearest the middle lights, at half strength
+    var top = -1, topB = 0;
+    if (sa) for (var j = 0; j < things.length; j++) { if (!things[j].shown) continue; var bj = band(things[j].y - y); if (bj > topB) { topB = bj; top = j; } }
     for (var i = 0; i < things.length; i++) {
       var t = things[i];
-      var k = t.shown && sa ? sa * band(t.y - y) : 0;
+      var k = i === top ? sa * topB * QUIET : 0;
       if (k < .01) k = 0;
       if (k === t.k || (k && t.k && Math.abs(k - t.k) < .008)) continue;
       t.k = k; light(t, k);
@@ -315,14 +326,57 @@
     cls.toggle('bc-away', away);
   };
 
-  // One clock: every breathing light and every breath shine is set to the
-  // page's own time zero, so they share one phase, however late they began.
+  // The sun's breath keeps the page's own time zero (the deer's 11 s breath).
+  // GLINT-QUIET (Vinay, 3 Dec: "it's there, it can be noticed, but it
+  // shouldn't be noticeable"): the glints at rest no longer share that clock.
+  // A conductor holds every one still and lets ONE on screen glint at a time,
+  // a few seconds apart, each thing at most once every EACH ms. While the
+  // page scrolls, the scroll glint has the stage and the conductor waits.
+  var QN = { 'bc-sheen': 1, 'bc-blue': 1, 'glint-sweep': 1, 'glint-breath': 1 };
+  var GAP = 6500, JIT = 1500, EACH = 18000, PEAK = .13;
+  var qAnims = [], qLast = [], qOn = null, qEnd = 0, qNext = 0, qScan = 0, qTimer = 0;
+  var qScanNow = function (now) {
+    var list = [], last = [];
+    document.getAnimations().forEach(function (a) {
+      if (!QN[a.animationName] || a.playState === 'idle') return;
+      var i = qAnims.indexOf(a);
+      if (i < 0) { try { a.pause(); a.currentTime = 0; } catch (e) { return; } }
+      list.push(a); last.push(i < 0 ? now - Math.random() * EACH * .8 : qLast[i]);
+    });
+    qAnims = list; qLast = last; qScan = now + 1000;
+  };
+  var qSeen = function (a) {
+    var el = a.effect && a.effect.target; if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return (r.width || r.height) && r.bottom > vh * .08 && r.top < vh * .92;
+  };
+  var qTick = function () {
+    qTimer = 0;
+    if (!on || !document.getAnimations) return;
+    var now = performance.now();
+    try {
+      if (qOn && now >= qEnd) { qOn.pause(); qOn.currentTime = 0; qOn = null; }
+      if (now >= qScan) qScanNow(now);
+      if (!qOn && now >= qNext && !sa) {
+        var pick = -1;
+        for (var i = 0; i < qAnims.length; i++) if (now - qLast[i] >= EACH && qSeen(qAnims[i]) && (pick < 0 || qLast[i] < qLast[pick])) pick = i;
+        if (pick >= 0) {
+          var a = qAnims[pick], d = +a.effect.getTiming().duration || 18000;
+          a.currentTime = 0; a.play(); qOn = a; qEnd = now + d * PEAK; qLast[pick] = now;
+          qNext = now + GAP + (Math.random() * 2 - 1) * JIT;
+        }
+      }
+    } catch (e) { qOn = null; }
+    qTimer = window.setTimeout(qTick, 250);
+  };
   var oneClock = function () {
     if (!document.getAnimations) return;
     document.getAnimations().forEach(function (a) {
       var n = a.animationName;
-      if ((n === 'bc-breath' || n === 'bc-swell' || n === 'bc-sheen' || n === 'bc-blue') && a.startTime !== 0) { try { a.startTime = 0; } catch (e) {} }
+      if ((n === 'bc-breath' || n === 'bc-swell') && a.startTime !== 0) { try { a.startTime = 0; } catch (e) {} }
     });
+    qScan = 0;
+    if (!qTimer) { qNext = performance.now() + 2500; qTick(); }
   };
 
   // The opening is ONE timeline from T0: the deer's picture ready, or 400 ms
@@ -338,6 +392,8 @@
   // Stillness: every hidden or moved state is cleared, nothing runs.
   var clear = function () {
     on = false;
+    if (qTimer) { window.clearTimeout(qTimer); qTimer = 0; }
+    qOn = null; qAnims = []; qLast = [];
     // a scripted flight in progress (the deer to the header) lands at once
     if (document.getAnimations) document.getAnimations().forEach(function (a) {
       if ((window.CSSAnimation && a instanceof window.CSSAnimation) || (window.CSSTransition && a instanceof window.CSSTransition)) return;

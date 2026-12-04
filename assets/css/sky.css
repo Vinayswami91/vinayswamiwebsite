@@ -1,0 +1,155 @@
+/* sky.css · the one-flow sky (written by tools/sky_build.py; edit the script, not this file) */
+:root { --sky-scr: 100vh; --sky-f: clamp(140px, 24vh, 300px); }
+@supports (height: 100lvh) { :root { --sky-scr: 100lvh; --sky-f: clamp(140px, 24lvh, 300px); } }
+html.has-sky { background-color: #0a1c26; }
+@media (min-width: 769px) { html.has-sky { background-color: #081822; } }
+html.has-sky body { position: relative; background: transparent; }
+.sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; container: sky / size; }
+.sky__in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.sky__in > * { position: absolute; left: 0; width: 100%; display: block; margin: 0; }
+.sky__in img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.sky__p0 { top: 0; height: calc(var(--sky-scr) + var(--sky-f)); background-repeat: no-repeat; background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; }
+.sky__veil { top: var(--sky-scr); height: calc(100% - var(--sky-scr)); -webkit-mask-image: linear-gradient(transparent, #000 var(--sky-f)); mask-image: linear-gradient(transparent, #000 var(--sky-f)); }
+html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero) { background: none !important; box-shadow: none !important; }
+html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero)::before, html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero)::after { background-image: none !important; opacity: 0 !important; }
+html.has-sky .home-hero::after { background-image: none !important; opacity: 0 !important; }
+html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero) { --img: none !important; --t-in: none !important; --t-out: none !important; --tile: none !important; }
+html.has-sky .home-hero { --t-out: none !important; }
+html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--sky-f)); min-height: calc(var(--sky-scr) + var(--sky-f));
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }
+html.has-sky main .eyebrow { position: relative; isolation: isolate; }
+html.has-sky main .eyebrow::before { content: ""; position: absolute; inset: -0.9em -1.6em; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(4,12,26,.74), rgba(4,12,26,.4) 60%, transparent); }
+@supports (height: 100svh) { html.has-sky .home-hero { padding-bottom: calc(clamp(4rem, 12vw, 6rem) + var(--sky-f) + 100lvh - 100svh); } }
+@media (max-width: 768.98px) {
+  .sky .d { display: none; }
+  .sky__p0 { background-color: #010e19; background-image: linear-gradient(rgba(10,16,32,.64), rgba(10,16,32,.64)), url("../vinay-brand-assets/hero-home-mobile-v2.webp"); }
+  .sky__veil { background: linear-gradient(90deg, rgba(8,16,32,.34), rgba(8,16,32,.58) 24%, rgba(8,16,32,.58) 76%, rgba(8,16,32,.34)); }
+  .sky__in { background: linear-gradient(#010e19, #03172c, #0b253f, #163149, #163d5c, #081822, #0a1c26); }
+  .sky .m1 { background-color: #03172c; -webkit-mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m2 { background-color: #0b253f; -webkit-mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m3 { background-color: #163149; -webkit-mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m4 { background-color: #163d5c; -webkit-mask-image: url("../sky/join-4.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-4.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m5 { background-color: #081822; -webkit-mask-image: url("../sky/join-5.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-5.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m6 { background-color: #0a1c26; -webkit-mask-image: url("../sky/join-6.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-6.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .m { --sky-ph: calc((100% - var(--sky-scr)) / 4.0000); }
+  .sky .m1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+  .sky .m2 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .m3 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .m4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .m5 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 2.4000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .m6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 3.0000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  @container sky (min-aspect-ratio: 1028 / 10000) {
+    .sky .m { --sky-ph: calc((100% - var(--sky-scr)) / 3.4000); }
+    .sky .m1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .m2 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m3 { display: none; }
+    .sky .m4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m5 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 2.4000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 1177 / 10000) {
+    .sky .m { --sky-ph: calc((100% - var(--sky-scr)) / 2.8000); }
+    .sky .m1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .m2 { display: none; }
+    .sky .m3 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m5 { display: none; }
+    .sky .m6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 1375 / 10000) {
+    .sky .m { --sky-ph: calc((100% - var(--sky-scr)) / 2.2000); }
+    .sky .m1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .m2 { display: none; }
+    .sky .m3 { display: none; }
+    .sky .m4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .m5 { display: none; }
+    .sky .m6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 1654 / 10000) {
+    .sky .m { --sky-ph: calc((100% - var(--sky-scr)) / 1.6000); }
+    .sky .m1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .m2 { display: none; }
+    .sky .m3 { display: none; }
+    .sky .m4 { display: none; }
+    .sky .m5 { display: none; }
+    .sky .m6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+}
+@media (min-width: 769px) {
+  .sky .m { display: none; }
+  .sky__p0 { background-color: #020f1c; background-image: linear-gradient(90deg, rgba(10,16,32,.06), rgba(10,16,32,.50) calc(50% - 620px), rgba(10,16,32,.50) calc(50% + 620px), rgba(10,16,32,.06)), url("../vinay-brand-assets/hero-home-desktop-v3.webp"); }
+  .sky__veil { background: linear-gradient(90deg, rgba(10,16,32,.06), rgba(10,16,32,.50) calc(50% - 620px), rgba(10,16,32,.50) calc(50% + 620px), rgba(10,16,32,.06)); }
+  .sky__in { background: linear-gradient(#020f1c, #0b253f, #03172c, #163149, #163d5c, #08151e, #0a1c26, #081822); }
+  .sky .d1 { background-color: #0b253f; -webkit-mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d2 { background-color: #03172c; -webkit-mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d3 { background-color: #163149; -webkit-mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d4 { background-color: #163d5c; -webkit-mask-image: url("../sky/join-4.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-4.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d5 { background-color: #08151e; -webkit-mask-image: url("../sky/join-5.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-5.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d6 { background-color: #0a1c26; -webkit-mask-image: url("../sky/join-6.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-6.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d7 { background-color: #081822; -webkit-mask-image: url("../sky/join-7.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-7.png"), linear-gradient(#000, #000); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+  .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 4.6000); }
+  .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+  .sky .d2 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .d3 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .d4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .d5 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 2.4000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .d6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 3.0000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 3.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  @container sky (min-aspect-ratio: 2940 / 10000) {
+    .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 4.0000); }
+    .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .d2 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d3 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d4 { display: none; }
+    .sky .d5 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 2.4000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 3.0000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 3318 / 10000) {
+    .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 3.4000); }
+    .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .d2 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d3 { display: none; }
+    .sky .d4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d5 { display: none; }
+    .sky .d6 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 2.4000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 3809 / 10000) {
+    .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 2.8000); }
+    .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .d2 { display: none; }
+    .sky .d3 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d4 { display: none; }
+    .sky .d5 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d6 { display: none; }
+    .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.8000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 4470 / 10000) {
+    .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 2.2000); }
+    .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .d2 { display: none; }
+    .sky .d3 { display: none; }
+    .sky .d4 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+    .sky .d5 { display: none; }
+    .sky .d6 { display: none; }
+    .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+  @container sky (min-aspect-ratio: 5408 / 10000) {
+    .sky .d { --sky-ph: calc((100% - var(--sky-scr)) / 1.6000); }
+    .sky .d1 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); height: var(--sky-ph); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
+    .sky .d2 { display: none; }
+    .sky .d3 { display: none; }
+    .sky .d4 { display: none; }
+    .sky .d5 { display: none; }
+    .sky .d6 { display: none; }
+    .sky .d7 { display: block; top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); height: var(--sky-ph); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sky__in { height: calc(80% + 20vh); animation: sky-drift linear both; animation-timeline: scroll(root block); }
+    @keyframes sky-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(25% - 25vh), 0); } }
+  }
+}
+@media print { .sky { display: none; } }
