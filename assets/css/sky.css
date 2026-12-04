@@ -17,8 +17,6 @@ html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero) { --img: none 
 html.has-sky .home-hero { --t-out: none !important; }
 html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--sky-f)); min-height: calc(var(--sky-scr) + var(--sky-f));
   -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }
-html.has-sky main .eyebrow { position: relative; isolation: isolate; }
-html.has-sky main .eyebrow::before { content: ""; position: absolute; inset: -0.9em -1.6em; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(4,12,26,.74), rgba(4,12,26,.4) 60%, transparent); }
 @supports (height: 100svh) { html.has-sky .home-hero { padding-bottom: calc(clamp(4rem, 12vw, 6rem) + var(--sky-f) + 100lvh - 100svh); } }
 @media (max-width: 768.98px) {
   .sky .d { display: none; }
