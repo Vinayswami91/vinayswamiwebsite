@@ -4,6 +4,12 @@
    EB Garamond (ceremonial / display) + Gillius ADF No2 (body / UI).
    ========================================================================== */
 
+/* This site is dark by design. Dark-mode extensions that re-colour pages (Noir for Safari) look for a
+   prefers-color-scheme: dark block to decide a site has its own dark mode, and then leave it alone.
+   Without this block Noir turned the deer's white light into a dark disc (MOTION-1 part 14).
+   The property is unused on purpose: the block only has to exist. */
+@media (prefers-color-scheme: dark) { :root { --own-dark-mode: 1; } }
+
 /* ==========================================================================
    Design tokens
    One set of values for the whole site; breakpoints only retune them.
