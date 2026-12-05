@@ -48,6 +48,49 @@ FLOW = {
           ('bg-01-dark-primary-mobile-q55.webp', 1),
           ('bg-01-dark-primary-desktop.webp', 0)],
 }
+# ---- a sky of its own per page (PAGE-SKIES, 4 Dec 2026; his words: "a different flow and a universe for every different page
+# based on naturally how long it is"; "the beginning doesn't have to be the same as home"). Home keeps FLOW above, untouched.
+# Each list is the page's own colour path, written for the phone: (painting, turned on its side, flip: 1 mirrored, 2 upside down).
+# The first entry is the page's own first screen. Desktop uses the same paintings with the turn swapped (a phone painting lies
+# on its side there, a desktop one stands as painted). No painting is used twice on a page.
+LSm, LSd = 'bg-light-secondary-mobile-q55.webp', 'bg-light-secondary-desktop.webp'
+LPm, LPd = 'bg-light-primary-mobile-q55.webp', 'bg-light-primary-desktop.webp'
+DPm, DPd = 'bg-01-dark-primary-mobile-q55.webp', 'bg-01-dark-primary-desktop.webp'
+DSm, DSd = 'bg-03-dark-secondary-mobile-q55.webp', 'bg-03-dark-secondary-desktop.webp'
+D2m, H1, H3 = 'bg-02-dark-secondary-mobile.webp', 'hero-home-desktop.webp', 'hero-home-desktop-v3.webp'
+OWN = {
+    'offerings':      [(LPd, 1, 0), (LPm, 0, 0), (DSd, 1, 0), (LSd, 1, 0), (H1, 1, 0), (D2m, 0, 0), (DPd, 1, 1), (DPm, 0, 0)],  # his key page, the fullest journey: from open sky down to warm ground
+    'approach':       [(DSm, 0, 0), (DSd, 1, 1), (DPd, 1, 0), (LSd, 1, 0), (LPm, 0, 0), (LPd, 1, 0)],   # braced, then open: a closed vault widens into bright blue
+    'training':       [(LSd, 1, 1), (DSd, 1, 0), (LSm, 0, 0), (D2m, 0, 0)],                             # sober and steady: quiet blue, thin gold rims
+    'about':          [(DPm, 0, 2), (DPd, 1, 0), (D2m, 0, 0), (LPd, 1, 0)],                             # a dawn: warmth above, the turning point, the stag held in a gold rim, ends in light
+    'groupwork':      [(H1, 1, 0), (D2m, 0, 0), (DPd, 1, 1), (DPm, 0, 0)],                              # in company: gold lights down to the shore
+    'start':          [(LPm, 0, 0), (LPd, 1, 0), (DPm, 0, 0)],                                          # welcome: opens light, ends warm
+    'alignment':      [(LSm, 0, 2), (LSd, 1, 0), (DSd, 1, 1)],                                          # clear: still blue, one soft cloud, a thin gold rim
+    'collaborate':    [(DSd, 1, 0), (DPd, 1, 1), (DSm, 0, 1)],                                          # two edges meeting
+    'group-interest': [(DSm, 0, 2), (H1, 1, 1)],                                                        # lands in the Group work lights
+    'privacy':        [(H3, 1, 0), (DSm, 0, 1)],                                                        # plain
+    'connect':        [(DPm, 0, 0), (DPd, 1, 0)],                                                       # one small warm thing
+}
+# Gold is spread evenly (his words, 4 Dec: "an even more even distribution of gold across all of the paintings ... just a smidge more"):
+# no page goes more than one piece without a gold rim or a warm streak.
+# Where a piece must sit under one part of a page, give its span as fractions of the page below the first screen.
+# Story and Vision: the stag behind "My Vision" rests in the dark centre of one painting, framed by its gold rim (his words:
+# "where the stag is in the background ... whatever background is there should look good with it").
+AT = {'about': [(0, .42), (.24, .82), (.74, 1)]}
+for p, v in OWN.items():
+    assert len({f for f, _, _ in v}) == len(v), 'a painting is used twice: ' + p
+    assert p not in AT or len(AT[p]) == len(v) - 1, 'spans do not match the pieces: ' + p
+LAND = lambda f: Image.open(os.path.join(ART, f)).size[0] > Image.open(os.path.join(ART, f)).size[1]
+def own_piece(k, f, turned, flip):
+    """the picture for one piece at one breakpoint, and its file slug"""
+    im = Image.open(os.path.join(ART, f)).convert('RGB')
+    turn = (LAND(f) if k == 'm' else not LAND(f))          # stand it the way this breakpoint needs
+    if turn: im = im.rotate(90, expand=True)
+    if flip == 1: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    if flip == 2: im = im.transpose(Image.FLIP_TOP_BOTTOM)
+    slug = re.sub(r'(-q55)?\.webp$', '', f).replace('bg-', '').replace('-primary', 'p').replace('-secondary', 's').replace('-mobile', 'm').replace('-desktop', 'd') + ('-t' if turn else '') + ('-f%d' % flip if flip else '')
+    return im, slug
+
 SIZES = {'m': (720, 1080), 'd': (1280, 1920)}   # picture widths made per piece
 NATURAL = {'m': 1920 / 1080, 'd': 1080 / 1920}  # piece height / width
 SCREEN = {'m': 2.16, 'd': 0.62}                 # a typical screen's height / width, to count screens from the page's aspect
@@ -77,6 +120,25 @@ for k, flow in FLOW.items():
             s.save(base + '.avif', quality=52, speed=4)
             s.save(base + '.webp', quality=74, method=6)
             s.save(base + '.jpg', quality=78, optimize=True, progressive=True)
+
+own_col, own_slug = {}, {}
+done = set()
+for p, flow in OWN.items():
+    for k in ('m', 'd'):
+        own_col[p, k], own_slug[p, k] = [], []
+        want = (1080, 1920) if k == 'm' else (1920, 1080)
+        for f, t, fl in flow:
+            im, slug = own_piece(k, f, t, fl)
+            own_col[p, k].append(mean_hex(im)); own_slug[p, k].append(slug)
+            if (k, slug) in done: continue
+            done.add((k, slug))
+            if im.size != want:      # cover, centred
+                sc = max(want[0] / im.width, want[1] / im.height); im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+                x, y = (im.width - want[0]) // 2, (im.height - want[1]) // 2; im = im.crop((x, y, x + want[0], y + want[1]))
+            for w in SIZES[k]:
+                h = round(w * want[1] / want[0]); sm = im.resize((w, h), Image.LANCZOS) if w != want[0] else im
+                base = os.path.join(OUT, 'o-%s-%s-%d' % (k, slug, w))
+                sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.webp', quality=74, method=6); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
 
 # the wandering hand-over: a soft edge that is not level (as blend-flow.py), one per join, stretched by the browser
 def join_mask(seed, w=256, h=96, cells=2.5, fade=0.85):
@@ -123,9 +185,6 @@ css = ['/* sky.css · the one-flow sky (written by tools/sky_build.py; edit the 
        # the opening fills the whole first screen; its last stretch (below the fold) melts into a copy of its own ground
        'html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--sky-f)); min-height: calc(var(--sky-scr) + var(--sky-f));',
        '  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }',
-       # small gold labels are the weakest text over a bright stretch: a soft pool of the night behind each one (CSS only, no box, no edge)
-       'html.has-sky main .eyebrow { position: relative; isolation: isolate; }',
-       'html.has-sky main .eyebrow::before { content: ""; position: absolute; inset: -0.9em -1.6em; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(4,12,26,.74), rgba(4,12,26,.4) 60%, transparent); }',
        '@supports (height: 100svh) { html.has-sky .home-hero { padding-bottom: calc(clamp(4rem, 12vw, 6rem) + var(--sky-f) + 100lvh - 100svh); } }',
        ]
 
@@ -172,6 +231,31 @@ def block(k, media):
 
 css += block('m', '(max-width: %spx)' % BP)
 css += block('d', '(min-width: 769px)')
+# ---- pages with a sky of their own: generic by count (n pieces after the opening), plus each page's own opening and colours
+VEIL = {'m': 'linear-gradient(90deg, rgba(8,16,32,.34), rgba(8,16,32,.58) 24%, rgba(8,16,32,.58) 76%, rgba(8,16,32,.34))',
+        'd': 'linear-gradient(90deg, rgba(10,16,32,.06), rgba(10,16,32,.50) calc(50% - 620px), rgba(10,16,32,.50) calc(50% + 620px), rgba(10,16,32,.06))'}
+css += ['/* a sky of its own per page */',
+        '.sky--own .sky__veil { top: 0; height: 100%; -webkit-mask-image: none; mask-image: none; }',    # the page's own veil from the very top: the opening is part of the painting
+        '.sky--own .sky__p0 { background-size: cover; background-position: 50% 50%; }',
+        '.sky--own picture { display: block; height: var(--sky-ph); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }']
+for j in range(7):
+    zone = 'var(--sky-f)' if j == 0 else '%d%%' % round(OVER * 100)
+    css.append('.sky--own .s%d { top: calc(var(--sky-scr) + var(--sky-ph) * %.4f); -webkit-mask-image: url("../sky/join-%d.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-%d.png"), linear-gradient(#000, #000);'
+               ' -webkit-mask-size: 100%% %s, 100%% calc(100%% - %s); mask-size: 100%% %s, 100%% calc(100%% - %s); }' % (j + 1, j * (1 - OVER), j + 1, j + 1, zone, zone, zone, zone))
+for n in range(1, 8):
+    css.append('.sky.sky--n%d picture { --sky-ph: calc((100%% - var(--sky-scr)) / %.4f); }' % (n, 1 + (n - 1) * (1 - OVER)))
+for k, media in (('m', '(max-width: %spx)' % BP), ('d', '(min-width: 769px)')):
+    css.append('@media %s {' % media)
+    css.append('  .sky--own .%s { display: none; }' % ('d' if k == 'm' else 'm'))
+    css.append('  .sky--own .sky__veil { background: %s; }' % VEIL[k])
+    for p in OWN:
+        c, sl = own_col[p, k], own_slug[p, k]; w = SIZES[k][1]; b = '../sky/o-%s-%s-%d' % (k, sl[0], w)
+        css.append('  html.sky-%s { background-color: %s; }' % (p, c[-1]))
+        css.append('  .sky--%s .sky__in { background: linear-gradient(%s); }' % (p, ', '.join(c)))
+        css.append('  .sky--%s .sky__p0 { background-color: %s; background-image: url("%s.jpg"); background-image: image-set(url("%s.avif") type("image/avif"), url("%s.webp") type("image/webp"), url("%s.jpg") type("image/jpeg")); }' % (p, c[0], b, b, b, b))
+        for q, (a0, a1) in enumerate(AT.get(p, [])):
+            css.append('  .sky.sky--%s .s%d { top: calc(var(--sky-scr) + (100%% - var(--sky-scr)) * %.4f); height: calc((100%% - var(--sky-scr)) * %.4f); }' % (p, q + 1, a0, a1 - a0))
+    css.append('}')
 # the sky moves at 0.8 of the words: CSS only, where supported, and never for people who ask for less motion
 css += ['@supports (animation-timeline: scroll()) {',
         '  @media (prefers-reduced-motion: no-preference) {',
@@ -193,6 +277,18 @@ parts = ['<div class="sky__p0"></div>'] + [pic(k, i) for k in ('m', 'd') for i i
 BLOCK = ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:-1;pointer-events:none">'
          '<div class="sky__in">' + ''.join(parts) + '</div></div><!-- sky:end -->')
 LINK = '<link rel="stylesheet" href="assets/css/sky.css?v=%s">'
+def own_block(p):
+    out = ['<div class="sky__p0"></div>']
+    for k in ('m', 'd'):
+        a_, b_ = SIZES[k]; sizes = '(max-width: 768.98px) 150vw, 120vw'
+        for j, sl in enumerate(own_slug[p, k][1:]):
+            src = lambda ext: 'assets/sky/o-%s-%s-%d.%s %dw, assets/sky/o-%s-%s-%d.%s %dw' % (k, sl, a_, ext, a_, k, sl, b_, ext, b_)
+            out.append('<picture class="%s s%d" style="background-color:%s"><source type="image/avif" srcset="%s" sizes="%s"><source type="image/webp" srcset="%s" sizes="%s">'
+                       '<img src="assets/sky/o-%s-%s-%d.jpg" srcset="%s" sizes="%s" alt="" loading="lazy" decoding="async"></picture>'
+                       % (k, j + 1, own_col[p, k][j + 1], src('avif'), sizes, src('webp'), sizes, k, sl, a_, src('jpg'), sizes))
+    out.append('<div class="sky__veil"></div>')
+    return ('<!-- sky:start (tools/sky_build.py) --><div class="sky sky--own sky--%s sky--n%d" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%%;height:100%%;overflow:hidden;z-index:-1;pointer-events:none">'
+            '<div class="sky__in">' % (p, len(OWN[p]) - 1) + ''.join(out) + '</div></div><!-- sky:end -->')
 import hashlib
 ver = hashlib.sha1(open(os.path.join(SITE, 'assets/css/sky.css'), 'rb').read()).hexdigest()[:8]
 for p in PAGES:
@@ -200,7 +296,7 @@ for p in PAGES:
     if not os.path.exists(fp): continue
     s = open(fp).read()
     if not re.search(r'<link rel="stylesheet" href="assets/css/site\.css', s): print('skipped (no site.css link):', p); continue
-    s = re.sub(r'<!-- sky:start.*?<!-- sky:end -->', '', s, flags=re.S)
+    s = re.sub(r'\n?<!-- sky:start.*?<!-- sky:end -->', '', s, flags=re.S)
     # the first screen is now the opening's own picture (sky piece 0): preload that, not the old first-section painting
     s = re.sub(r'(<link rel="preload" as="image" href="assets/vinay-brand-assets/)bg-01-dark-primary-(desktop|mobile)(?:-tile)?(?:-q55)?\.webp"',
                lambda m: m.group(1) + ((FLOW['d'] if m.group(2) == 'desktop' else FLOW['m'])[0][0] + '"'), s)
@@ -208,7 +304,14 @@ for p in PAGES:
     s = re.sub(r'(<link rel="stylesheet" href="assets/css/site\.css[^"]*">)', lambda m: m.group(1) + '\n' + LINK % ver, s, count=1)
     s = re.sub(r'<html([^>]*)>', lambda m: m.group(0) if 'has-sky' in m.group(0) else (
         re.sub(r'class="', 'class="has-sky ', m.group(0), count=1) if 'class="' in m.group(0) else '<html class="has-sky"' + m.group(1) + '>'), s, count=1)
-    s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + BLOCK, s, count=1)
+    name = p[:-5]
+    s = re.sub(r'(<html[^>]*class="[^"]*?)\s*\bsky-[a-z-]+', r'\1', s, count=1)
+    if name in OWN:
+        s = re.sub(r'<html([^>]*)class="', lambda m: '<html' + m.group(1) + 'class="sky-%s ' % name, s, count=1)
+        # the first screen is this page's own opening: preload that picture, not Home's
+        s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(min-width: 769px\)")', lambda m: m.group(1) + 'assets/sky/o-d-%s-%d.webp' % (own_slug[name, 'd'][0], SIZES['d'][1]) + m.group(2), s)
+        s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(max-width: 768.98px\)")', lambda m: m.group(1) + 'assets/sky/o-m-%s-%d.webp' % (own_slug[name, 'm'][0], SIZES['m'][1]) + m.group(2), s)
+    s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + (own_block(name) if name in OWN else BLOCK), s, count=1)
     assert 'sky:start' in s and 'sky.css' in s, p
     open(fp, 'w').write(s)
-print('sky built:', {k: len(v) for k, v in FLOW.items()}, 'colours', json.dumps(colours), 'css v', ver)
+print('sky built:', {k: len(v) for k, v in FLOW.items()}, 'own pages', len(OWN), 'colours', json.dumps(colours), 'css v', ver)
