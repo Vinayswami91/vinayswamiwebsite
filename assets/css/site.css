@@ -1725,7 +1725,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
   line-height: 1.3;
   /* Five Areas label: bold, a touch larger, tracking eased for bold caps
      (uppercase needs extra spacing; bold needs a little less than light). */
-  font-weight: 700; font-size: var(--t-small); letter-spacing: .13em; margin-bottom: 4px;
+  font-weight: 700; font-size: var(--t-small); letter-spacing: .13em; margin-bottom: 4px; --glow-mb: 4px;   /* GLOW-PAINT gives this back when it adds room for tails */
   /* Homepage Five Areas: plain white labels; each description's highlight in
      its own set colour (gold-accent = gold, inline-accent = blue), whatever
      the area. */
@@ -2882,7 +2882,8 @@ html.bc.js.motion-ready [data-reveal] [data-stagger] > * { opacity: 1; transform
     background-size: 1400px 100%, 1400px 100%, 100% 100%; background-repeat: no-repeat;
     background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    padding: 0 .14em; margin: 0 -.14em;          /* room for italic overhang; no change to the line */
+    background-color: currentColor;               /* SITE-HOVER-1: solid gold if the picture layers are dropped */
+    padding: 0 .14em var(--glow-room, .3em); margin: 0 -.14em calc(-1 * var(--glow-room, .3em));   /* room for italic overhang and for tails (y, g, p); no change to the line */
     text-shadow: none;                            /* the live dark halo would sit ON the clipped gold and darken it (his round-3 note 1, 8) */
   }
 }
@@ -3125,17 +3126,42 @@ html.bc .bc-bw { animation: bc-blue var(--glow-idle) var(--glow-curve) infinite;
   50%, 100% { background-position: -35% 0, 0 0; }
 }
 @property --glow-k { syntax: "<number>"; inherits: true; initial-value: .6; }
+/* GLOW-PAINT (6 Dec 2026, SITE-HOVER-1): the one recipe for every gold word
+   that shines under the pointer (links, menu, footer, cards, the Menu button,
+   buttons with words). Before, the same eight lines were copied into four
+   blocks. How it draws: the words are painted by their own background (gold,
+   with the pale band on top), clipped to the letters, and the letters' own
+   ink is made see-through. Two things can go wrong with that, and both are
+   handled here, once, for all of them:
+   - the background only paints inside the element's box, so a tail that
+     hangs below a tight line ("y" of Body, "g", "p", "j") was cut off. Card
+     titles and labels get room below (--glow-room, given back by the margin,
+     so nothing moves);
+   - where the background does not paint at all, the see-through letters
+     vanish. The gold is also laid as the background colour, so if the
+     picture layers are dropped the words stay solid gold; inside a <button>
+     (where dark-mode extensions such as Noir restyle the background) the
+     letters are never see-through (rule just after this block). */
+:root { --glow-room: .3em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     body :is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover,
     :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__name, h3, .areas__label)),
-    body .pathways__item:not(.pathways__item--blue):hover .pathways__name {
+    body .pathways__item:not(.pathways__item--blue):hover .pathways__name,
+    body .pathways__item:hover .pathways__gold,
+    .nav-toggle:hover [data-label],
+    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {
       color: var(--accent-brass);
+      background-color: currentColor;
       background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
       background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      text-shadow: none; filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
+      text-shadow: none; filter: var(--glow-text-halo, drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5)));
       animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+    /* room for tails: card titles and labels (blocks with a tight line) */
+    body :is(.doorway-list a, .summary-list li > a, .areas a, .pathways__item):hover :is(.doorway-list__name, h3, .areas__label, .pathways__name) {
+      padding-bottom: var(--glow-room); margin-bottom: calc(var(--glow-mb, 0px) - var(--glow-room));
     }
     body .text-cta:hover { box-shadow: inset 0 -1px 0 var(--accent-brass); }   /* the background draws the words, so the rule is drawn here */
   }
@@ -3159,6 +3185,13 @@ html.bc .bc-bw { animation: bc-blue var(--glow-idle) var(--glow-curve) infinite;
   }
 }
 @media (hover: hover) { body.evo .foot a:is(:hover, :focus-visible) { color: var(--accent-brass); } }   /* footer links take the same gold as every other link */
+
+/* GLOW-PAINT, buttons: inside or on a <button> the letters always carry
+   their own solid colour. Safari dark-mode extensions (Noir) restyle a
+   button's contents and drop their backgrounds, and the see-through letters
+   of the One to one cards ("Body Work") vanished with them. Here the gold and
+   its halo stay; the pale band does not cross (it would sit under the ink). */
+:is(button, button *) { -webkit-text-fill-color: currentColor !important; }
 
 /* ---- round 9, his notes 1 and 2: the horizons --------------------------
    Header: the line is there from the moment the page opens on every page
@@ -3194,16 +3227,9 @@ html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms
      The title itself stops drawing the gold so each word carries its own. */
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     body .pathways__item:has(.pathways__gold):not(.pathways__item--blue):hover .pathways__name {
-      background-image: none; -webkit-text-fill-color: currentColor; filter: none; animation: none;
+      background-color: transparent; background-image: none; -webkit-text-fill-color: currentColor; filter: none; animation: none;
     }
-    body .pathways__item:hover .pathways__gold {
-      color: var(--accent-brass);
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
-      animation: glow-sweep var(--glow-hover) linear infinite;
-    }
+    /* "Shadow" itself takes the shared GLOW-PAINT recipe */
   }
   body .pathways__item:hover .pathways__blue {
     color: var(--emphasis-blue); -webkit-text-fill-color: var(--emphasis-blue);
@@ -3220,16 +3246,7 @@ html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms
     box-shadow: 0 0 var(--glow-halo) rgba(var(--glow-gold), .55), 0 0 1em rgba(var(--glow-gold), .22), inset 0 0 .45em rgba(var(--glow-gold), .14);
     transition: border-color var(--glow-fade) var(--ease), box-shadow var(--glow-fade) var(--ease);
   }
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .nav-toggle:hover [data-label] {
-      color: var(--accent-brass);
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
-      animation: glow-sweep var(--glow-hover) linear infinite;
-    }
-  }
+  /* its word ("Menu") takes the shared GLOW-PAINT recipe */
   .nav-toggle:hover .nav-toggle__bars i { box-shadow: 0 0 4px rgba(var(--glow-gold), .8); }
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
@@ -3423,13 +3440,9 @@ html.bc .bc-bl {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {
-      background: none; background-color: transparent;
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {   /* the words take the shared GLOW-PAINT recipe, without its halo */
+      --glow-text-halo: none;
       box-shadow: inset 0 0 0 100vmax rgba(var(--brass-rgb),.10), 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20);
-      animation: glow-sweep var(--glow-hover) linear infinite;
     }
     body .nav__cta.nav__cta:is(.btn--solid, .btn--outline):is(:hover, :focus-visible) { box-shadow: 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20); }   /* the header button has no fill on hover */
   }
@@ -3499,7 +3512,7 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
 @media (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     html.bc .face__btn--gold > span[aria-hidden]:first-child {
-      color: var(--accent-brass);
+      color: var(--accent-brass); background-color: currentColor;
       background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
       background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
