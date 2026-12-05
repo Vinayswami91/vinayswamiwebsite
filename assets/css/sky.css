@@ -148,6 +148,8 @@ html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--s
 .sky--own .sky__veil { top: 0; height: 100%; -webkit-mask-image: none; mask-image: none; }
 .sky--own .sky__p0 { background-size: cover; background-position: 50% 50%; }
 .sky--own picture { display: block; height: var(--sky-ph); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
+.sky--own::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 460px; pointer-events: none; background: radial-gradient(ellipse 58% 50% at 30% 46%, rgba(6,14,26,.7), rgba(6,14,26,.46) 50%, rgba(6,14,26,0)); }
+@media (min-width: 1100px) { html.has-sky .subnav { background: rgba(8,16,32,.5); } }
 .sky--own .s1 { top: calc(var(--sky-scr) + var(--sky-ph) * 0.0000); -webkit-mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-1.png"), linear-gradient(#000, #000); -webkit-mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); mask-size: 100% var(--sky-f), 100% calc(100% - var(--sky-f)); }
 .sky--own .s2 { top: calc(var(--sky-scr) + var(--sky-ph) * 0.6000); -webkit-mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-2.png"), linear-gradient(#000, #000); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }
 .sky--own .s3 { top: calc(var(--sky-scr) + var(--sky-ph) * 1.2000); -webkit-mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-3.png"), linear-gradient(#000, #000); -webkit-mask-size: 100% 40%, 100% calc(100% - 40%); mask-size: 100% 40%, 100% calc(100% - 40%); }

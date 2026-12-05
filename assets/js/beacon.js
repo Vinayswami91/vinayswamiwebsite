@@ -333,7 +333,7 @@
   // a few seconds apart, each thing at most once every EACH ms. While the
   // page scrolls, the scroll glint has the stage and the conductor waits.
   var QN = { 'bc-sheen': 1, 'bc-blue': 1, 'glint-sweep': 1, 'glint-breath': 1 };
-  var GAP = 6500, JIT = 1500, EACH = 18000, PEAK = .13;
+  var GAP = 6500, JIT = 1500, EACH = 18000, PEAK = .16;   // GLINT-PACE (5 Dec): one crossing is 2.75 s of the 18 s cycle (15.3%), as under the pointer
   var qAnims = [], qLast = [], qOn = null, qEnd = 0, qNext = 0, qScan = 0, qTimer = 0;
   var qScanNow = function (now) {
     var list = [], last = [];

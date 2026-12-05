@@ -221,6 +221,9 @@ a { color: var(--text); transition: color var(--motion-fast) var(--ease), text-d
 
 a:hover { color: var(--text); }
 
+/* Training: one plain link, the same words on every page, where a reader would wonder where he learned this (Story, One to one, Groups, Approach). Drawn as the site's usual text-cta (underline and arrow). */
+.training-lead { font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+
 strong { font-weight: 600; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
@@ -3743,3 +3746,67 @@ html.bc .bc-bw { animation: none; --bc-br: .12; }
 html.bc .bc-sun__halo { animation-name: bc-calm-breath; }
 .evo .brand .mark::before { --lo: .8; }
 /* ======================== end BLUE-CALM ======================== */
+
+/* ==========================================================================
+   GLINT-PACE (5 Dec 2026, Vinay: the gold under the pointer is "still
+   glinting a little too fast. It should glint in the order that the eye
+   should go ... a logic and a consistency across the entire website ... a
+   pace that doesn't distract"). One law for every gold light on the site:
+   - ONE CROSSING takes a quarter of the deer's 11 s breath (--glint-cross,
+     2.75 s; it was 1.375 s), at rest and under the pointer alike;
+   - UNDER THE POINTER the light passes once per deer breath (--glow-hover,
+     11 s; it was every 2.75 s) and then rests. It starts with the pointer;
+   - IN READING ORDER: the icon first, the words half a crossing later
+     (--glint-step), the arrow last. Where there is no icon the words go
+     first. Lines of one sentence are crossed one after the other;
+   - a softer band (peak .58, was .74).
+   Blue under the pointer keeps its breath, now on the same 11 s.
+   At rest nothing else changes: one glint at a time, each at most once in
+   18 s (GLINT-QUIET), now crossing at this same pace (beacon.js PEAK).
+   Comes after GLINT-QUIET and BLUE-CALM because it redraws their keyframes;
+   it changes no blue rule of BLUE-CALM. Reduced motion: nothing moves.
+   ========================================================================== */
+:root {
+  --glint-cross: 2.75s;
+  --glint-step: calc(var(--glint-cross) / 2);
+  --glow-hover: 11s;
+  --glow-band: linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.1em), rgba(255,247,228,.22) calc(50% - 1em), rgba(255,249,236,.58) 50%, rgba(255,247,228,.22) calc(50% + 1em), rgba(255,247,226,0) calc(50% + 2.1em));
+}
+/* under the pointer: cross in the first quarter (2.75 s of 11 s), then rest */
+@keyframes glow-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { background-position: -35% 0, 0 0; }
+}
+@keyframes glow-icon-sweep {
+  0% { -webkit-mask-position: 135% 0; mask-position: 135% 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { -webkit-mask-position: -35% 0; mask-position: -35% 0; }
+}
+@keyframes glow-split-sweep {
+  0% { -webkit-mask-position: 0 0, 135% 0; mask-position: 0 0, 135% 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { -webkit-mask-position: 0 0, -35% 0; mask-position: 0 0, -35% 0; }
+}
+/* the arrow: one soft lift as the light reaches it (half a crossing long) */
+@keyframes glow-arrow {
+  0%, 12.5%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(var(--glow-gold), 0)); }
+  6.25% { filter: brightness(1.4) drop-shadow(0 0 .3em rgba(var(--glow-gold), .5)); }
+}
+/* at rest: the same crossing inside the 18 s cycle (2.75 / 18 = 15.3%) */
+@keyframes bc-sheen {
+  0% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0; animation-timing-function: var(--glow-curve); }
+  15.3%, 100% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s1, -3000px) 0, 0 0; }
+}
+@keyframes glint-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  15.3%, 100% { background-position: -35% 0, 0 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* cards with a gold icon: icon (0), then the words, then the arrow */
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__name, h3, .areas__label)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__name,
+  body .pathways__item:hover .pathways__gold { animation-delay: var(--glint-step); }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__arrow { animation: glow-arrow var(--glow-hover) var(--glow-curve) var(--glint-cross) infinite; }
+  /* links with words and an arrow: the words (0), then the arrow */
+  body :is(.text-cta, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover span[aria-hidden] { animation: glow-arrow var(--glow-hover) var(--glow-curve) var(--glint-step) infinite; }
+}
+/* ======================== end GLINT-PACE ======================== */

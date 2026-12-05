@@ -237,7 +237,10 @@ VEIL = {'m': 'linear-gradient(90deg, rgba(8,16,32,.34), rgba(8,16,32,.58) 24%, r
 css += ['/* a sky of its own per page */',
         '.sky--own .sky__veil { top: 0; height: 100%; -webkit-mask-image: none; mask-image: none; }',    # the page's own veil from the very top: the opening is part of the painting
         '.sky--own .sky__p0 { background-size: cover; background-position: 50% 50%; }',
-        '.sky--own picture { display: block; height: var(--sky-ph); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }']
+        '.sky--own picture { display: block; height: var(--sky-ph); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }',
+        # sweep, 5 Dec: a soft dark pool behind the first words (label and heading sat on bright cloud at tablet width), and a deeper backing for the side list on wide screens
+        '.sky--own::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 460px; pointer-events: none; background: radial-gradient(ellipse 58% 50% at 30% 46%, rgba(6,14,26,.7), rgba(6,14,26,.46) 50%, rgba(6,14,26,0)); }',
+        '@media (min-width: 1100px) { html.has-sky .subnav { background: rgba(8,16,32,.5); } }']
 for j in range(7):
     zone = 'var(--sky-f)' if j == 0 else '%d%%' % round(OVER * 100)
     css.append('.sky--own .s%d { top: calc(var(--sky-scr) + var(--sky-ph) * %.4f); -webkit-mask-image: url("../sky/join-%d.png"), linear-gradient(#000, #000); mask-image: url("../sky/join-%d.png"), linear-gradient(#000, #000);'
