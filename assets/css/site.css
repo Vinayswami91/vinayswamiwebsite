@@ -4,6 +4,12 @@
    EB Garamond (ceremonial / display) + Gillius ADF No2 (body / UI).
    ========================================================================== */
 
+/* This site is dark by design. Dark-mode extensions that re-colour pages (Noir for Safari) look for a
+   prefers-color-scheme: dark block to decide a site has its own dark mode, and then leave it alone.
+   Without this block Noir turned the deer's white light into a dark disc (MOTION-1 part 14).
+   The property is unused on purpose: the block only has to exist. */
+@media (prefers-color-scheme: dark) { :root { --own-dark-mode: 1; } }
+
 /* ==========================================================================
    Design tokens
    One set of values for the whole site; breakpoints only retune them.
@@ -846,12 +852,22 @@ html:not(.js) .nav-toggle { display: none !important; }
 /* Deer rise 4C (28 Nov): the flying deer, its glow pool, the header's small
    picture for the last stretch, and the impressions it leaves (site.js). */
 .deer-flight {
-  position: fixed; left: 0; top: 0; z-index: 61; margin: 0; pointer-events: none; opacity: 0;
+  position: absolute; left: 0; top: 0; z-index: 61; margin: 0; pointer-events: none; opacity: 0;   /* p16: on the page, so it scrolls with the finger */
   transform-origin: 50% 50%; will-change: transform, opacity; backface-visibility: hidden;
 }
 .deer-flight img { display: block; width: 100%; height: 100%; }
 .deer-flight img.is-glow { filter: drop-shadow(0 0 7px rgba(var(--glow-blue),.40)) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),.20)); }
 .deer-flight img.deer-flight__sm { position: absolute; inset: 0; opacity: 0; }
+.deer-flight img.deer-flight__lines { position: absolute; inset: 0; opacity: 0; }
+.deer-flight { transform-origin: 50% 92%; -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 40%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to top, transparent 30%, #000 40%); mask-image: linear-gradient(to bottom, transparent 30%, #000 40%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to top, transparent 30%, #000 40%); -webkit-mask-size: 200% 250%, 224% 200%, 200% 250%; mask-size: 200% 250%, 224% 200%, 200% 250%; -webkit-mask-position: 50% 83.33%, 50% 50%, 50% 30%; mask-position: 50% 83.33%, 50% 50%, 50% 30%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }  /* 3 Dec p6: top-down erase: layer 1 an edge moving down, layer 2 the width narrowing (ears), layer 3 the muzzle going; site.js moves them */
+/* 3 Dec, MOTION-1 (flight 3 in blue-white): the point of light, its thread, the small deer gathering in the header, and the
+   spray it gathers out of (site.js, "the light goes ahead"). Blue-white only; nothing warm. */
+.lf-spray, .lf-sm { position: fixed; left: 0; top: 0; z-index: 62; margin: 0; pointer-events: none; opacity: 0; }
+.lf-spray { width: 64px; height: 64px; border-radius: 50%; will-change: transform, opacity; }
+.lf-cv { position: fixed; z-index: 62; display: none; pointer-events: none; }   /* p16: the light and its tail (site.js draws them) */
+.lf-spray { background: radial-gradient(circle, rgba(226,244,255,.8) 0%, rgba(140,198,255,.34) 22%, rgba(84,150,240,.12) 46%, rgba(0,0,0,0) 70%); }
+.lf-sm { will-change: transform, opacity; }
+.lf-sm img { display: block; width: 100%; height: 100%; }
 .deer-flight__pool {
   position: absolute; inset: 12%; z-index: -1; border-radius: 50%; opacity: 0; filter: blur(18px);
   background: radial-gradient(circle, rgba(var(--glow-blue),.24) 0%, rgba(42,113,170,.14) 36%, rgba(0,0,0,0) 72%);
@@ -3614,6 +3630,29 @@ html.hw.hw-run.bc.bc-op.js.motion-ready .home-hero h1[data-seq][data-seq] { tran
    the hidden start is taken at once. */
 html.hw:not(.hw-run) .site-head :is(.brand, .nav > *, .nav-toggle),
 html.hw:not(.hw-run).bc-op :is(.hero-sigil-mask, .hero-sigil-wrap .home-hero__sigil, .hero-sigil-wrap::before, .home-hero h1, .home-hero h1 > span, .home-hero__trio) { transition: none !important; }
+
+/* ==========================================================================
+   2 Dec, OPEN-1: the deer is the beacon (site.js, the hw block). On a fresh visit to Home (html.hw) the
+   world is there from the first frame, soft: .hero-night holds two blurred copies of the hero's OWN ground
+   (background: inherit, so they follow whatever colour or picture the hero has; his rule, 2 Dec). site.js
+   opens a soft hole in each from the deer's brow; only masks and opacity change, no filter is animated.
+   html.rm = the deer is being drawn by the reveal map (a canvas over the picture).
+   ========================================================================== */
+.hero-night { display: none; }
+html.hw .home-hero > .hero-night { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: var(--band); z-index: 0; overflow: hidden; pointer-events: none; background: inherit; visibility: hidden;
+  animation: hw-night-failsafe 900ms ease 10s forwards; }
+html.hw .hero-night > i { visibility: visible; position: absolute; left: -80px; right: -80px; top: -80px; height: calc(100% + var(--band) + 160px); border: 80px solid transparent; background: inherit; filter: blur(7px); will-change: opacity; }
+html.hw .hero-night > i + i { filter: blur(26px); }
+html.hw .hero-night.hero-night--out { opacity: 0; transition: opacity 900ms ease; }
+@keyframes hw-night-failsafe { to { opacity: 0; } }
+html.rm .site-head :is(.brand, .nav > *, .nav-toggle), html.rm body.evo-v3 .site-head .site-head__inner::after { animation-delay: 10s; }   /* the drawn opening is longer: its safety nets wait for it (mirrors RM.fail in site.js) */
+.rm-cv { position: absolute; display: block; pointer-events: none; }
+html.rm.bc .bc-sun .bc-sun__point.bc-sun__point { display: block !important; animation: none !important; }
+html.rm.bc .bc-sun .bc-sun__gate.bc-sun__gate { transition: none !important; }
+/* 3 Dec, MOTION-1 (open-R1): the point of light waits at the chin tip, not the brow (47.37% of its own box = from the brow down to the chin) */
+html.r1.bc .bc-sun .bc-sun__point { translate: 0 47.37%; }
+html.rm.bc .hero-sigil-wrap.hero-sigil-wrap::before { opacity: var(--rm-g, 0) !important; transition: none !important; }
+html.rm.bc .hero-sigil-mask.hero-sigil-mask::after { display: none !important; }
 
 /* ==========================================================================
    2 Dec (his note: "one slim line"): the footer on one line under its horizon.

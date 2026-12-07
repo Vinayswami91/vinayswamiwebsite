@@ -280,7 +280,15 @@
     } else if (hzFoot) hzFoot.classList.add('hz-lit');
   }
 
-  // Homepage: deer rise 4C, "Steady" (Vinay's pick, 28 Nov; the study is
+  // Homepage: the sigil's flight, "the light goes ahead" (Vinay's pick, 3 Dec: flight 3 in blue-white, and its
+  // mirror; MOTION-1 step 3, rounds/r-2026-12-03-motion/design/REPLICATION.md, moves f1 to f6). Scrolling down
+  // from the top, a small blue-white point of light brightens on the deer's brow, lifts straight up between the
+  // antlers and bends left in one curve to the header, a fine thread behind it. The large deer comes apart where
+  // it stands (its glow first, then it dims, a little smaller and lower); where the point lands, the header's
+  // small deer gathers out of it. No copy of the deer ever travels, and there are never two whole deer. Coming
+  // back (scrolling to the top, or arriving on Home from another page) is the same thing backward. The leg
+  // machine below is the one from deer rise 4C (28 Nov): only what is drawn from p changed.
+  // Before 3 Dec: deer rise 4C, "Steady" (Vinay's pick, 28 Nov; the study is
   // refinements/2026-11-27-deer-rise, ?s=7). Scrolling down from the top, the
   // hero deer rises along a curve into the header, leaving three impressions
   // of itself that fade where they stand; back at the very top it comes home,
@@ -305,10 +313,8 @@
       var Y = function (t) { return 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t; };
       return function (x) { var lo = 0, hi = 1, t = x; for (var i = 0; i < 22; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; } return Y(t); };
     };
-    var T = 1375, HERO_FADE = 300, BREATH = 1.04;          // one eighth of the deer's 11 s breath
+    var HERO_FADE = 300, BREATH = 1.04;   // p16: no clock of its own. The flight is driven by the scroll (see "the driver" below)
     var DOCK = bez(.45, 0, .22, 1), HOME = bez(.4, 0, .2, 1);
-    var STAMPS = [{ p: .2, o: .5, f: 800 }, { p: .4, o: .4, f: 750 }, { p: .6, o: .3, f: 650 }];          // going up
-    var STAMPS_HOME = [{ p: .8, o: .45, f: 560 }, { p: .62, o: .36, f: 560 }, { p: .44, o: .26, f: 520 }];   // coming home
     var sigWrap = heroSig.closest('.hero-sigil-wrap') || heroSig.parentNode;   // round 6: the deer sits in its own mask span
     root.classList.add('d4c');                       // site.css: the hero's pool and glow follow the flight in one frame
     var flyers = [];
@@ -319,19 +325,119 @@
       document.body.appendChild(d); flyers.push(d);
       return d;
     };
-    var echoEls = [0, 1, 2].map(function () { return makeFly(false); });
     var fly = makeFly(true), flyImg = fly.querySelector('img'), fpool = fly.querySelector('.deer-flight__pool');
-    flyImg.className = 'is-glow';                    // it keeps its glow all the way
-    var flySm = document.createElement('img'); flySm.className = 'deer-flight__sm'; flySm.alt = ''; flySm.src = brandImg.currentSrc || brandImg.src; fly.appendChild(flySm);   // the header's own picture, for the last stretch
-    var homeEls = [0, 1, 2].map(function () { return makeFly(false); });
+    flyImg.className = '';                           // 3 Dec: the picture with its beads and brow ornament (fades first); the bead-free one under it carries the glow
+    flyImg.style.position = 'relative'; flyImg.style.zIndex = '2';
+    var flyNb = document.createElement('div'); flyNb.className = 'is-glow'; flyNb.style.cssText = 'position:absolute;inset:0;z-index:1;opacity:1'; fly.appendChild(flyNb);   // 3 Dec f11: the bead-free deer in top-down slices (sigil-s1..s5); the group carries the glow
+    var flySl = []; for (var si = 1; si <= 5; si++) { var sli = document.createElement('img'); sli.alt = ''; sli.src = 'assets/images/sigil-s' + si + '.webp?v=202612041100'; sli.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; flyNb.appendChild(sli); flySl.push(sli); }
+    var flyLines = document.createElement('img'); flyLines.alt = ''; flyLines.className = 'deer-flight__lines'; flyLines.src = 'assets/images/sigil-lines.webp?v=202612041100'; flyLines.style.zIndex = '3'; fly.appendChild(flyLines); var flyLinesR = document.createElement('img'); flyLinesR.alt = ''; flyLinesR.className = 'deer-flight__lines'; flyLinesR.src = 'assets/images/sigil-lines-r.webp?v=202612041100'; flyLinesR.style.zIndex = '3'; fly.appendChild(flyLinesR);   // 3 Dec: the deer thinned to pale line, for the moment it comes apart
+    var flyRing = document.createElement('img'); flyRing.alt = ''; flyRing.src = 'assets/images/sigil-ring.webp?v=202612041200'; flyRing.style.cssText = 'position:absolute;left:37.5%;top:41.31%;width:25%;height:24.31%;z-index:3'; fly.appendChild(flyRing);   // 3 Dec f17: the real brow disc (ring, rays, dark centre) stays until it fades, so no hole shows
+    // 3 Dec (MOTION-1 part 7): the erase map. The big deer comes apart the way the clip does, branch by branch from the tips
+    // inward, the muzzle and cheeks before the two eye lines (tools/mk-erase-map.mjs writes assets/images/sigil-erase.webp:
+    // when each spot is gone, in the clip's seconds). A tiny WebGL program draws the hero's own picture through it, every frame
+    // of a flight, from the flight's own clock (so it plays forward going up and backward coming home). No WebGL or a late map:
+    // the slices below, as before.
+    var ec = null, ecMap = null;
+    if (!((window.navigator.connection && window.navigator.connection.saveData) || (window.navigator.deviceMemory && window.navigator.deviceMemory <= 2))) { ecMap = new Image(); ecMap.src = 'assets/images/sigil-flow.png?v=202612072300p21c'; }
+    // p13b: one drawing program for both bodies. The large deer and the small header deer are drawn through the same flow map:
+    // light runs along the lines toward the brow, the dark fills leave as it passes, then the lit lines draw into the brow.
+    // r 0 = whole, in colour; r .6 = gone. z = size about the brow (drawn inside the program with mipmaps, so shrinking never shimmers).
+    // p20 (his note 5: "it starts to shrink before it has turned", "more like the opening", "too quick"): the way out is the opening backward. As r rises:
+    // the gems go out first, toward the brow (gem, ga); the colour drains and every line turns to pale light, tips first (run, by r .25); only then do the lit
+    // lines draw into the brow (a, from r .2 to .6). Falling r plays it the other way: lines, then colour, then gems, as the opening does.
+    var pot = function (src, n) { var c = document.createElement('canvas'); c.width = n; c.height = n; c.getContext('2d').drawImage(src, 0, 0, n, n); return c; };
+    var mkEc = function (img, w, h, host) {
+      try {
+        var dpr = Math.min(w > 200 ? 2 : 3, window.devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+        if (!gl) return null;
+        var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('ec shader'); return o; };
+        var pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D d,m;uniform float r,z,k,j;varying vec2 v;void main(){vec2 b=vec2(.5,.4636);vec2 u=b+(v-b)/z;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.){gl_FragColor=vec4(0.);return;}vec4 c=texture2D(d,u);vec4 mm=texture2D(m,u);float g=mm.g;float lum=dot(c.rgb,vec3(.3,.55,.15))/max(c.a,.01);float ln=smoothstep(.3,.5,lum);float dr=clamp(length((u-b)*vec2(1.,' + (h / w).toFixed(4) + '))/.6,0.,1.);float od=mix(g,dr,k);float gm=.26+.3*(1.-od)+.03*ln;float a=1.-smoothstep(gm-.06,gm+.006,r);float lo=.03+.12*(1.-od);float run=smoothstep(lo,lo+.1,r);float rim=smoothstep(gm-.13,gm-.006,r)*a;float fa=mix(1.-run,1.,ln);float gem=smoothstep(.3,.7,mm.b)*j;float gq=.02+.1*(1.-dr);float ga=1.-smoothstep(gq,gq+.045,r);float gf=smoothstep(gq-.012,gq+.01,r)*ga;vec3 q=mix(c.rgb,vec3(.82,.93,1.)*c.a,max(rim*.85,run*.8*ln));vec4 o=(vec4(q*(1.+1.5*rim*rim+1.4*gf*gem),c.a)+vec4(.5,.76,1.,1.)*c.a*rim*rim*.3)*a*mix(fa,ga,gem);o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}'));
+        gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('ec link'); gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        var tex = function (unit, src, pre) {
+          gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre ? 1 : 0);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        };
+        var big = cv.width > 300;
+        tex(0, pot(img, big ? 1024 : 256), true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); tex(1, pot(ecMap, big ? 512 : 128), false);
+        gl.uniform1i(gl.getUniformLocation(pr, 'd'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'm'), 1);
+        gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0);
+        if (gl.getError()) throw new Error('ec gl');
+        cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+        host.appendChild(cv);
+        var o = { gl: gl, cv: cv, r: gl.getUniformLocation(pr, 'r'), z: gl.getUniformLocation(pr, 'z'), k: gl.getUniformLocation(pr, 'k'), j: gl.getUniformLocation(pr, 'j'), lr: -1, lz: -1, lk: -1, lj: -1, w: w };
+        o.draw = function (r, z, k, j) { k = k || 0; j = j === undefined ? 1 - k : j; if (r === o.lr && z === o.lz && k === o.lk && j === o.lj) return; o.lr = r; o.lz = z; o.lk = k; o.lj = j; gl.uniform1f(o.j, j); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(o.r, r); gl.uniform1f(o.z, z); gl.uniform1f(o.k, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+        return o;
+      } catch (err) { return null; }
+    };
+    var es = null;                                    // the small header deer, drawn the same way
+    var ecMake = function () {
+      if (ec || !ecMap || !ecMap.complete || !ecMap.naturalWidth || !heroSig.complete || !heroSig.naturalWidth || !g) return ec;
+      ec = mkEc(heroSig, g.w, g.h, flyNb);
+      if (!ec) return null;
+      [flyImg, flyRing, flyLines, flyLinesR].concat(flySl).forEach(function (el) { el.style.display = 'none'; });
+      fly.style.webkitMaskImage = 'none'; fly.style.maskImage = 'none';
+      if (!es && brandImg.complete && brandImg.naturalWidth) { es = mkEc(brandImg, g.sw, g.sh, smBox); if (es) flySm.style.display = 'none'; }
+      return ec;
+    };
+    var smR = function (pr) { return .6 * (1 - sm(.72, .95, .055 + .945 * pr)); };   // the small deer blooms out of the light as it lands
+    // p21e (his note, 7 Dec late: on the way back "it needs to reform normally with all of the parts of the deer reforming, not copying the initial openings layered reveal of the gems"):
+    // in the shader the jewel lines are a class of their own only while j is 1 (the way out: they leave first). On the way home and on a turn (j 0) they are ordinary ink and redraw with everything else.
+    var ecDraw = function (rs, st) {
+      if (!ec) return;
+      if (st) {                                       // p15, the way home: the small deer melts into its light; the big deer redraws in place, outward from the brow
+        var h = 1 - rs, q = cl((h - .56) / .4), qe = .1 * cl(q / .04) + .9 * q;   // p21: the redraw begins a moment before the light has come to rest (overlap, never a gap)   // p20 (Codex): the seed at the brow ramps in over the first 4% instead of popping (the new shader made the old step visible)
+           // starts as the light reaches the brow (lamH 0 at h .6), at the centre's own threshold, then grows at an even pace
+        ec.draw(.62 * (1 - qe), .6 + .4 * (1 - (1 - q) * (1 - q)), 1); if (es) es.draw(.6 * sm(0, .15, h), 1, 0); return;   // p18 (his note 3): it grows out of the centre of the forehead, outward, as it redraws
+      }
+      var m = fl && fl.mv !== undefined ? fl.mv : rs, zx = cl(m / MG), zs = cl((zx - .15) / .85), E = .25 * zx + .75 * zs * zs * (3 - 2 * zs);   // p20: size follows the light. Both start with the first pixel of scroll, but by the time it is clearly smaller it is all light
+      ec.draw(Math.min(1, .04 * sm(0, .06, m) + m * .58 / MG), 1 - .58 * E, fl && fl.k || 0, fl && fl.j !== undefined ? fl.j : undefined); if (es) es.draw(smR(rs), 1, 0); };   // p18 (his note 2): the melt shows from the first pixel of scroll, as the shrinking starts; m is the melt (see frame: it holds back on the way home)
+    // 3 Dec: the point of light, the small deer that gathers in the header, and the spray it gathers from
+    var mk = function (cls, html) { var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); if (html) d.innerHTML = html; document.body.appendChild(d); return d; };
+    var nv = window.navigator, lite = (nv.connection && nv.connection.saveData) || (nv.deviceMemory && nv.deviceMemory <= 2) || (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2);   // the light grade: no tail, a plain fade
+    var spray = mk('lf-spray'), smBox = mk('lf-sm'), flySm = document.createElement('img');
+    flySm.alt = ''; flySm.src = brandImg.currentSrc || brandImg.src; smBox.appendChild(flySm);   // the header's own picture
+    var extras = [spray, smBox];
+    // p16: the light and its tail are drawn on one small canvas, every frame, at unrounded positions (soft, never stepped).
+    // It covers only the box between the landing point and the brow's resting place.
+    var lc = null;
+    var lcMake = function () {
+      if (!g) return null;
+      var m = 90, x0 = Math.max(0, Math.min(g.mx, g.hx) - m), x1 = Math.min(window.innerWidth, Math.max(g.mx, g.hx) + m), ya = Math.max(0, g.my - m), yb = Math.min(window.innerHeight, Math.max(g.by, g.my + 200) + m);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), w = x1 - x0, h = yb - ya;
+      if (w < 8 || h < 8) return null;
+      if (!lc) {
+        var cv = document.createElement('canvas'); cv.className = 'lf-cv'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+        var sp = document.createElement('canvas'); sp.width = 256; sp.height = 256; var sx = sp.getContext('2d'), sg = sx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        [[0, '250,253,255,1'], [.055, '244,251,255,1'], [.085, '196,230,255,.9'], [.14, '140,200,255,.42'], [.26, '96,164,255,.24'], [.48, '64,128,230,.11'], [1, '64,128,230,0']].forEach(function (c) { sg.addColorStop(c[0], 'rgba(' + c[1] + ')'); });
+        sx.fillStyle = sg; sx.fillRect(0, 0, 256, 256);
+        var pg = document.createElement('canvas'); pg.className = 'lf-pg'; pg.setAttribute('aria-hidden', 'true'); pg.width = 256; pg.height = 256; pg.getContext('2d').drawImage(sp, 0, 0); pg.style.cssText = 'position:absolute;left:0;top:0;width:160px;height:160px;z-index:62;pointer-events:none;opacity:0;will-change:transform,opacity'; document.body.appendChild(pg);   // p21: the same light, on the page (see drawLight)
+        lc = { cv: cv, cx: cv.getContext('2d'), sp: sp, pg: pg };
+      }
+      if (lc.w !== w || lc.h !== h || lc.dpr !== dpr) { lc.cv.width = Math.ceil(w * dpr); lc.cv.height = Math.ceil(h * dpr); lc.cv.style.width = w + 'px'; lc.cv.style.height = h + 'px'; lc.w = w; lc.h = h; lc.dpr = dpr; }
+      lc.cv.style.left = x0 + 'px'; lc.cv.style.top = ya + 'px'; lc.x0 = x0; lc.y0 = ya;
+      return lc;
+    };
 
     var g = null, docked = false, handing = false, leaving = false;
+    var WARM = '.004';
     var measure = function () {
-      var hw = heroSig.offsetWidth, hh = heroSig.offsetHeight, mw = brandImg.offsetWidth;
+      var hw = heroSig.offsetWidth, hh = heroSig.offsetHeight, mw = brandImg.offsetWidth, mh = brandImg.offsetHeight;
       if (!hw || !hh || !mw) return false;
       var h = heroSig.getBoundingClientRect(), m = brandImg.getBoundingClientRect();   // centres: a breath (scale) never moves them
-      g = { w: hw, h: hh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, k: mw / hw,
+      smBox.style.width = mw + 'px'; smBox.style.height = mh + 'px';
+      g = { w: hw, h: hh, sw: mw, sh: mh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, hb: siteHead ? siteHead.getBoundingClientRect().bottom : m.bottom + 12, k: mw / hw,
             ns: Math.max(0, brandName.offsetLeft - brandImg.parentNode.offsetLeft) };   // how far the name sits left while the sigil is away (offsets ignore its transform)
+      g.py = g.hy + window.scrollY;                   // p16: the deer's centre on the page; the copy sits there and scrolls with the page
+      g.by = g.py + hh * .0364;                       // the brow: 53.64% down the deer (its height on screen with the page at the top)
+      g.S = Math.max(240, Math.min(.85 * window.innerHeight, 1.1 * (g.by - g.my)));   // the scroll span of one whole flight (p19, his note 3: about 1.4 times longer, so the light travels slower than the scroll)
       flyers.forEach(function (el) {
         el.style.width = hw + 'px'; el.style.height = hh + 'px';
         var im = el.querySelector('img'), src = heroSig.currentSrc;
@@ -349,34 +455,30 @@
       window.addEventListener(ev, function () { touched = true; }, { once: true, passive: true, capture: true });
     });
 
-    var p = 0, leg = null, og = { hx: 0, hy: 0 }, breathA = null, heroA = null, fadeA = null, b0 = 1, lastW = window.innerWidth, doneCb = null;
+    // ---- p16, the driver. One number, p (0 = the deer whole in the hero, 1 = the small deer in the header), follows the scroll:
+    // the scroll event moves the target pt; each frame p goes after pt; everything drawn is read from p. Nothing runs on a clock
+    // of its own, so the flight goes with the finger. When the finger rests part-way, the flight finishes by itself.
+    var p = 0, pt = 0, pe = 0, fl = null, auto = null, y0 = window.scrollY, lastScroll = 0, fingers = 0, rafOn = false, lastT = 0, trail = [], motes = [], pv = 0, light = { x: 0, y: 0, on: 0 };
+    var breathA = null, heroA = null, b0 = 1, lastW = window.innerWidth, doneCb = null;
     var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
-    var sm = function (a, b, x) { var t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-    var centre = function (pp, o) {                  // up first, then across: the curve comes in from below, never along the name
-      var cx = o.hx + (g.mx - o.hx) * .12, cy = o.hy + (g.my - o.hy) * .74, u = 1 - pp;
-      return { x: u * u * o.hx + 2 * u * pp * cx + pp * pp * g.mx, y: u * u * o.hy + 2 * u * pp * cy + pp * pp * g.my };
-    };
-    var tf = function (c, sc) { return 'translate3d(' + (c.x - g.w / 2).toFixed(2) + 'px,' + (c.y - g.h / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(5) + ')'; };
-    var size = function (pp) { return Math.pow(g.k, pp) * (1 + (b0 - 1) * cl((pp - .85) / .15)); };   // it shrinks evenly to the eye
+    var sm = function (a, b, x) { if (x === undefined) return 0; var t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    var lin = function (tb, x) { if (x <= tb[0][0]) return tb[0][1]; for (var q = 1; q < tb.length; q++) if (x <= tb[q][0]) return tb[q - 1][1] + (tb[q][1] - tb[q - 1][1]) * (x - tb[q - 1][0]) / (tb[q][0] - tb[q - 1][0]); return tb[tb.length - 1][1]; };
     var kill = function (a) { if (a) { a.onfinish = null; a.cancel(); } };
-    // where the deer is right now
-    var at = function () {
-      if (!leg) return { p: p, v: 0, s: 0, o: og, ov: 0 };
-      var t = leg.main.currentTime || 0, s = cl(t / leg.D), e = .004, a = Math.max(0, s - e), b = Math.min(1, s + e), w = (b - a) * leg.D;
-      return { p: leg.P(s), v: (leg.P(b) - leg.P(a)) / w, s: s, o: leg.o(s), ov: (leg.o(b).hy - leg.o(a).hy) / w };
-    };
+    ['touchstart', 'touchend', 'touchcancel'].forEach(function (ev) {
+      window.addEventListener(ev, function (e) { fingers = e.touches ? e.touches.length : 0; if (!fingers) lastScroll = performance.now(); }, { passive: true, capture: true });
+    });
     var finish = function () { var cb = doneCb; doneCb = null; if (cb) cb(); };
-    var stopLeg = function () {
-      if (!leg) return;
-      leg.anims.forEach(kill);
-      leg.stamps.forEach(function (x) { var t = x.a.currentTime; if (t === null || t < x.delay) kill(x.a); });   // impressions not yet left are dropped; ones already fading finish where they stand
-      leg = null;
+    var place = function () { if (g) fly.style.transform = 'translate3d(' + (g.hx - g.w / 2).toFixed(2) + 'px,' + (g.py - g.h / 2).toFixed(2) + 'px,0)'; };   // the copy lies on the hero deer's own box, in page coordinates
+    var stopFl = function () {
+      if (fl) { fl.anims.forEach(kill); fl = null; }
+      auto = null; trail.length = 0; motes.length = 0; pv = 0; light.on = 0;
+      if (lc) { lc.cv.style.display = 'none'; lc.pg.style.opacity = '0'; }
     };
     // at rest, with nothing moving
     var rest = function (d) {
-      stopLeg(); p = d ? 1 : 0; b0 = 1;
-      kill(fadeA); fadeA = null;
-      fly.style.opacity = '0';
+      stopFl(); p = pt = pe = d ? 1 : 0; b0 = 1; y0 = window.scrollY;
+      fly.style.opacity = WARM; extras.forEach(function (el) { el.style.opacity = '0'; });   // kept drawn, unseen, so the next flight starts on its first frame
+      place(); if (ec) { ec.lr = -1; ecDraw(p, 0); }
       kill(heroA); heroA = null;
       heroSig.style.opacity = d ? '0' : '';
       brandImg.style.opacity = d ? '1' : '0';
@@ -384,105 +486,291 @@
       brandName.style.transform = d || !g ? '' : 'translateX(' + (-g.ns) + 'px)';   // 2 Dec (his ask, as on 6 Oct): the name sits fully left until the sigil comes
       sigWrap.style.setProperty('--glow-o', d ? '0' : '1');
     };
+    // ---- p21, ONE PULSE. One beat = 950 ms (a calm heartbeat). Every time in the journey is a beat halved or doubled; the opening's table (RM) is on the same beat.
+    //   out / home: the shortest the lead may take for a whole journey (a fling still shows a whole story; coming home is an arrival, so half a beat more)
+    //   follow: how long the light takes to agree with the hand (a spring with no bounce); wait: how long after the last scroll before it finishes by itself
+    //   self: a whole journey when it runs by itself (a rest part-way, a page change); reform: the deer whole again after a turn-back; land: the swell's release; tail: the thread behind the light
+    //   wake: an answer to a touch (the only thing quicker than a quarter-beat: an answer is not a movement)
+    var BEAT = 950, JT = { out: BEAT, home: 1.5 * BEAT, follow: BEAT / 2, wait: BEAT / 4, self: 2 * BEAT, reform: BEAT, land: BEAT, tail: BEAT / 2, wake: BEAT / 8 };
+    // Travel: the curve of anything that moves along a line. Still at both ends (speed and its change both start from nothing), an even pace through the middle 40%.
+    var trv = function (x) { x = x < 0 ? 0 : x > 1 ? 1 : x; var a = .3, f = function (u) { return (u / 2 - a / 6.2832 * Math.sin(3.1416 * u / a)) / (1 - a); }; return x < a ? f(x) : x > 1 - a ? 1 - f(1 - x) : (x - a / 2) / (1 - a); };
+    var after = null, landSt = 0;
     var arrive = function (d) {
       rest(d);
+      kill(after); after = null;
+      // p21 (measured: two animations wrote the small deer's size at once, and it jumped from 1.25 to 1 in one frame): every arrival ends on ONE swell and release, one beat long, with one owner.
+      // After a flight from the hero the small deer lands swollen and haloed (the flight grew it), so this is the release; the hold is the spring's own soft last moment, not a timer.
+      if (d && !handing && !landSt && brandImg.animate) after = brandImg.animate([
+        { transform: 'scale(1.25)', filter: 'brightness(1.3) drop-shadow(0 0 10px rgba(110,180,255,.8))' },
+        { transform: 'none', filter: 'brightness(1) drop-shadow(0 0 0px rgba(110,180,255,0))' }], { duration: JT.land, easing: 'cubic-bezier(.35,0,.25,1)' });
       if (d && !handing) {
-        hzLit(true);                                 // the header's light and line come once the deer is in
-        kill(breathA);
-        breathA = brandImg.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + BREATH + ')', offset: .4 }, { transform: 'scale(1)' }], { duration: 1375, delay: 120, easing: 'cubic-bezier(.445,.05,.55,.95)' });
+        hzLit(true);                                 // the header's light and line (they came as the light landed; this is for an arrival with no flight before it)
+        kill(breathA); breathA = null;
+        if (!after) breathA = brandImg.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + BREATH + ')', offset: .4 }, { transform: 'scale(1)' }], { duration: JT.land, easing: 'cubic-bezier(.445,.05,.55,.95)' });   // back in the header after a turn: the same one beat, small
       }
       finish();
     };
     // no flight at all: Reduce Motion, a hidden tab, a changed window width, the browser placing the page
     var hard = function (d) {
       rest(d);
-      echoEls.concat(homeEls).forEach(function (el) { el.getAnimations().forEach(kill); el.style.opacity = '0'; });
+      kill(after); after = null;
       kill(breathA); breathA = null;
       if (!handing) hzLit(d);
       finish();
     };
+    var TA = JT.tail;   // how long the tail stays: half a beat (p19: 520)
+    var MG = .5;    // p20 (his note 5, "too quick"): how far into a flight the large deer is wholly gone (was .42)
+    var lamH = function (h) { return 1 - trv((h - .12) / .48); };   // p21 (measured: it went 1346, 575, 0 px/s in three frames at the brow): Travel, so it slows to rest on the forehead   // home: where the light is on its line (1 = the header, 0 = the brow)
+    var ppOf = function (pr) { return ec ? .055 + .945 * pr : lin([[0, 0], [.34, .02], [.46, .075], [1, 1]], pr); };   // the light's clock (without the drawing program it waits for the deer to gather)
+    // A flight begins: leaving rest. What is drawn is laid out once, for every p, as paused animations; the frame below moves them.
+    // Style: from the hero the "up" set; from the header the "home" set (the big deer redraws outward from its brow). A turn
+    // part-way keeps the set it began with and plays it the other way, so nothing jumps.
+    var start = function (toDock) {
+      if (!measure()) return false;
+      if (ec && ec.w !== g.w) { var oc = ec.cv; if (oc.parentNode) oc.parentNode.removeChild(oc); ec = null; }   // a new width: a new canvas at the new size
+      ecMake();
+      var st = !toDock && ec && !lite ? 1 : 0, hm = st === 1, sO = 1;
+      if (ec) { ec.lr = -1; ecDraw(p, st); }          // p12: the copy is drawn before its first frame (no blank frame)
+      place();
+      if (toDock) {                                  // leaving home: the copy takes over in the same frame, exactly where the deer stands
+        // Scrolled during the hero's opening: the hero fades out from where it is
+        // (site.css, 500 ms) and the copy fades in from the same strength.
+        sO = Math.min(+getComputedStyle(sigWrap).opacity, +getComputedStyle(heroSig).opacity);
+        sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');   // the hero's own opening completes underneath
+        heroSig.style.opacity = '0'; sigWrap.style.setProperty('--glow-o', '0');
+        kill(heroA); heroA = null;
+      } else {                                       // leaving the header: carry the small deer's breath so nothing steps
+        var m = getComputedStyle(brandImg).transform; b0 = m && m !== 'none' ? parseFloat(m.split('(')[1]) || 1 : 1;
+        kill(breathA); breathA = null; kill(after); after = null; brandImg.style.opacity = '0';
+        hzLit(false);                                // its light goes with it
+      }
+      // What is drawn, all from p (the clip flight-3d.mp4, measured every 1/8 s, is where these windows come from):
+      //   the point brightens on the brow, lifts, bends left and lands (the canvas, drawLight)
+      //   the large deer comes apart in place: its glow first, then the lines draw in toward the brow (ecDraw)
+      //   the small deer gathers at the landing, out of the light
+      var N = 60, kNb = [[], [], [], [], []], kLr = [], kT = [], kB = [], kL = [], kG = [], kR = [], kC = [], kN = [], kS = [], kY = [];
+      var rp = function (r) { return (r - .3) / 3.1; };
+      var box = function (q, w, h, sc) { return 'translate3d(' + (q.x - w / 2).toFixed(2) + 'px,' + (q.y - h / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')'; };
+      var land = { x: g.mx, y: g.my };
+      for (var i = 0; i <= N; i++) {
+        var s = i / N, pr = s, pp = ppOf(pr), h = 1 - pr;
+        var pd = Math.min(1, pr / .5), rs = pd * 3.1 + .3;   // the deer's own pieces (fallbacks) on the deer's quicker clock, in the clip's seconds
+        if (!lite && !ec) {                           // (no erase map) top-down: tips first, the crown sinks, the face stays; ears narrow in; the muzzle goes before the eyes
+          var mo1 = -1.2, mo3 = -.45 - .25 * sm(1.7, 2.3, rs), hw = .85 - .35 * sm(1.7, 2.3, rs);
+          var ms = '200% 250%, ' + (hw * 2 / .76 * 100).toFixed(1) + '% 200%, 200% 250%', mp = '50% ' + (-mo1 / 1.5 * 100).toFixed(2) + '%, 50% 50%, 50% ' + (-mo3 / 1.5 * 100).toFixed(2) + '%';
+          kT.push({ maskSize: ms, webkitMaskSize: ms, maskPosition: mp, webkitMaskPosition: mp, offset: s }); }
+        var fm = lite ? 1 - sm(.24, .78, pd) : 1 - sm(rp(2.2), rp(2.8), pd);
+        kB.push({ opacity: hm ? (lite ? fm : 1 - sm(rp(1.2), rp(2.3), pd)) : (lite ? fm : 1) * (1 - sm(rp(.5), rp(1.15), pd)), offset: s });   // p21f (L19): on the way home the beads come back WITH the rest of the deer, not after it   // the picture with beads and brow rays: drains first
+        for (var q = 0; q < 5; q++) kNb[q].push({ opacity: lite ? fm : q < 4 ? 1 - sm(rp(1.2 + .2 * q), rp(1.5 + .2 * q), pd) : 1 - sm(rp(1.9), rp(2.4), pd), offset: s });   // slice q fades top-down; the remnant (ears, face, eyes) last
+        kLr.push({ opacity: lite ? 0 : .75 * sm(rp(1.8), rp(2.1), pd) * (1 - sm(rp(2.2), rp(2.55), pd)), offset: s });
+        kL.push({ opacity: 0, offset: s });
+        var bu = sm(0, .07, pr) * (1 - sm(.1, .3, pr)), be = sm(.8, .9, h) * (1 - sm(.92, 1, h));   // p15: a breath before it leaves; a breath as it is whole again
+        if (hm) kC.push({ filter: 'saturate(1) brightness(' + (1 + .14 * be).toFixed(3) + ') drop-shadow(0 0 7px rgba(var(--glow-blue),' + (.4 * sm(.6, .95, h) + .2 * be).toFixed(3) + '))', offset: s });
+        else kC.push({ filter: 'saturate(' + (1 - (ec ? 0 : .6) * sm(rp(1.3), rp(2.3), pd)).toFixed(3) + ') brightness(' + (1 + (ec ? .18 * bu : 0) - (ec ? 0 : .12) * sm(rp(1.3), rp(2.3), pd)).toFixed(3) + ') drop-shadow(0 0 7px rgba(var(--glow-blue),' + (.4 * (1 - .7 * sm(rp(1.3), rp(2.3), pd)) + (ec ? .35 * bu : 0)).toFixed(3) + '))', offset: s });
+        kR.push({ opacity: 1 - sm(rp(1.4), rp(2.3), pd), offset: s });
+        kG.push({ opacity: hm ? sm(.86, 1, h) : ec ? 1 - sm(0, .14, pr) : 1 - sm(rp(1.2), rp(2.0), pd), offset: s });
+        if (hm) {
+          kS.push({ transform: box(land, g.sw, g.sh, (1 + .12 * sm(0, .1, h)) * (1 + (b0 - 1) * (1 - cl(h / .15)))), opacity: 1 - sm(.14, .18, h), filter: 'brightness(' + (1 + .5 * sm(0, .1, h)).toFixed(3) + ') drop-shadow(0 0 ' + (10 * sm(0, .1, h)).toFixed(1) + 'px rgba(110,180,255,' + (.9 * sm(0, .1, h)).toFixed(3) + '))', offset: s });
+          kY.push({ transform: box(land, 64, 64, .9 + .7 * sm(0, .2, h)), opacity: sm(0, .06, h) * (1 - sm(.12, .24, h)), offset: s });
+        } else {
+          kS.push({ transform: box(land, g.sw, g.sh, (es ? 1 + .25 * sm(.74, .97, pp) : .4 + .85 * sm(.774, .97, pp)) * (1 + (b0 - 1) * cl((pp - .85) / .15))), opacity: es ? sm(.69, .72, pp) : sm(.77, .86, pp), filter: 'brightness(' + (1.5 - .2 * sm(.8, 1, pp)).toFixed(3) + ') drop-shadow(0 0 ' + (12 - 2 * sm(.85, 1, pp)).toFixed(1) + 'px rgba(110,180,255,' + (.9 - .1 * sm(.88, 1, pp)).toFixed(3) + '))', offset: s });   // p10 f36: it keeps growing (to 1.25) and keeps its halo; arrive() lets both settle
+          kY.push({ transform: box(land, 64, 64, .5 + 1.1 * sm(.72, .9, pp)), opacity: sm(.72, .79, pp) * (1 - .55 * sm(.86, 1, pp)), offset: s });
+        }
+        kN.push({ transform: 'translateX(' + (-g.ns * (hm ? sm(.04, .34, h) : 1 - sm(.6, .97, pp))).toFixed(2) + 'px)', offset: s });   // the name steps right as the sigil lands
+      }
+      var held = function (el, kf) { var a = el.animate(kf, { duration: 1000, easing: 'linear', fill: 'both' }); a.pause(); a.currentTime = p * 1000; return a; };   // paused: only p moves it
+      var anims = ec ? [] : [held(flyImg, kB), held(flySl[0], kNb[0]), held(flySl[1], kNb[1]), held(flySl[2], kNb[2]), held(flySl[3], kNb[3]), held(flySl[4], kNb[4]), held(flyLines, kL), held(flyLinesR, kLr), held(flyRing, kR)];
+      if (kT.length) anims.push(held(fly, kT));
+      anims = anims.concat([held(fpool, kG), held(flyNb, kC), held(smBox, kS), held(spray, kY), held(brandName, kN)]);
+      if (sO < .99) {                                // scrolled during the opening: the copy comes up from the hero's strength as p moves (held, so a turn turns it back)
+        var kF = []; for (var f = 0; f <= N; f++) kF.push({ opacity: sO + (1 - sO) * sm(0, .12, f / N), offset: f / N });
+        anims.push(held(fly, kF));
+      }
+      fly.style.opacity = '1'; extras.forEach(function (el) { el.style.opacity = '1'; });
+      pe = p; fl = { st: st, m: p, hz: toDock ? 0 : -1, anims: anims, geo: { b: Math.random() * 2 - 1, w: .5 + .5 * Math.random(), ph: Math.random() * 6.2832 } };   // a little chance in each flight's line
+      trail.length = 0; motes.length = 0;
+      if (lcMake()) lc.cv.style.display = 'block';
+      return true;
+    };
+    // the light: where it is for this p, and its tail (the places it has just been)
+    var drawLight = function (now) {
+      var hm = fl.st === 1, G = fl.geo, h = 1 - p, pp = ppOf(p), lam, sc, op, ta;
+      if (hm) {                                       // home: it leaves the header downward and comes to the brow from the side
+        lam = lamH(h);
+        sc = .66 * (.55 + .45 * sm(.02, .14, h)) * (1 + .7 * sm(.5, .62, h) * (1 - sm(.66, .9, h)));
+        op = sm(0, .05, h) * (1 - sm(.8, .96, h)); ta = sm(.15, .22, h) * (1 - sm(.56, .66, h));
+      } else {                                        // up: it lifts off the brow, then bends across to the landing
+        lam = ec ? trv((p - .08) / .75) : trv((pp - .05) / .78);   // p21: Travel, both ways (still at the brow, even through the middle, still at the landing). Without the drawing program the light waits for the deer to gather, on the same clock as its opacity
+        sc = (.66 + .1 * sm(.02, .1, pp)) * (1 + .5 * sm(.03, .1, pp) * (1 - sm(.35, .6, pp))) * (es ? 1 - .45 * sm(.76, .93, pp) : 1);
+        op = ec ? Math.max(sm(0, .035, p), pe > p ? sm(0, .06, pe) : 0, fl.dn && fl.mv !== undefined ? sm(0, .25, fl.mv) : 0) * (1 - sm(.8, .93, pp)) : sm(.02, .075, pp) * (1 - sm(.75, .81, pp)); ta = sm(.07, .11, pp) * (1 - sm(.76, .84, pp));
+      }
+      var env = Math.sin(3.1416 * lam);                // none of the chance or the float at either end
+// p20 (his note 4, the bug: after several small scrolls "the ball of light starts below the sun"): the old line never let the light start higher than a quarter of the way down from the
+      // header, so once the page had carried the forehead above that, the light began below it (up to 73 px, small20.mjs). Now it starts on the forehead itself wherever that is,
+      // and only stops at the header's own lower edge. On the forehead it moves with the deer exactly (the soft following of p19 only takes over once it has left).
+      var sT = window.scrollY, sS = fl.sy === undefined ? sT : fl.sy, bw = g.by - (sT + (sS - sT) * sm(0, .3, lam)), fb = g.hb + 12, ad = bw - fb, ax = g.hx, ay = (ad > 14 ? bw : fb + 14 * Math.exp((ad - 14) / 14)) + ((ad > 90 ? bw : fb + 90 * Math.exp((ad - 90) / 90)) - (ad > 14 ? bw : fb + 14 * Math.exp((ad - 14) / 14))) * sm(0, .3, lam);   // p20b: resting, the light sits on the brow itself (14 px floor only, under the header); once it leaves, it eases into a 90 px floor (Codex: the wide floor alone put it up to 10 px below the brow at rest), so a light carried up by the page slows before it turns (no corner)
+      // p20b: a flick carries the brow up to the header in a fraction of a second. Riding with it, the light shot straight up and turned a right angle along the header.
+      // So the light may follow the brow only so fast (650 px/s): a small scroll is slower than that and it stays on the forehead exactly; on a flick it is left lower and curves up.
+      // p21: the same law as the journey's driver (a limit on speed, then a soft coming to rest). While the brow moves slower than the limit the light is ON it, exactly. Left behind by a flick, it
+      // comes after at most 650 px/s and closes the last of the gap softly (the plain limit of p20b stopped dead when it caught up: 650 to 0 px/s in one frame).
+      // p21e (his "Yes, fix it", ledger L17): at a thumb flick (1400 px/s) that limit left the light up to 115 px under the chin of a deer still whole and in colour.
+      // The limit now depends on how whole the deer is (aM, its melt): whole, the light keeps to the forehead (up to 3250 px/s); as the deer goes the limit falls back to 650 px/s.
+      var aG = ay;
+      if (!hm && fl.aT !== undefined && fl.aY !== undefined) { var aDt = Math.min(50, Math.max(0, now - fl.aT)), aM = fl.mv !== undefined ? fl.mv : p, aCap = (.65 + 2.6 * (1 - sm(.12, .45, aM))) * aDt, aSt = (aG - fl.aG) + (fl.aG - fl.aY) * (1 - Math.exp(-aDt / JT.wake));
+        ay = fl.aY + Math.max(-aCap, Math.min(aCap, aSt)); if (Math.abs(aG - ay) < .3) ay = aG; }
+      fl.aY = ay; fl.aG = aG; fl.aT = now;
+      // p21 (suspect F, measured: a thing moved by script from the scroll position is shown ONE FRAME of scroll behind the page, 23 px at a flick, in every moving frame):
+      // each thing lives where it rests. While the light sits on the brow it is drawn ON THE PAGE (lc.pg, which the browser scrolls together with the deer, with no script in between);
+      // as it lifts off, or is left behind by a flick, it passes to the fixed canvas. wf: how far it has passed over (0 = on the page, 1 = the canvas).
+      var wf = Math.max(sm(.02, .35, lam), sm(2, 40, Math.abs(ay - (g.by - sT))));
+      // p19 (his note 3: "more circular versus angular"): one smooth arc, both ways: up off the brow, then a wide curve over into the header
+      var dx = g.mx - ax, dy = g.my - ay, l1 = 1 - lam, c0 = l1 * l1 * l1, c1 = 3 * l1 * l1 * lam, c2 = 3 * l1 * lam * lam, c3 = lam * lam * lam;
+      var nu = .035 * G.b * env + .015 * G.w * env * Math.sin(6.28 * lam + G.ph), nw = .01 * G.w * env * Math.cos(5 * lam + G.ph);
+      // p20 (his note 3: "it's cutting across the name ... come a bit lower, diagonally"): the same one curve, but it now comes up into the small deer from below, on a diagonal,
+      // and no longer runs in along the header row where the name is. bb: how far below the landing it aims first; aa: how far to the side.
+      var bb = Math.max(Math.min(150, .34 * Math.abs(dy)), Math.min(60, .12 * Math.abs(dx))), aa = Math.min(.8 * bb, .45 * Math.abs(dx)) * (dx < 0 ? 1 : -1);
+      var kv = cl(Math.abs(dy) / (.5 * Math.abs(dx) + 1)), p1x = ax + (1 - kv) * .35 * dx;   // p20b: when the page has already carried the brow up near the header, there is no room to rise first, so the curve sets off on the diagonal at once
+      var X = c0 * ax + c1 * p1x + c2 * (g.mx + aa) + c3 * g.mx + dx * nu + 1.5 * env * Math.cos(now / 690 + G.ph);
+      var Y = c0 * ay + c1 * (ay + .5 * dy) + c2 * (g.my + bb) + c3 * g.my + dy * nw + 2.5 * env * Math.sin(now / 520 + G.ph);   // a slow float, so a held light still drifts
+      light.x = X; light.y = Y; light.on = op; light.w = wf;
+      trail.unshift({ x: X, y: Y, t: now, w: wf });   // p21f: w = how far the light was on its own travel when it was here (0 = still carried on the forehead by the page)
+      while (trail.length > 1 && now - trail[trail.length - 1].t > TA) trail.pop();
+      if (!lite && trail.length > 1 && op > .2) {     // p19 (his note 3, "a bit magical"): the light sheds a few fine motes that drift and fade behind it
+        var mvx = X - trail[1].x, mvy = Y - trail[1].y, sp = Math.sqrt(mvx * mvx + mvy * mvy);
+        if (sp > .6 && motes.length < 36 && Math.random() < wf * Math.min(.85, sp / 6)) motes.push({ x: X, y: Y, vx: -mvx * .004 + (Math.random() - .5) * .012, vy: -mvy * .004 - .005 - Math.random() * .008, t: now, life: 700 + 600 * Math.random(), r: 5 + 7 * Math.random() });
+      }
+      while (motes.length && now - motes[0].t > motes[0].life) motes.shift();
+      if (!lc) return;
+      var cx = lc.cx, d = lc.dpr, z = 160 * sc, oP = op * (1 - wf);
+      if (oP > .003) { lc.pg.style.transform = 'translate3d(' + (X - 80).toFixed(2) + 'px,' + (Y + sT - 80).toFixed(2) + 'px,0) scale(' + (z / 160).toFixed(4) + ')'; lc.pg.style.opacity = oP.toFixed(3); }
+      else if (lc.pgO !== 0) lc.pg.style.opacity = '0';
+      lc.pgO = oP > .003 ? 1 : 0;
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, lc.cv.width, lc.cv.height);
+      if (op < .003 && !motes.length) return;
+      cx.setTransform(d, 0, 0, d, -lc.x0 * d, -lc.y0 * d);
+      if (motes.length) {
+        cx.globalCompositeOperation = 'lighter';
+        for (var mi = 0; mi < motes.length; mi++) { var mo = motes[mi], ma = (now - mo.t) / mo.life, mz = mo.r * (1 - .5 * ma), mx2 = mo.x + mo.vx * (now - mo.t), my2 = mo.y + mo.vy * (now - mo.t);
+          cx.globalAlpha = Math.max(0, .55 * Math.sin(3.1416 * Math.min(1, ma * 1.15 + .08)) * (1 - ma)); cx.drawImage(lc.sp, mx2 - mz / 2, my2 - mz / 2, mz, mz); }
+        cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+      }
+      if (op < .003) return;
+      var n = trail.length, run = 0;
+      for (var k0 = 1; k0 < n; k0++) { var ddx = trail[k0].x - trail[k0 - 1].x, ddy = trail[k0].y - trail[k0 - 1].y; run += Math.sqrt(ddx * ddx + ddy * ddy); }
+      if (!lite && n > 2 && ta > .003 && run > 2) {
+        // p21f (his "more circular versus angular"): the tail is drawn through the places it has been, rounded off. A light carried straight up by a fling and then sent along under the header
+        // drew a right angle; each place is now the mean of its neighbours within 70 ms (less near the head, so the tail still starts at the light itself).
+        var SM = [];
+        for (var ks = 0; ks < n; ks++) { var tk = trail[ks].t, wn = Math.min(70, now - tk), sx = 0, sy = 0, sn = 0;
+          for (var kj = ks; kj >= 0 && trail[kj].t - tk <= wn; kj--) { sx += trail[kj].x; sy += trail[kj].y; sn++; }
+          for (var kq = ks + 1; kq < n && tk - trail[kq].t <= wn; kq++) { sx += trail[kq].x; sy += trail[kq].y; sn++; }
+          SM.push({ x: sx / sn, y: sy / sn }); }
+        cx.globalCompositeOperation = 'lighter';
+        [[3.2, .16], [1, .9]].forEach(function (pass) {   // one soft ribbon through the places it has been: wide and faint, then fine and bright
+          var L = [], R = [];
+          for (var k = 0; k < n; k++) {
+            var a = SM[Math.max(0, k - 1)], b = SM[Math.min(n - 1, k + 1)], tx = a.x - b.x, ty = a.y - b.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+            var hw = 1.3 * pass[0] * Math.pow(1 - cl((now - trail[k].t) / TA), 1.2), q = SM[k];
+            L.push([q.x - ty / tl * hw, q.y + tx / tl * hw]); R.push([q.x + ty / tl * hw, q.y - tx / tl * hw]);
+          }
+          var al = pass[1] * op * ta * wf;             // each piece as bright as it is young; none while the page carries the light (a tail is the sign of its own travel) (age, not place: a turn never relights the old end)
+          for (var k1 = 0; k1 < n - 1; k1++) {
+            var ag = cl((now - .5 * (trail[k1].t + trail[k1 + 1].t)) / TA), a1 = al * Math.pow(1 - ag, 1.5) * Math.min(trail[k1].w, trail[k1 + 1].w);   // p21f: no tail for the stretch the page carried it (riding the forehead up at a flick, that stretch drew a straight line and a right angle under the header)
+            if (a1 < .002) continue;
+            cx.fillStyle = 'rgba(' + (ag < .3 ? '206,232,255,' : '170,212,255,') + a1.toFixed(3) + ')';
+            cx.beginPath(); cx.moveTo(L[k1][0], L[k1][1]); cx.lineTo(L[k1 + 1][0], L[k1 + 1][1]); cx.lineTo(R[k1 + 1][0], R[k1 + 1][1]); cx.lineTo(R[k1][0], R[k1][1]); cx.closePath(); cx.fill();
+          }
+        });
+        cx.globalCompositeOperation = 'source-over';
+      }
+      if (op * wf > .003) { cx.globalAlpha = op * wf; cx.drawImage(lc.sp, X - z / 2, Y - z / 2, z, z); cx.globalAlpha = 1; }
+    };
+    var frame = function (now) {
+      rafOn = false;
+      if (!fl) return;
+      if (reduce.matches || document.hidden) { lastT = 0; interrupt(); return; }   // Reduce Motion or a hidden tab part-way: no flight
+      var dt = lastT ? Math.min(64, Math.max(1, now - lastT)) : 16.7; lastT = now;
+      if (auto) {                                     // finishing by itself (a settle), or a page hand-off: the SAME journey, the intent simply walks to its end at two beats a whole journey; the spring below gives it its soft start and landing
+        var aS = dt / JT.self; if (Math.abs(auto.to - pt) <= aS) { pt = auto.to; auto = null; } else pt += auto.to > pt ? aS : -aS;
+      } else if (pt > 0 && pt < 1 && !fingers && !handing && performance.now() - lastScroll > JT.wait) {
+        var to = pt >= .3 || (g && window.scrollY >= .3 * g.S) ? 1 : 0;   // p20: "low enough" is how far down the page he is (his words), so a string of small scrolls gets there too; before, each small scroll counted from nothing and the deer could ride whole up under the header
+        auto = { kind: 'settle', to: to }; docked = to === 1;
+      }
+      // p19 (his note 3: "staccato", "rushed"): p follows the target like a soft spring (its speed never jumps between scroll ticks), and a whole flight takes longer
+      // p21, the ONE law of motion (measured: the old speed caps changed in mid-flight, 1150 to 820 ms going out and 980 to 1500 coming home, and the light's speed stepped by a third in one frame;
+      // and a fling made the spring reach full speed in its first frame). 1: the lead (pe) goes toward the hand's intent (pt), never faster than the shortest journey: one limit, the same everywhere.
+      // 2: p follows the lead as a spring with no bounce that settles in half a beat (the exact step, so a slow frame cannot make it jump). Speed never steps: not at a fling, not at a turn, not at a hand-over.
+      var lim = dt / (pt > pe ? JT.out : JT.home), de = pt - pe; pe += de > lim ? lim : de < -lim ? -lim : de;
+      var om = 4.74 / JT.follow, xo = p - pe, ex = Math.exp(-om * dt), cc = pv + om * xo, p0 = p;
+      p = pe + (xo + cc * dt) * ex; pv = (pv - om * cc * dt) * ex;
+      if (p < 0) { p = 0; if (pv < 0) pv = 0; } else if (p > 1) { p = 1; if (pv > 0) pv = 0; }
+      if (pe === pt && (pt === 0 || pt === 1) && Math.abs(pt - p) < .004) { p = pt; pv = 0; }   // home, or in the header: the last hair is not waited for (it used to hang for most of a second)
+      // the header's light and line answer the light's LANDING (measured: they waited about .8 s for the spring's last hair, with nothing on screen in between)
+      if (!handing) { if (fl.hz === -1) { if (p < .8) fl.hz = 0; } else if (!fl.hz && p > .9 && pt > .9) { fl.hz = 1; hzLit(true); } else if (fl.hz === 1 && p < .8) { fl.hz = 0; hzLit(false); } }
+      if (fl.st === 0 && ec) {                         // p18 (his note 4): on the way home the deer stays as light until the light is back at the brow, then reforms
+        var dp = p - p0;
+        if (fl.m === undefined) fl.m = p0;
+        if (dp > 0) { fl.m = Math.min(MG, Math.max(fl.m + dp, p, fl.mv || 0)); fl.dn = null; }   // MG: wholly gone; never further, so the way back starts at once
+        else if (dp < 0) {
+          if (!fl.dn) { fl.dn = { m: fl.m, p: p0 }; if (fl.m >= MG - .02) fl.k = 1; }   // wholly melted: it reforms from the centre of the forehead outward (unseen switch)
+          fl.m = Math.min(fl.m, fl.dn.m * sm(0, Math.min(.1, fl.dn.p), p));
+        }
+        fl.mv = fl.mv === undefined ? fl.m : Math.max(fl.m, fl.mv - MG * dt / JT.reform); if (fl.mv < .002) fl.mv = 0;   // the reform takes its time (one beat from wholly light), never a blink
+        // p21f (L19, the turn part-way): the jewel lines are a class of their own (j 1: they leave first) only while the deer is going. The moment it turns to re-form they pass into ordinary ink over a quarter second and come back WITH the rest, not after it.
+        var jT = fl.k || fl.dn ? 0 : 1; fl.j = fl.j === undefined || fl.mv === 0 ? jT : fl.j + Math.max(-dt / 240, Math.min(dt / 240, jT - fl.j));
+      }
+      for (var i = 0; i < fl.anims.length; i++) fl.anims[i].currentTime = p * 1000;
+      var sY = window.scrollY; fl.sy = fl.sy === undefined ? sY : fl.sy + (sY - fl.sy) * (1 - Math.exp(-dt / 120));   // p19: the light's line follows the page softly, never notch by notch
+      ecDraw(p, fl.st); drawLight(now);
+      if (!auto && pt === p && (p === 0 || p === 1) && !(p === 0 && fl.mv > 0)) { landSt = fl.st; lastT = 0; arrive(p === 1); return; }
+      rafOn = true; window.requestAnimationFrame(frame);
+    };
+    var kick = function () { if (!rafOn) { rafOn = true; window.requestAnimationFrame(frame); } };
+    // page hand-offs (leaving for another page from the top; arriving from one): the same flight, on its own
     var go = function (toDock, done) {
-      var tgt = toDock ? 1 : 0;
       doneCb = done || null;                         // a new flight drops the old one's ending
       if (reduce.matches || document.hidden) { hard(toDock); return; }
-      var now = at(), fresh = !leg, r = heroSig.getBoundingClientRect(), sO = 1;
-      if (fresh) {
-        if (!measure()) { hard(toDock); return; }
-        og = { hx: g.hx, hy: toDock ? Math.max(g.hy, -g.h / 2) : g.hy + window.scrollY };   // a hard fling: it starts just above the top edge, not a thousand pixels away
-        now.o = og; now.ov = 0;
-        if (toDock) {                                // leaving home: the flyer takes over in the same frame; the big deer lingers under it as the after-image
-          // Scrolled during the hero's opening: the hero fades out from where it is
-          // (site.css, 500 ms) and the flyer fades in from the same strength.
-          sO = Math.min(+getComputedStyle(sigWrap).opacity, +getComputedStyle(heroSig).opacity);
-          sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');   // the hero's own opening completes underneath
-          heroSig.style.opacity = '0'; sigWrap.style.setProperty('--glow-o', '0');
-          kill(heroA); heroA = null;
-          if (sO > .99) heroA = heroSig.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HERO_FADE });
-        } else {                                     // leaving the header: carry the small deer's breath so nothing steps
-          var m = getComputedStyle(brandImg).transform; b0 = m && m !== 'none' ? parseFloat(m.split('(')[1]) || 1 : 1;
-          kill(breathA); breathA = null; brandImg.style.opacity = '0';
-        }
-      } else if (!toDock) og = { hx: r.left + r.width / 2, hy: r.top + r.height / 2 + window.scrollY };   // coming home it lands where the big deer sits once the page is at the very top
-      if (!toDock) hzLit(false);                     // leaving the header: its light goes with it
-      stopLeg();
-      var p0 = now.p, v0 = now.v, dist = Math.abs(tgt - p0), D = fresh ? T : T * (.4 + .6 * dist), ease = toDock ? DOCK : HOME;
-      var P = fresh ? function (s) { return p0 + (tgt - p0) * ease(s); }
-                    : function (s) { return cl(p0 + (tgt - p0) * (3 * s * s - 2 * s * s * s) + D * v0 * (s * s * s - 2 * s * s + s)); };
-      // The path's start can move between legs (the page has scrolled). It glides from the old start to the
-      // new one, keeping its speed, so the deer never jumps or changes direction in one frame.
-      var o0 = now.o, ov = now.ov, o1 = og;
-      var o = function (s) { var h = s * s * (3 - 2 * s); return { hx: o0.hx + (o1.hx - o0.hx) * h, hy: o0.hy + (o1.hy - o0.hy) * h + D * ov * (s * s * s - 2 * s * s + s) }; };
-      var c = function (s) { return centre(P(s), o(s)); };
-      var N = 60, kT = [], kB = [], kS = [], kG = [], kN = [];
-      for (var i = 0; i <= N; i++) {
-        var s = i / N, pp = P(s);
-        kT.push({ transform: tf(c(s), size(pp)), offset: s });
-        kB.push({ opacity: 1 - sm(.92, .985, pp), offset: s });   // the big picture lets go only after the small one is fully there: no dip, no double
-        kS.push({ opacity: sm(.7, .92, pp), offset: s });
-        kG.push({ opacity: 1 - sm(0, .6, pp), offset: s });
-        kN.push({ transform: 'translateX(' + (-g.ns * (1 - sm(.6, .97, pp))).toFixed(2) + 'px)', offset: s });   // the name steps right as the sigil lands
-      }
-      var opt = { duration: D, easing: 'linear', fill: 'both' };
-      fly.style.opacity = '1';
-      if (sO < .99) { kill(fadeA); fadeA = fly.animate([{ opacity: sO }, { opacity: 1 }], { duration: 500 }); }
-      var main = fly.animate(kT, opt);
-      leg = { P: P, D: D, o: o, main: main, stamps: [], anims: [main, flyImg.animate(kB, opt), flySm.animate(kS, opt), fpool.animate(kG, opt), brandName.animate(kN, opt)] };
-      // impressions: left where the deer passes, each fades where it stands
-      var list = toDock ? STAMPS : STAMPS_HOME, els = toDock ? echoEls : homeEls;
-      list.forEach(function (st, n) {
-        if (toDock ? p0 >= st.p : p0 <= st.p) return;
-        for (var j = 1, sx = -1; j <= 240; j++) { var q = P(j / 240); if (toDock ? q >= st.p : q <= st.p) { sx = j / 240; break; } }
-        if (sx < 0) return;
-        var el = els[n], rise = 55, f = st.f;
-        el.getAnimations().forEach(kill);
-        el.style.transform = tf(c(sx), Math.pow(g.k, st.p));
-        var a = el.animate([{ opacity: 0 }, { opacity: st.o, offset: rise / (rise + f), easing: 'cubic-bezier(.3,.4,.4,1)' }, { opacity: 0 }], { duration: rise + f, delay: sx * D });
-        leg.stamps.push({ a: a, delay: sx * D });
-      });
-      var t0 = document.timeline.currentTime;        // start on this frame's clock: without it the new leg waits a frame and the deer stalls at every turn
-      leg.anims.forEach(function (a) { a.startTime = t0; });
-      leg.stamps.forEach(function (x) { x.a.startTime = t0; });
-      main.onfinish = function () { arrive(toDock); };
+      var tgt = toDock ? 1 : 0;
+      if (!fl && (p === tgt || !start(toDock))) { hard(toDock); return; }
+      auto = { kind: 'go', to: tgt }; docked = toDock; kick();
     };
-    var flying = function () { return !!leg; };
+    var flying = function () { return !!fl; };
 
     var check = function () {
-      if (handing) return;                           // a page hand-off is running; it settles itself
-      var want = past();
-      if (want === docked) return;
-      docked = want;
-      if (!touched && !leg) { measure(); hard(want); return; }   // the browser placing the page
-      go(want);
+      var y = window.scrollY, was = y0; y0 = y;
+      if (handing) return;                           // a page hand-off is running; it settles itself, no scroll can turn it
+      if (!touched && !fl) { docked = past(); measure(); hard(docked); return; }   // the browser placing the page
+      if (reduce.matches || document.hidden) { docked = past(); if (fl || p !== (docked ? 1 : 0)) hard(docked); return; }
+      lastScroll = performance.now();
+      if (auto) auto = null;                         // the finger is back: it leads again, from where the flight is (a page hand-off never reaches here: handing returned above)
+      if (!g && !measure()) return;
+      var S = g.S, n = pt;
+      if (y <= 2) n = 0;
+      else if (y >= S) n = 1;
+      else if (y > was) n = cl(pt + (1 - pt) * (y - was) / (S - Math.min(was, S - 1)));
+      else if (y < was) n = cl(pt * y / Math.min(was, S));
+      if (n === pt) return;
+      if (!fl && !start(n > pt)) { docked = past(); hard(docked); return; }
+      pt = n; docked = pt >= .5; kick();
     };
-    onScroll(check);
+    window.addEventListener('scroll', check, { passive: true });   // p13: the flight answers in the scroll event itself, not a frame later
+    var warm = function () { if (root.classList.contains('hw')) { window.setTimeout(warm, 500); return; }   /* never during the opening: building it there stalled the opening's last frames */
+      if (ec || fl || past() || docked || !measure()) return; ecMake(); if (ec) { ec.lr = -1; ecDraw(0); } place(); lcMake(); };   // p13: the drawing surface is built before the first scroll, so the first flight does not stall
+    if (ecMap) ecMap.addEventListener('load', function () { window.setTimeout(warm, 60); });
+    window.addEventListener('load', function () { window.setTimeout(warm, 300); });
+    window.setTimeout(warm, 4200);
     var settle = function () { handing = false; docked = past(); hard(docked); };
-    window.addEventListener('visibilitychange', function () { if (!leaving) settle(); });
+    // a hidden tab, a new width or Reduce Motion part-way: no flight. Leaving for another page, it ends at once in the header and that page opens.
+    var interrupt = function () { if (leaving) { if (fl || doneCb) hard(true); return; } settle(); };
+    window.addEventListener('visibilitychange', function () { if (document.hidden || !leaving) interrupt(); });
+    var onReduce = function () { if (reduce.matches) interrupt(); };
+    if (reduce.addEventListener) reduce.addEventListener('change', onReduce); else if (reduce.addListener) reduce.addListener(onReduce);
     onResize(function () {
       var w = window.innerWidth, same = w === lastW; lastW = w;
-      if (!same) { if (!leaving) settle(); measure(); return; }
-      if (!leg) measure();                           // height alone changes when a phone's address bar hides: a flight carries on
+      if (!same) { interrupt(); measure(); place(); return; }
+      if (!fl) { measure(); place(); }               // height alone changes when a phone's address bar hides: a flight carries on
     });
-    var remeasure = function () { if (!leg) measure(); };
+    var remeasure = function () { if (!fl) { measure(); place(); } };
     window.addEventListener('load', remeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
     // Late fonts and images change these boxes; re-measure exactly then (never under a flight).
@@ -507,8 +795,8 @@
         window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
         return;
       }
-      if (docked && !leg) return;                       // header already matches the next page
-      if (reduce.matches || !measure()) return;         // plain navigation
+      if (docked && !fl) return;                        // header already matches the next page
+      if (reduce.matches || (!fl && !measure())) return;   // plain navigation; a flight under way keeps its own geometry
       e.preventDefault(); leaving = true; handing = true;
       go(true, function () { location.href = url.href; });
     });
@@ -562,7 +850,7 @@
       kJs.src = 'assets/js/kauyumari.js?v=202611271200'; kJs.async = true;
       document.head.appendChild(kJs);
     }
-    window.__deer = { state: function () { return { docked: docked, flying: flying(), handing: handing, at: at() }; } };   // read by the check scripts
+    window.__deer = { state: function () { return { docked: docked, flying: flying(), handing: handing, at: { p: p, m: fl && fl.m, st: fl && fl.st }, pt: pt, S: g ? g.S : 0, light: { x: light.x, y: light.y, on: light.on, w: light.w } }; } };   // read by the check scripts
   }
 
 
@@ -1420,6 +1708,221 @@
     var heroEls = Array.prototype.slice.call(document.querySelectorAll('.hero-sigil-mask, .home-hero h1, .home-hero__trio'));
     var started = false, done = false, headOn = false, raf = 0, failT = 0, hero = [], timers = [];
     var later = function (fn, ms) { timers.push(window.setTimeout(fn, ms)); };
+    var setMask = function (el, g) {
+      el.style.webkitMaskImage = g; el.style.maskImage = g;
+      if (g) { el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat'; el.style.webkitMaskSize = '100% 100%'; el.style.maskSize = '100% 100%'; }
+      else ['webkitMaskRepeat', 'maskRepeat', 'webkitMaskSize', 'maskSize'].forEach(function (p) { el.style[p] = ''; });
+    };
+    var f1 = function (v) { return v.toFixed(1) + 'px'; };
+    var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; }, sine = function (x) { return .5 - .5 * Math.cos(Math.PI * cl(x)); }, ss = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
+    /* ---- 2 Dec, OPEN-1: the deer is the beacon. The world is there from the first frame, soft (two blurred copies
+       of the hero's own ground, .hero-night; they follow whatever ground the hero has). One point of light at the
+       brow. The deer DRAWS ITSELF out of that point: a small grey "reveal map" (assets/images/sigil-reveal.webp,
+       made by tools/mk-reveal-map.mjs) says when each part of the real picture appears; a tiny WebGL program shows
+       the parts whose moment has come and brightens the newest (the bright tip). As the drawing finishes
+       (and over its breath) ONE wave from the brow clears the words, the sky and the header, nearest first. No filter is ever
+       animated (iPhone Safari). No WebGL, a weak phone, a late map, or slow frames: the round-19 way below (the
+       deer fades in from the brow as a mist and the words come with it); the words never wait for the map. ---- */
+    var night = document.querySelector('.hero-night'), nightI = night ? Array.prototype.slice.call(night.children) : [];
+    var NP = 80, sky = null, skyOver = false;
+    var skySet = function (cx, cy) { if (!night) return; var hr = night.getBoundingClientRect(); if (hr.width) sky = { x: cx - hr.left + NP, y: cy - hr.top + NP }; };
+    var skyDraw = function (R) {   // a soft hole opens in each blurred copy from the brow: the strong blur first, the light blur just behind
+      if (!sky || skyOver) return;
+      for (var i = 0; i < nightI.length; i++) {
+        setMask(nightI[i], 'radial-gradient(circle ' + f1(Math.max(1, R * (i ? 1 : .78))) + ' at ' + f1(sky.x) + ' ' + f1(sky.y) + ', transparent 0%, transparent 42%, rgba(0,0,0,.5) 70%, #000 100%)');
+      }
+    };
+    var skyEnd = function () { if (skyOver || !night) return; skyOver = true; night.classList.add('hero-night--out'); window.setTimeout(function () { night.style.display = 'none'; }, 950); };
+    var nav = window.navigator, force = /[?&]rm=1/.test(location.search);
+    var weak = !force && (/[?&]rm=0/.test(location.search) || (nav.connection && nav.connection.saveData) || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2));
+    var wrap = document.querySelector('.hero-sigil-wrap'), pt = document.querySelector('.bc-sun__point'), gate = document.querySelector('.bc-sun__gate');
+    var mapImg = null, rm = null;
+    /* 3 Dec, MOTION-1 step 3: the drawing is "one unbroken climb" (open-R1, his pick). It starts as one small point at the
+       chin tip and climbs; the lines are blue-white from their first frame, colour follows each line, the glow deepens
+       last, nothing peaks. The order lives in the map (tools/mk-reveal-map-r1.mjs: left half when, right half how).
+       ?rmv=0 plays the 2 Dec drawing (from the brow) for comparison. */
+    var R1 = !/[?&]rmv=0/.test(location.search);
+    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; }
+    // p10 o23: the tip lights (one bright dot on each growing end of the line art; tools/mk-reveal-map-r1.mjs writes the track)
+    // p15: the tip lights come from the flow map itself (no track file): a small star on every growing line end, and stars that rest on the last ends until the glow arrives
+    // p20 (his note 2): a tip light comes only once its own antler end is fully drawn (TIP_AT past the front reaching it), and each hands over to the gems as the gem wave reaches it (no timer)
+    var TIP_AT = .045;
+    // p16: glints sit only on the ends of the antlers (each point snapped to the picture's own line end; fractions of the picture)
+    /* p21c: the SIXTEEN true ends of the antlers, eight a side, found in the art as the spots where the ink ends (the last place the drawing
+       reaches on each antler). The old list had a ninth each side, [.0663, .1377] and its mirror: that is the outer edge of a beam, not an
+       end ("the horn on the right, it's not looking right"), and four others were being timed off a jewel or a beam beside them. */
+    var ANTLER_TIPS = [[.3367, .0096], [.1307, .0386], [.0267, .1722], [.0398, .3715], [.1595, .2116], [.4068, .1689], [.408, .2815], [.2239, .2969],
+                       [.6652, .0096], [.8693, .0386], [.9716, .1711], [.9625, .3675], [.8409, .2108], [.5943, .1689], [.5943, .2815], [.7761, .2991]];
+    var TIP_HEART = 1.8, TIP_HAZE = 1.4;   // how strong the white heart and the blue haze of each tip light are (softer, not gone: L070)
+    if (R1 && mapImg) root.classList.add('r1');   // the waiting point sits at the chin from the first frame
+    /* EVERY timing of the drawn opening, in ms from its start (3 Dec, OPEN-TRIM: one movement, about 7 s, was 10.5).
+       Retime here only. d0/dT the deer draws; w0/wT the one wave (words, sky, header), starting while the deer
+       finishes; wP its easing power, wK how far past the screen it travels (x the reach; lower = less unseen tail);
+       b0/bT the breath, under the wave; litAt/litT the brow's halo comes up; ptS the point's swell, ptOut its fade
+       after the hand-over; h0/hT canvas hands over to the real picture; fail the stuck-run net (the two
+       safety nets in site.css, "2 Dec, OPEN-1", mirror it). */
+    var RM = { d0: 475, dT: 3800, g0: 3250, gT: 850, w0: 3500, wT: 2600, wP: 1.25, wK: 1.9, b0: 3800, bT: 1600, litAt: 3400, litT: 1100, ptS: 2000, ptOut: 950, h0: 4000, hT: 950, cvOut: 475, fail: 10000 };   // p21, one pulse (beat 950): d0 half a beat (was 400), dT four beats, hT one (was 900), cvOut half (was 350); h0 keeps the gems one and a half beats from the last tip. The wave (w0, wT) is his approved pace, untouched.
+    //   // p19 (his note 2): half a second longer. g0/gT: the gems come in after the head and antlers, out from the brow
+    // p20 (his note 1: "a gap before the second layer of colours"): g0/gT are now only the latest the gems may start. Their real start is read from the drawing itself (rm.g0, in go()):
+    // the moment the last antler tip is reached; they then flow without a pause into the hand-over's glow (rm.gT).
+    var F_K = 1.46, drawE = function (x) { return .6 * x + .4 * sine(x); }, gemE = function (u) { u = cl(u); return 1 - Math.pow(1 - u, 1.5); };   // the drawing's front; the gem wave (no slow start, a soft landing)
+    var gemAt = function (fx, fy, asp) { var gx = fx - .5, gy = (fy - .5364) * asp; return cl((Math.sqrt(gx * gx + gy * gy) - .05) / .55) * .8; };   // when the gem wave reaches a spot (the shader's own rule)
+    var rmMake = function () {
+      if (!mapImg || !mapImg.complete || !mapImg.naturalWidth || !deer.complete || !deer.naturalWidth) return null;
+      mistEl.style.position = 'relative';
+      var w = deer.offsetWidth, h = deer.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !h) return null;
+      var cv = document.createElement('canvas'); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: !force });
+      if (!gl) return null;
+      var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('rm shader'); return o; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+      // d = the deer, m = the map (when each part appears), p = how far the drawing has come, b = the breath's lift.
+      // s: this part has appeared. k: it has only just appeared (the bright tip).
+      // R1: h = how this spot appears (a line, a line with the bright tip, colour, glow), w = how long it takes to come up
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? 'precision mediump float;uniform sampler2D d,m;uniform float p,b,g;varying vec2 v;float fr(vec2 u){return texture2D(m,clamp(u,0.,1.)).r;}void main(){vec4 c=texture2D(d,v);float t=fr(v);float lum=dot(c.rgb,vec3(.3,.55,.15))/max(c.a,.01);float ln=smoothstep(.3,.5,lum);float tt=t+(1.-ln)*.1;float s=smoothstep(tt,tt+.06,p);float gm=smoothstep(.3,.7,texture2D(m,v).b);float dB=length((v-vec2(.5,.4636))*vec2(1.,' + (h / w).toFixed(4) + '));float gt=clamp((dB-.05)/.55,0.,1.)*.8;float sg=smoothstep(gt,gt+.12,g);float gk=sg*(1.-smoothstep(.02,.16,g-gt));s=mix(s,sg,gm);float ag=p-t;float tip=ln*s*(1.-smoothstep(0.,.07,ag));float cool=1.-smoothstep(.04,.32,ag);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,ln*cool*.7);float gw=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 u=v+vec2(cos(a),sin(a))*.014;vec4 mu=texture2D(m,clamp(u,0.,1.));float g2=p-mu.r;gw+=step(0.,g2)*(1.-smoothstep(0.,.04,g2))*texture2D(d,clamp(u,0.,1.)).a*(1.-mu.b);}gw*=.125*(1.-smoothstep(.95,1.05,p));float tg=.45+1.75*smoothstep(.15,1.,t);vec4 o=vec4(q*(1.+1.6*tg*tip+b+1.5*gk*gm)+vec3(.9,.95,1.)*c.a*gk*gm*.35+vec3(.55,.75,1.)*c.a*tip*.6*tg,c.a)*s+vec4(.55,.78,1.,1.)*gw*(.3+.3*tg);o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('rm link'); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      // the deer at the size it is shown, resampled by the browser itself, so the hand-over to the picture is pixel for pixel
+      var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(deer, 0, 0, cv.width, cv.height);
+      var tex = function (unit, src, pre) {
+        gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre ? 1 : 0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      };
+      tex(0, c2, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); tex(1, mapImg, false);
+      gl.uniform1i(gl.getUniformLocation(pr, 'd'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'm'), 1);
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (gl.getError()) throw new Error('rm gl');
+      cv.className = 'rm-cv'; cv.setAttribute('aria-hidden', 'true');
+      var dR = deer.getBoundingClientRect(), mR = mistEl.getBoundingClientRect();   // the picture's own (fractional) box, so the canvas lies on it to the hair
+      cv.style.cssText = 'left:' + (dR.left - mR.left - mistEl.clientLeft).toFixed(2) + 'px;top:' + (dR.top - mR.top - mistEl.clientTop).toFixed(2) + 'px;width:' + dR.width.toFixed(2) + 'px;height:' + dR.height.toFixed(2) + 'px';
+      mistEl.appendChild(cv);
+      // p16: the glints' own canvas, wider than the deer by a margin so a glint on an outer tip is never cut
+      var tc = null, tm = Math.ceil(dR.width * .1); if (R1) { tc = document.createElement('canvas'); tc.width = Math.round((dR.width + 2 * tm) * dpr); tc.height = Math.round((dR.height + 2 * tm) * dpr); tc.className = 'rm-cv'; tc.setAttribute('aria-hidden', 'true');
+        tc.style.cssText = 'left:' + (dR.left - mR.left - mistEl.clientLeft - tm).toFixed(2) + 'px;top:' + (dR.top - mR.top - mistEl.clientTop - tm).toFixed(2) + 'px;width:' + (dR.width + 2 * tm).toFixed(2) + 'px;height:' + (dR.height + 2 * tm).toFixed(2) + 'px'; mistEl.appendChild(tc); }
+      var tp = null;
+      if (tc) try {   // each tip's moment: when the drawing reaches the antler's own end. p21c: its light is cut from the antler itself.
+        /* p21c (his second note, 7 Dec: "not placed appropriately to the horn, and they're too circular. They need to just be the tips of the
+           horn, so that kind of horned shape of light"; "less circular" was first asked in the part 19 voice note). No round sprite any more:
+           each light is the antler's own last stretch. From the true end of the ink (the latest spot the drawing reaches there, jewels left
+           out) it spreads back ALONG THE ANTLER, through the ink only and inside a narrow wedge, fading with the distance travelled: a white
+           heart about .045 of the deer long, a blue haze about .085. So it has the horn's pointed shape and sits on the horn by construction. */
+        var mw = mapImg.naturalWidth, mh = mapImg.naturalHeight, kc = document.createElement('canvas'); kc.width = mw; kc.height = mh;
+        var kx = kc.getContext('2d', { willReadFrequently: true }); kx.drawImage(mapImg, 0, 0); var md = kx.getImageData(0, 0, mw, mh).data;
+        kx.clearRect(0, 0, mw, mh); kx.drawImage(deer, 0, 0, mw, mh); var dd = kx.getImageData(0, 0, mw, mh).data;
+        var RS = Math.max(3, Math.round(.009 * mw)), L1 = .045 * mw, L2 = .085 * mw, LM = L2 * 1.35, BX = Math.ceil(LM) + 5, NB = 2 * BX + 1;
+        var hc = ((getComputedStyle(root).getPropertyValue('--glow-blue') || '').trim() || '96,164,255').split(',').map(Number); if (hc.length < 3 || hc.some(isNaN)) hc = [96, 164, 255];
+        var inkAt = function (x, y) { if (x < 0 || y < 0 || x >= mw || y >= mh) return false; var i = (y * mw + x) * 4; return dd[i + 3] >= 110 && md[i + 2] <= 127; };   // the deer's ink; never a jewel line (the map's blue mark)
+        var blur = function (src, taps) { var r = (taps - 1) / 2, t2 = new Float32Array(NB * NB), o = new Float32Array(NB * NB), x, y, k, sm0;
+          for (y = 0; y < NB; y++) for (x = 0; x < NB; x++) { sm0 = 0; for (k = -r; k <= r; k++) { var xx = x + k; if (xx >= 0 && xx < NB) sm0 += src[y * NB + xx]; } t2[y * NB + x] = sm0 / taps; }
+          for (y = 0; y < NB; y++) for (x = 0; x < NB; x++) { sm0 = 0; for (k = -r; k <= r; k++) { var yy = y + k; if (yy >= 0 && yy < NB) sm0 += t2[yy * NB + x]; } o[y * NB + x] = sm0 / taps; }
+          return o; };
+        var ends = ANTLER_TIPS.map(function (tpt) {
+          var tx0 = Math.floor(tpt[0] * mw), ty0 = Math.floor(tpt[1] * mh), bestR = -1, sx = tx0, sy = ty0, ex, ey;
+          for (ey = -RS; ey <= RS; ey++) for (ex = -RS; ex <= RS; ex++) { if (ex * ex + ey * ey > RS * RS || !inkAt(tx0 + ex, ty0 + ey)) continue;
+            var rv = md[((ty0 + ey) * mw + tx0 + ex) * 4]; if (rv > bestR) { bestR = rv; sx = tx0 + ex; sy = ty0 + ey; } }
+          if (bestR < 0) bestR = md[(Math.min(mh - 1, ty0) * mw + Math.min(mw - 1, tx0)) * 4];
+          // how far each spot of ink is from the end, travelling through the ink and never past the end's own moment (a small heap; about a thousand spots)
+          var D = new Float64Array(NB * NB).fill(1e9), hk = [0], hv = [BX * NB + BX], ox = sx - BX, oy = sy - BX; D[BX * NB + BX] = 0;
+          while (hk.length) { var d0 = hk[0], v0 = hv[0], lk = hk.pop(), lv = hv.pop(), n = hk.length;
+            if (n) { var i0 = 0; for (;;) { var c = 2 * i0 + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (lk <= hk[c]) break; hk[i0] = hk[c]; hv[i0] = hv[c]; i0 = c; } hk[i0] = lk; hv[i0] = lv; }
+            if (d0 > D[v0]) continue; var bx = v0 % NB, by = (v0 / NB) | 0;
+            for (ey = -1; ey <= 1; ey++) for (ex = -1; ex <= 1; ex++) { if (!ex && !ey) continue; var qx = bx + ex, qy = by + ey; if (qx < 0 || qy < 0 || qx >= NB || qy >= NB || !inkAt(ox + qx, oy + qy) || md[((oy + qy) * mw + ox + qx) * 4] > bestR + 1) continue;
+              var nd = d0 + (ex && ey ? 1.4142 : 1), qi = qy * NB + qx; if (nd > LM || nd >= D[qi]) continue; D[qi] = nd;
+              var j0 = hk.length; hk.push(nd); hv.push(qi); while (j0) { var pj = (j0 - 1) >> 1; if (hk[pj] <= nd) break; hk[j0] = hk[pj]; hv[j0] = hv[pj]; j0 = pj; } hk[j0] = nd; hv[j0] = qi; } }
+          // which way the antler runs back from its end: toward the ink a little way down it
+          var cxn = 0, cyn = 0, cn = 0, i, x, y;
+          for (i = 0; i < NB * NB; i++) { if (D[i] < 7 || D[i] > .6 * L2) continue; x = i % NB; y = (i / NB) | 0; if (md[((oy + y) * mw + ox + x) * 4] >= bestR - 2) continue; cxn += x - BX; cyn += y - BX; cn++; }
+          var un = Math.sqrt(cxn * cxn + cyn * cyn) || 1, ux = cn ? cxn / un : 0, uy = cn ? cyn / un : 1;
+          var w1 = new Float32Array(NB * NB), w2 = new Float32Array(NB * NB);
+          for (i = 0; i < NB * NB; i++) { if (D[i] > 1e8) continue; x = i % NB - BX; y = ((i / NB) | 0) - BX; var s = x * ux + y * uy, cr = Math.abs(x * uy - y * ux); if (s < -1.5 || cr > 2.5 + .42 * Math.max(s, 0)) continue;
+            var di = ((oy + y + BX) * mw + ox + x + BX) * 4, hi = Math.max(dd[di], dd[di + 1], dd[di + 2]), lo = Math.min(dd[di], dd[di + 1], dd[di + 2]);
+            w1[i] = Math.pow(Math.max(0, 1 - D[i] / L1), 1.5) * (hi >= 170 && hi - lo <= .45 * hi ? 1 : .55); w2[i] = Math.pow(Math.max(0, 1 - D[i] / L2), 2); }
+          w1 = blur(w1, 3); w2 = blur(blur(w2, 5), 5);
+          var sp = document.createElement('canvas'); sp.width = NB; sp.height = NB; var sx2 = sp.getContext('2d'), id = sx2.createImageData(NB, NB), px = id.data;
+          for (i = 0; i < NB * NB; i++) { var h1 = Math.min(1, w1[i] * TIP_HEART), h2 = w2[i] * TIP_HAZE, r = Math.min(255, 255 * h1 + hc[0] * h2), g = Math.min(255, 255 * h1 + hc[1] * h2), b = Math.min(255, 255 * h1 + hc[2] * h2), al = Math.max(r, g, b) / 255;
+            if (al > .004) { px[i * 4] = r / al; px[i * 4 + 1] = g / al; px[i * 4 + 2] = b / al; px[i * 4 + 3] = 255 * al; } }
+          sx2.putImageData(id, 0, 0);
+          return [bestR / 255, (sx + .5) / mw, (sy + .5) / mh, Math.random() * 6.2832, 0, gemAt(tpt[0], tpt[1], dR.height / dR.width), sp]; });
+        tp = { ends: ends, nb: NB, k: dR.width * dpr / mw, m: tm * dpr, w: dR.width * dpr, h: dR.height * dpr };
+      } catch (e) { tp = null; }
+      return { tp: tp, tc: tc, tx: tc && tc.getContext('2d'), cv: cv, gl: gl, p: gl.getUniformLocation(pr, 'p'), b: gl.getUniformLocation(pr, 'b'), g: R1 ? gl.getUniformLocation(pr, 'g') : null };
+    };
+    var rmDropGl = function () {
+      if (!rm || !rm.cv) return;
+      try { var x = rm.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
+      if (rm.cv.parentNode) rm.cv.parentNode.removeChild(rm.cv); rm.cv = null;
+    };
+    var rmDropTips = function () { if (!rm || !rm.tc) return; if (rm.tc.parentNode) rm.tc.parentNode.removeChild(rm.tc); rm.tc = null; rm.tx = null; };   // p15: the stars outlive the drawing, so each goes on its own
+    var rmDrop = function () { rmDropGl(); rmDropTips(); };
+    var rmSkip = function (now) { rmDrop(); rm.t0 = Math.min(rm.t0, now - RM.w0); rm.h0 = now - rm.t0; };   // frames too slow: the deer simply fades in and the wave starts now, or carries on (the clock never goes back)
+    var rmEnd = function () {   // the map's part is over, whatever state it was in: the real picture, whole
+      if (!rm) return; rmDrop();
+      pt.style.opacity = '0'; gate.style.opacity = '1'; wrap.style.setProperty('--rm-g', '1');
+    };
+    var frameMap = function (now) {
+      if (done || heroDone) return;
+      try {
+        var t = now - rm.t0;
+        if (rm.cv && !force && t > RM.d0 && t < RM.d0 + RM.dT) {   // the watchdog: two runs of twelve frames, one after the other, each slower than 20 frames a second
+          if (rm.last) { rm.sum += now - rm.last; if (++rm.n === 12) { if (rm.sum / 12 > 50) { if (++rm.slow === 2) { rmSkip(now); t = now - rm.t0; } } else rm.slow = 0; rm.n = 0; rm.sum = 0; } }
+        }
+        rm.last = now;
+        var x = cl((t - RM.d0) / RM.dT), e = .75 * x + .25 * sine(x),   /* steady, so the lines are seen travelling; a soft start and landing */ br = Math.sin(Math.PI * cl((t - RM.b0) / RM.bT)), lit = ss((t - RM.litAt) / RM.litT), hv = ss((t - rm.h0) / RM.hT);
+        if (R1) { e = .6 * x + .4 * sine(x); br = 0; }   // p12: one steady climb along the lines (front 0..1 by ~70%), then colour settles behind it; nothing peaks
+        var gU = 1.04 * gemE((t - rm.g0) / rm.gT);   // p20: the gem wave, on the drawing's own clock
+        if (rm.cv) { var gl = rm.gl; gl.uniform1f(rm.p, R1 ? e * F_K : e * 1.15); gl.uniform1f(rm.b, R1 ? .25 * ss((t - (RM.h0 - 300)) / 700) * (1 - hv) : .14 * br); if (rm.g) gl.uniform1f(rm.g, gU); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        var tipEnd = rm.g0 + rm.gT + 60;   // p20: the last tip light has handed over once the gem wave has passed the outermost tip
+        if (rm.tx && rm.tp) {   // p15: a light on each antler end; p19: it holds, bright, until the gems come; p20: it comes when its end is fully drawn and goes as the gems reach it
+          var tx = rm.tx, F = e * F_K, nb = rm.tp.nb, k0 = rm.tp.k;
+          tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, rm.tc.width, rm.tc.height);
+          tx.globalCompositeOperation = 'lighter';     // p18 (his note 1): added onto the line's own light, never pasted over it
+          for (var ei = 0; ei < rm.tp.ends.length; ei++) { var en = rm.tp.ends[ei], dd2 = F - en[0] - TIP_AT, ain = ss(dd2 / .046), tf = 1 - ss((gU - en[5] - .02) / .33);   /* p21: it comes up in an eighth of a beat (was ~90 ms; still a spark, not a fade) and hands over to the gems across half a beat */ if (ain <= 0 || tf <= 0) continue;
+            // it flares as its end completes (brightest on the highest tips), then stays a clear white light
+            var pk = Math.exp(-(dd2 - .03) * (dd2 - .03) / .0011), hiT = .55 + .45 * ss((en[0] - .55) / .4), set = ss(dd2 / .12);
+            var tk = .5 + .5 * Math.sin(t / 700 + en[3]), ea = ain * tf * Math.max(hiT * (.45 + .75 * pk), set * (1.45 + .2 * tk));
+            // p21c: the light is the antler's own end (its sprite was cut from the ink in rmMake); it swells a little about the very tip as it flares, never round
+            var cx2 = rm.tp.m + en[1] * rm.tp.w, cy2 = rm.tp.m + en[2] * rm.tp.h, kk = k0 * (.92 + .1 * pk * hiT + .06 * set + .03 * tk * set), hf = nb * kk / 2;
+            tx.globalAlpha = Math.min(1, ea); tx.drawImage(en[6], cx2 - hf, cy2 - hf, nb * kk, nb * kk);
+            if (ea > 1) { tx.globalAlpha = Math.min(1, (ea - 1) * .7); tx.drawImage(en[6], cx2 - hf, cy2 - hf, nb * kk, nb * kk); } }   // while it holds: a second pass, so the heart is a clear white
+          tx.setTransform(1, 0, 0, 1, 0, 0);
+          tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
+          if (t >= tipEnd) rmDropTips();
+        }
+        if (R1) {
+          // the point of light: small, at the chin tip, there before any line; it gives way as the first lines leave it
+          pt.style.opacity = (ss(t / (RM.d0 + .04 * RM.dT)) * (1 - ss((x - .1) / .18))).toFixed(3);
+          pt.style.transform = 'scale(' + (.2 + .03 * sine(t / 900) + .28 * (1 - ss(t / 700))).toFixed(3) + ')';   // p10 o24: a wide soft halo first, drawing in to the chin point   // site.css (html.r1) holds it at the chin
+        } else {
+        // the point of light: it swells as the deer grows out of it, then gives way to the brow's own halo
+        pt.style.opacity = ((1 - .8 * lit + .12 * br) * (1 - ss((t - rm.h0) / RM.ptOut))).toFixed(3);
+        pt.style.transform = 'scale(' + (.1 + .3 * sine(t / RM.ptS) + .08 * br).toFixed(3) + ')';
+        }
+        gate.style.opacity = lit.toFixed(3); wrap.style.setProperty('--rm-g', lit.toFixed(3));
+        // the hand-over: the real picture comes up under the canvas (the same pixels; only its glow arrives), then the canvas goes
+        mistEl.style.setProperty('--bc-fm', (1 - hv).toFixed(3));
+        if (hv >= 1 && rm.cv) { var cf = 1 - ss((t - rm.h0 - RM.hT) / RM.cvOut); rm.cv.style.opacity = cf.toFixed(3); if (cf <= 0) rmDropGl(); }   // p13: the drawing fades off the real picture over 0.35 s (it used to vanish in one frame: a visible step)
+        // the one wave: words, sky, header, nearest first
+        var k = cl((t - RM.w0) / RM.wT);
+        if (k > 0 && !rm.waveDone) {
+          var R = rm.R1 * Math.pow(k, RM.wP), seen = R * EDGE * .81;
+          hero.forEach(function (h) { setMask(h.el, revealMask(h, R, t)); });
+          skyDraw(R * 1.15);
+          if (!headOn && seen >= rm.headR) headerIn(false);
+        }
+        if (k < 1) { raf = window.requestAnimationFrame(frameMap); return; }
+        if (!rm.waveDone) { rm.waveDone = true; if (!headOn) headerIn(false);
+          hero.forEach(function (h) { setMask(h.el, ''); }); skyEnd(); }
+        if (rm.tx && t < tipEnd) { raf = window.requestAnimationFrame(frameMap); return; }   // the stars finish their fade
+        rm.allDone = true;
+        if (rm.headDone) finish();
+      } catch (x) { finish(true); }
+    };
     /* the edge: slow lobes and finer billows, each drifting its own way (radius stays within 1 +/- .19) */
     var LOBES = [[3, .07], [5, .05], [7, .034], [11, .02], [17, .012]].map(function (l) {
       return { n: l[0], a: l[1], p: Math.random() * 6.2832, w: (Math.random() - .5) * .0016 };
@@ -1427,12 +1930,6 @@
     var shape = function (th, t) { var s = 1; for (var i = 0; i < LOBES.length; i++) { var l = LOBES[i]; s += l.a * Math.sin(l.n * th + l.p + l.w * t); } return s; };
     var NL = 10, EDGE = .8;   // ten soft lobes; the eye reads the edge at about .8 of the outer reach
     var lobeTurn = Math.random() * 6.2832;
-    var setMask = function (el, g) {
-      el.style.webkitMaskImage = g; el.style.maskImage = g;
-      if (g) { el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat'; el.style.webkitMaskSize = '100% 100%'; el.style.maskSize = '100% 100%'; }
-      else ['webkitMaskRepeat', 'maskRepeat', 'webkitMaskSize', 'maskSize'].forEach(function (p) { el.style[p] = ''; });
-    };
-    var f1 = function (v) { return v.toFixed(1) + 'px'; };
     // the soft reveal for one element: a core at the brow and ten lobes, each reaching the edge on its own axis
     var revealMask = function (h, R, t) {
       var parts = [], core = R * .46;
@@ -1444,7 +1941,7 @@
       return parts.join(', ');
     };
     // the header: the plain gold line from its centre to both ends, then its words
-    var LINE_AT = 0, WORDS_AT = 300;   // 2 Dec (his note: faster still): words 450 -> 300 ms after the line;   // 29 Nov (his note: header "a little too slow"): words 800 -> 450 ms after the line;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
+    var LINE_AT = 0, WORDS_AT = 240;   // p21: a quarter-beat (was 300);   // 2 Dec (his note: faster still): words 450 -> 300 ms after the line;   // 29 Nov (his note: header "a little too slow"): words 800 -> 450 ms after the line;   // round 20 (his note: "I just wanted that simple golden line to start from the centre"): no pulse
     var headerIn = function (fast) {
       if (headOn) return; headOn = true;
       if (fast) {
@@ -1460,7 +1957,7 @@
         el.style.transitionDelay = Math.round(off * 180) + 'ms';
       });
       later(function () { items.forEach(function (el) { el.classList.add('hw-in'); }); }, WORDS_AT);
-      later(finish, WORDS_AT + 900);
+      later(function () { if (rm && !rm.allDone) { rm.headDone = true; return; } finish(); }, WORDS_AT + 900);   // with the reveal map the header may be in before the wave has reached the corners
     };
     var cleanup = function () {
       // the hero's own opening rules take over again only once they have reached their end (html.bc-opened)
@@ -1471,7 +1968,9 @@
       // line's own grow from the centre when the wave's classes left, so the whole line vanished and grew again.
       // It is held whole, with no transition, across the hand-over, then let go two frames later.
       root.classList.add('hw-settle');
-      root.classList.remove('hw', 'hw-run', 'hw-fast', 'hw-line');
+      root.classList.remove('hw', 'hw-run', 'hw-fast', 'hw-line', 'rm');
+      if (rm) { mistEl.style.position = ''; [pt, gate].forEach(function (el) { el.style.opacity = ''; el.style.transform = ''; }); wrap.style.removeProperty('--rm-g'); }
+      if (night) night.style.display = 'none';
       items.forEach(function (el) { el.classList.remove('hw-in'); el.style.transitionDelay = ''; });
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.setTimeout(function () { root.classList.remove('hw-settle'); }, 50); }); });
     };
@@ -1481,6 +1980,7 @@
       if (raf) window.cancelAnimationFrame(raf);
       hero.forEach(function (h) { setMask(h.el, ''); });
       if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
+      rmEnd(); skyEnd();
     };
     var finish = function (fast) {
       if (done) return; done = true; started = true;
@@ -1507,17 +2007,36 @@
         var tR = title ? corner(title.getBoundingClientRect()) : 0, allR = tR;
         heroEls.forEach(function (el) { allR = Math.max(allR, corner(el.getBoundingClientRect())); });
         if (root.classList.contains('bc-op') && !root.classList.contains('bc-whole')) {
-          hero = heroEls.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: cx - r.left, y: cy - r.top }; });
+          try { rm = rmMake(); } catch (x) { rm = null; }
+ if (!rm) root.classList.remove('r1');
+          if (rm) {
+            var vw = window.innerWidth, vh = window.innerHeight;
+            var reach = Math.max(Math.hypot(cx, cy), Math.hypot(vw - cx, cy), Math.hypot(cx, vh - cy), Math.hypot(vw - cx, vh - cy));
+            rm.R1 = reach * RM.wK; rm.headR = Math.max(0, cy - lineY) * .95; rm.t0 = performance.now(); rm.h0 = RM.h0; rm.n = 0; rm.sum = 0; rm.slow = 0;
+            // p20: the gems start as the drawing reaches the last antler tip (found by asking the drawing's own clock), never later than g0, and land as the hand-over's glow begins
+            var fTop = .78, xa = 0, xb = 1; if (rm.tp) { fTop = 0; rm.tp.ends.forEach(function (q) { fTop = Math.max(fTop, q[0]); }); }
+            for (var bi = 0; bi < 22; bi++) { var xm = (xa + xb) / 2; if (F_K * drawE(xm) < fTop + .02) xa = xm; else xb = xm; }
+            rm.g0 = rm.g ? Math.min(RM.g0, RM.d0 + xa * RM.dT) : RM.g0; rm.gT = Math.max(RM.gT, RM.h0 + 100 - rm.g0);
+            setMask(mistEl, 'none');
+          }
+          hero = (rm ? heroEls.filter(function (el) { return el !== mistEl; }) : heroEls).map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: cx - r.left, y: cy - r.top }; });
           hero.forEach(function (h) { setMask(h.el, 'radial-gradient(circle 1px at ' + f1(h.x) + ' ' + f1(h.y) + ', transparent 0%, transparent 100%)'); });
         }
         if (mistEl) mistEl.style.setProperty('--bc-fm', '1');
+        skySet(cx, cy); if (weak) skyEnd();   // a weak phone: the soft sky simply fades to the sharp one
         root.classList.add('hw-run');
+        if (rm) {
+          root.classList.add('rm');
+          window.clearTimeout(failT); failT = window.setTimeout(function () { if (!done) finish(true); }, RM.fail);
+          raf = window.requestAnimationFrame(frameMap); return;
+        }
         var t0 = performance.now(), clear = 0;
         var frame = function (now) {
           if (done || heroDone) return;
           try {
             var t = now - t0, k = Math.min(1, t / T), R = R1 * Math.pow(k, 1.3), seen = R * EDGE * .81;
             hero.forEach(function (h) { setMask(h.el, revealMask(h, R, t)); });
+            skyDraw(R * 1.15);   // the same wave clears the sky
             // the deer emerges: a soft blurred mist, clearing slowly and evenly (about 2.4 s), fully clear only once all of it is in
             var whole = Math.min(1, Math.max(0, seen * 1.01 / (dDeer * 1.05))), tc = Math.min(1, Math.max(0, (t - 200) / 2400));
             clear = Math.min(tc * tc * (3 - 2 * tc), whole);
@@ -1540,7 +2059,7 @@
     var now = function () { if (!done) finish(true); };
     window.addEventListener('scroll', function () { if (window.scrollY > 2) now(); }, { passive: true });
     head.addEventListener('pointerenter', now); head.addEventListener('focusin', now);
-    failT = window.setTimeout(now, 9000);
+    if (!failT) failT = window.setTimeout(now, 9000);   // the reveal map sets its own, longer one in go()
   }());
   window.__siteJs = true;                 // tells the inline head script site.js ran to the end (set last, so a throw anywhere above still lets its 4 s fail-open show the page)
 }());
