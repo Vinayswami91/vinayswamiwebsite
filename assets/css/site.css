@@ -227,6 +227,9 @@ a { color: var(--text); transition: color var(--motion-fast) var(--ease), text-d
 
 a:hover { color: var(--text); }
 
+/* Training: one plain link, the same words on every page, where a reader would wonder where he learned this (Story, One to one, Groups, Approach). Drawn as the site's usual text-cta (underline and arrow). */
+.training-lead { font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+
 strong { font-weight: 600; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
@@ -1732,7 +1735,7 @@ button.pathways__item { width: 100%; font: inherit; cursor: pointer; }
   line-height: 1.3;
   /* Five Areas label: bold, a touch larger, tracking eased for bold caps
      (uppercase needs extra spacing; bold needs a little less than light). */
-  font-weight: 700; font-size: var(--t-small); letter-spacing: .13em; margin-bottom: 4px;
+  font-weight: 700; font-size: var(--t-small); letter-spacing: .13em; margin-bottom: 4px; --glow-mb: 4px;   /* GLOW-PAINT gives this back when it adds room for tails */
   /* Homepage Five Areas: plain white labels; each description's highlight in
      its own set colour (gold-accent = gold, inline-accent = blue), whatever
      the area. */
@@ -2889,7 +2892,8 @@ html.bc.js.motion-ready [data-reveal] [data-stagger] > * { opacity: 1; transform
     background-size: 1400px 100%, 1400px 100%, 100% 100%; background-repeat: no-repeat;
     background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    padding: 0 .14em; margin: 0 -.14em;          /* room for italic overhang; no change to the line */
+    background-color: currentColor;               /* SITE-HOVER-1: solid gold if the picture layers are dropped */
+    padding: 0 .14em var(--glow-room, .3em); margin: 0 -.14em calc(-1 * var(--glow-room, .3em));   /* room for italic overhang and for tails (y, g, p); no change to the line */
     text-shadow: none;                            /* the live dark halo would sit ON the clipped gold and darken it (his round-3 note 1, 8) */
   }
 }
@@ -3132,17 +3136,42 @@ html.bc .bc-bw { animation: bc-blue var(--glow-idle) var(--glow-curve) infinite;
   50%, 100% { background-position: -35% 0, 0 0; }
 }
 @property --glow-k { syntax: "<number>"; inherits: true; initial-value: .6; }
+/* GLOW-PAINT (6 Dec 2026, SITE-HOVER-1): the one recipe for every gold word
+   that shines under the pointer (links, menu, footer, cards, the Menu button,
+   buttons with words). Before, the same eight lines were copied into four
+   blocks. How it draws: the words are painted by their own background (gold,
+   with the pale band on top), clipped to the letters, and the letters' own
+   ink is made see-through. Two things can go wrong with that, and both are
+   handled here, once, for all of them:
+   - the background only paints inside the element's box, so a tail that
+     hangs below a tight line ("y" of Body, "g", "p", "j") was cut off. Card
+     titles and labels get room below (--glow-room, given back by the margin,
+     so nothing moves);
+   - where the background does not paint at all, the see-through letters
+     vanish. The gold is also laid as the background colour, so if the
+     picture layers are dropped the words stay solid gold; inside a <button>
+     (where dark-mode extensions such as Noir restyle the background) the
+     letters are never see-through (rule just after this block). */
+:root { --glow-room: .3em; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     body :is(.text-cta, .quiet-links a, .nav__link, .site-foot a, .subnav a, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover,
     :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__name, h3, .areas__label)),
-    body .pathways__item:not(.pathways__item--blue):hover .pathways__name {
+    body .pathways__item:not(.pathways__item--blue):hover .pathways__name,
+    body .pathways__item:hover .pathways__gold,
+    .nav-toggle:hover [data-label],
+    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {
       color: var(--accent-brass);
+      background-color: currentColor;
       background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
       background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      text-shadow: none; filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
+      text-shadow: none; filter: var(--glow-text-halo, drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5)));
       animation: glow-sweep var(--glow-hover) linear infinite;
+    }
+    /* room for tails: card titles and labels (blocks with a tight line) */
+    body :is(.doorway-list a, .summary-list li > a, .areas a, .pathways__item):hover :is(.doorway-list__name, h3, .areas__label, .pathways__name) {
+      padding-bottom: var(--glow-room); margin-bottom: calc(var(--glow-mb, 0px) - var(--glow-room));
     }
     body .text-cta:hover { box-shadow: inset 0 -1px 0 var(--accent-brass); }   /* the background draws the words, so the rule is drawn here */
   }
@@ -3166,6 +3195,13 @@ html.bc .bc-bw { animation: bc-blue var(--glow-idle) var(--glow-curve) infinite;
   }
 }
 @media (hover: hover) { body.evo .foot a:is(:hover, :focus-visible) { color: var(--accent-brass); } }   /* footer links take the same gold as every other link */
+
+/* GLOW-PAINT, buttons: inside or on a <button> the letters always carry
+   their own solid colour. Safari dark-mode extensions (Noir) restyle a
+   button's contents and drop their backgrounds, and the see-through letters
+   of the One to one cards ("Body Work") vanished with them. Here the gold and
+   its halo stay; the pale band does not cross (it would sit under the ink). */
+:is(button, button *) { -webkit-text-fill-color: currentColor !important; }
 
 /* ---- round 9, his notes 1 and 2: the horizons --------------------------
    Header: the line is there from the moment the page opens on every page
@@ -3201,16 +3237,9 @@ html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms
      The title itself stops drawing the gold so each word carries its own. */
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     body .pathways__item:has(.pathways__gold):not(.pathways__item--blue):hover .pathways__name {
-      background-image: none; -webkit-text-fill-color: currentColor; filter: none; animation: none;
+      background-color: transparent; background-image: none; -webkit-text-fill-color: currentColor; filter: none; animation: none;
     }
-    body .pathways__item:hover .pathways__gold {
-      color: var(--accent-brass);
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
-      animation: glow-sweep var(--glow-hover) linear infinite;
-    }
+    /* "Shadow" itself takes the shared GLOW-PAINT recipe */
   }
   body .pathways__item:hover .pathways__blue {
     color: var(--emphasis-blue); -webkit-text-fill-color: var(--emphasis-blue);
@@ -3227,16 +3256,7 @@ html.hz .evo-v3 .site-foot.hz-lit .foot__rise::after { transition: opacity 300ms
     box-shadow: 0 0 var(--glow-halo) rgba(var(--glow-gold), .55), 0 0 1em rgba(var(--glow-gold), .22), inset 0 0 .45em rgba(var(--glow-gold), .14);
     transition: border-color var(--glow-fade) var(--ease), box-shadow var(--glow-fade) var(--ease);
   }
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .nav-toggle:hover [data-label] {
-      color: var(--accent-brass);
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 var(--glow-halo) rgba(var(--glow-gold), .5));
-      animation: glow-sweep var(--glow-hover) linear infinite;
-    }
-  }
+  /* its word ("Menu") takes the shared GLOW-PAINT recipe */
   .nav-toggle:hover .nav-toggle__bars i { box-shadow: 0 0 4px rgba(var(--glow-gold), .8); }
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
@@ -3430,13 +3450,9 @@ html.bc .bc-bl {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {
-      background: none; background-color: transparent;
-      background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    body :is(.btn--solid, .btn--outline):is(:hover, :focus-visible) {   /* the words take the shared GLOW-PAINT recipe, without its halo */
+      --glow-text-halo: none;
       box-shadow: inset 0 0 0 100vmax rgba(var(--brass-rgb),.10), 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20);
-      animation: glow-sweep var(--glow-hover) linear infinite;
     }
     body .nav__cta.nav__cta:is(.btn--solid, .btn--outline):is(:hover, :focus-visible) { box-shadow: 0 0 0 1px rgba(var(--brass-rgb),.22), 0 0 16px rgba(var(--brass-rgb),.20); }   /* the header button has no fill on hover */
   }
@@ -3506,7 +3522,7 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
 @media (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     html.bc .face__btn--gold > span[aria-hidden]:first-child {
-      color: var(--accent-brass);
+      color: var(--accent-brass); background-color: currentColor;
       background-image: var(--glow-band), linear-gradient(currentColor, currentColor);
       background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -3675,3 +3691,174 @@ html.rm.bc .hero-sigil-mask.hero-sigil-mask::after { display: none !important; }
   }
   .evo-v3 .foot__nav { gap: 0 18px; }
 }
+
+
+/* ==========================================================================
+   GLINT-QUIET (3 Dec 2026, Vinay: the glints feel "try-hard"; "it's there,
+   it can be noticed, but it shouldn't be noticeable"). Every glint at rest:
+   - about a third as often: one long cycle (--glint-cycle, 18 s) holding a
+     short peak (the first 12%, about 2 s) and a long quiet rest;
+   - never two at once: beacon.js no longer puts them on one clock; it holds
+     each still and lets ONE on screen glint at a time, 5 to 8 s apart, each
+     thing at most once every 18 s (without the script they run on the long
+     cycle on their own);
+   - about half the brightness and half the glow;
+   - the scroll glint (beacon.js) lights only the thing nearest the middle,
+     at half strength. Hovers keep their pace (they answer the pointer).
+   Reduced motion: unchanged, nothing moves (the rules above still win).
+   ========================================================================== */
+:root {
+  --glint-cycle: 18s;
+  --glint-band: linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 1.5em), rgba(255,247,228,.16) calc(50% - .75em), rgba(255,249,236,.4) 50%, rgba(255,247,228,.16) calc(50% + .75em), rgba(255,247,226,0) calc(50% + 1.5em));
+}
+@keyframes bc-sheen {
+  0% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0; animation-timing-function: var(--glow-curve); }
+  12%, 100% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s1, -3000px) 0, 0 0; }
+}
+@keyframes bc-blue { 0% { --bc-br: .1; } 6% { --bc-br: .3; } 12%, 100% { --bc-br: .1; } }
+@keyframes glint-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  12%, 100% { background-position: -35% 0, 0 0; }
+}
+@keyframes glint-breath { 0% { --glow-k: .15; } 6% { --glow-k: .5; } 12%, 100% { --glow-k: .15; } }
+
+/* Row 1, highlighted gold words: half as bright, a narrower band */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  html.bc .bc-g {
+    background-image:
+      linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.6em), rgba(255,248,230,calc(var(--bc-sa, 0) * .5)) calc(50% - 1.1em), rgba(255,252,242,var(--bc-sa, 0)) 50%, rgba(255,248,230,calc(var(--bc-sa, 0) * .5)) calc(50% + 1.1em), rgba(255,247,226,0) calc(50% + 2.6em)),
+      var(--glint-band),
+      linear-gradient(currentColor, currentColor);
+  }
+}
+html.bc .bc-g:not(.bc-gs) { animation: bc-sheen var(--glint-cycle) linear infinite; }
+/* Row 2, highlighted blue words: a fainter, closer mist */
+html.bc .bc-bw { animation: bc-blue var(--glint-cycle) var(--glow-curve) infinite; }
+html.bc .bc-bl {
+  text-shadow: 0 0 .1em rgba(var(--glow-blue),calc(var(--bc-m) * .16)), 0 0 .28em rgba(var(--deep-blue-rgb),calc(var(--bc-m) * .09)), var(--bc-ts, 0 0 0 transparent);
+}
+/* marks drawn by ::before/::after while the page scrolls */
+html.bc [data-bcp~="b"]::before, html.bc [data-bcp~="a"]::after {
+  filter: brightness(calc(1 + var(--bc-k, 0) * .3)) drop-shadow(0 0 calc(var(--bc-k, 0) * 2px) rgba(var(--bc-tc, 255,226,160), calc(var(--bc-k, 0) * .4)));
+}
+
+/* Header sigil: a softer, slower breath (the deer's own 11 s) and a fainter sweep, rarely */
+.evo .brand .mark::before { --lo: .6; filter: blur(4px) brightness(1.25) saturate(1.2); animation-duration: calc(var(--glow-idle) * 2); }
+html.hz body.evo.page-home .site-head .brand .mark::before { filter: blur(4px) brightness(1.25) saturate(1.2) opacity(var(--hz-k)); animation-duration: calc(var(--glow-idle) * 2); }
+.evo .brand .mark::after { opacity: .45; animation: glint-sweep var(--glint-cycle) linear infinite; }
+html.hz body.evo.page-home .site-head .brand .mark::after { opacity: calc(.45 * var(--hz-k)); animation: glint-sweep var(--glint-cycle) linear infinite; }
+@media (hover: hover) {
+  .evo .brand:hover .mark::after,
+  html.hz body.evo.page-home .site-head .brand:hover .mark::after { animation: glow-sweep var(--glow-hover) linear infinite; }
+}
+
+/* The FACE letters (Approach) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    html.bc .face__btn--gold > span[aria-hidden]:first-child {
+      background-image: var(--glint-band), linear-gradient(currentColor, currentColor);
+      filter: drop-shadow(0 0 .15em rgba(var(--glow-gold), .22));
+      animation: glint-sweep var(--glint-cycle) linear infinite;
+    }
+  }
+  html.bc .face__btn--blue > span[aria-hidden]:first-child {
+    animation: glint-breath var(--glint-cycle) var(--glow-curve) infinite;
+    text-shadow: 0 0 .1em rgba(var(--glow-blue), calc(var(--glow-k) * .6)), 0 0 .28em rgba(var(--glow-blue), calc(var(--glow-k) * .38)), 0 0 .55em rgba(var(--deep-blue-rgb), calc(var(--glow-k) * .22));
+  }
+  @media (hover: hover) {
+    html.bc .face__btn--gold:hover > span[aria-hidden]:first-child { background-image: var(--glow-band), linear-gradient(currentColor, currentColor); animation: glow-sweep var(--glow-hover) linear infinite; }
+    html.bc .face__btn--blue:hover > span[aria-hidden]:first-child { animation: glow-breath var(--glow-hover) var(--glow-curve) infinite; }
+  }
+}
+
+/* The Approach wheel and its gold thread: the same signal, three times rarer, half as bright */
+.net__halo { animation-duration: 22.5s; }
+.net__sig { animation-duration: 22.5s; }
+@keyframes net-sig { 0% { stroke-dashoffset: .26; opacity: 0; } .5% { opacity: .55; } 4% { stroke-dashoffset: -1; opacity: .45; } 4.33%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes net-halo { 0% { opacity: 0; transform: scale(.5); } 1% { opacity: .4; } 5%, 100% { opacity: 0; transform: scale(1.35); } }
+.mv__line--gold { animation-duration: 21.9s; }
+@keyframes mv-gold { 0% { stroke-dashoffset: .3; opacity: 0; } 3.33% { opacity: .5; } 20.67% { opacity: .5; } 24%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+/* ======================== end GLINT-QUIET ======================== */
+
+/* ==========================================================================
+   BLUE-CALM (4 Dec 2026, Vinay: "even the blue breathing is a little too
+   distracting ... too intense on the nervous system"). Blue holds still:
+   - blue words keep a faint steady mist, no rise and fall;
+   - the blue FACE letters on Approach hold still at the same faint level;
+   - the light at the deer's brow breathes far less (its 11 s clock stays,
+     the swing is about a fifth of before, no size change worth seeing);
+   - the header sigil's soft glow barely moves.
+   Hovers keep their pace (they answer the pointer). Must stay last.
+   ========================================================================== */
+html.bc .bc-bw { animation: none; --bc-br: .12; }
+@media (prefers-reduced-motion: no-preference) {
+  html.bc .face__btn--blue > span[aria-hidden]:first-child { animation: none; --glow-k: .2; }
+}
+@keyframes bc-calm-breath { 0%, 100% { opacity: .62; transform: scale(.99); } 50% { opacity: .78; transform: scale(1.01); } }
+html.bc .bc-sun__halo { animation-name: bc-calm-breath; }
+.evo .brand .mark::before { --lo: .8; }
+/* ======================== end BLUE-CALM ======================== */
+
+/* ==========================================================================
+   GLINT-PACE (5 Dec 2026, Vinay: the gold under the pointer is "still
+   glinting a little too fast. It should glint in the order that the eye
+   should go ... a logic and a consistency across the entire website ... a
+   pace that doesn't distract"). One law for every gold light on the site:
+   - ONE CROSSING takes a quarter of the deer's 11 s breath (--glint-cross,
+     2.75 s; it was 1.375 s), at rest and under the pointer alike;
+   - UNDER THE POINTER the light passes once per deer breath (--glow-hover,
+     11 s; it was every 2.75 s) and then rests. It starts with the pointer;
+   - IN READING ORDER: the icon first, the words half a crossing later
+     (--glint-step), the arrow last. Where there is no icon the words go
+     first. Lines of one sentence are crossed one after the other;
+   - a softer band (peak .58, was .74).
+   Blue under the pointer keeps its breath, now on the same 11 s.
+   At rest nothing else changes: one glint at a time, each at most once in
+   18 s (GLINT-QUIET), now crossing at this same pace (beacon.js PEAK).
+   Comes after GLINT-QUIET and BLUE-CALM because it redraws their keyframes;
+   it changes no blue rule of BLUE-CALM. Reduced motion: nothing moves.
+   ========================================================================== */
+:root {
+  --glint-cross: 2.75s;
+  --glint-step: calc(var(--glint-cross) / 2);
+  --glow-hover: 11s;
+  --glow-band: linear-gradient(100deg, rgba(255,247,226,0) calc(50% - 2.1em), rgba(255,247,228,.22) calc(50% - 1em), rgba(255,249,236,.58) 50%, rgba(255,247,228,.22) calc(50% + 1em), rgba(255,247,226,0) calc(50% + 2.1em));
+}
+/* under the pointer: cross in the first quarter (2.75 s of 11 s), then rest */
+@keyframes glow-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { background-position: -35% 0, 0 0; }
+}
+@keyframes glow-icon-sweep {
+  0% { -webkit-mask-position: 135% 0; mask-position: 135% 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { -webkit-mask-position: -35% 0; mask-position: -35% 0; }
+}
+@keyframes glow-split-sweep {
+  0% { -webkit-mask-position: 0 0, 135% 0; mask-position: 0 0, 135% 0; animation-timing-function: var(--glow-curve); }
+  25%, 100% { -webkit-mask-position: 0 0, -35% 0; mask-position: 0 0, -35% 0; }
+}
+/* the arrow: one soft lift as the light reaches it (half a crossing long) */
+@keyframes glow-arrow {
+  0%, 12.5%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(var(--glow-gold), 0)); }
+  6.25% { filter: brightness(1.4) drop-shadow(0 0 .3em rgba(var(--glow-gold), .5)); }
+}
+/* at rest: the same crossing inside the 18 s cycle (2.75 / 18 = 15.3%) */
+@keyframes bc-sheen {
+  0% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s0, -3000px) 0, 0 0; animation-timing-function: var(--glow-curve); }
+  15.3%, 100% { background-position: var(--bc-sx, -3000px) 0, var(--bc-s1, -3000px) 0, 0 0; }
+}
+@keyframes glint-sweep {
+  0% { background-position: 135% 0, 0 0; animation-timing-function: var(--glow-curve); }
+  15.3%, 100% { background-position: -35% 0, 0 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* cards with a gold icon: icon (0), then the words, then the arrow */
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__name, h3, .areas__label)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__name,
+  body .pathways__item:hover .pathways__gold { animation-delay: var(--glint-step); }
+  :is(body :is(.doorway-list a, .summary-list li > a, .areas a):has(:is([src*="icon-body"], [src*="icon-emotion"], [src*="icon-action"], [src*="conscious-dance"], .icon--gold)):hover :is(.doorway-list__arrow, .summary-list__arrow)),
+  body .pathways__item:not(.pathways__item--blue):hover .pathways__arrow { animation: glow-arrow var(--glow-hover) var(--glow-curve) var(--glint-cross) infinite; }
+  /* links with words and an arrow: the words (0), then the arrow */
+  body :is(.text-cta, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover span[aria-hidden] { animation: glow-arrow var(--glow-hover) var(--glow-curve) var(--glint-step) infinite; }
+}
+/* ======================== end GLINT-PACE ======================== */

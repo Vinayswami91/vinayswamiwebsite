@@ -48,3 +48,15 @@ They live at the top of the "GLOW SYSTEM" block at the end of `assets/css/site.c
 
 - `--line-gold` is now painted solid, in the colours the footer line shows on its own ground, so the header line looks the same as the footer line whatever lies behind the header's glass. The header line runs edge to edge on screens wider than 1440 px.
 - The current page has no underline. It is lit from below: a soft pool of gold light under its name (`.nav__lit`), which glides to the new name when you change page (cross-page view transition; it rises in place where that is not supported; still under reduced motion).
+
+## GLINT-PACE (5 Dec 2026): one pace for every gold light
+
+Approved by Vinay on 5 Dec 2026 (Jelly, "Is this the right pace for the gold?": yes). These numbers are locked: change them only on his word.
+
+His words: the gold under the pointer was "still glinting a little too fast. It should glint in the order that the eye should go", with one logic across the site, at a pace that does not distract. The block is the last one in `site.css` (after GLINT-QUIET and BLUE-CALM).
+
+- One crossing takes a quarter of the deer's breath: `--glint-cross` 2.75 s (was 1.375 s), at rest and under the pointer alike.
+- Under the pointer the light passes once per deer breath (`--glow-hover` 11 s, was 2.75 s), then rests. It starts with the pointer.
+- Reading order: icon first, the words half a crossing later (`--glint-step`), the arrow last (`glow-arrow`). No icon: words, then arrow.
+- The hover band is softer (peak .58, was .74). Blue under the pointer keeps its breath, on the same 11 s.
+- At rest: unchanged rules (one at a time, each at most once in 18 s), now crossing at the same 2.75 s (`beacon.js` PEAK .16).
