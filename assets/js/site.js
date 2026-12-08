@@ -760,8 +760,12 @@
       pt = n; docked = pt >= .5; kick();
     };
     window.addEventListener('scroll', check, { passive: true });   // p13: the flight answers in the scroll event itself, not a frame later
+    var warmN = 0;
     var warm = function () { if (root.classList.contains('hw')) { window.setTimeout(warm, 500); return; }   /* never during the opening: building it there stalled the opening's last frames */
-      if (ec || fl || past() || docked || !measure()) return; ecMake(); if (ec) { ec.lr = -1; ecDraw(0); } place(); lcMake(); };   // p13: the drawing surface is built before the first scroll, so the first flight does not stall
+      // p22 (his note, 8 Dec: "when I'm scrolling up, that animation is stuttering", measured: a visitor who scrolls down before the drawing map has arrived got the surface built
+      // in the middle of the first way home, one stall of 50 to 83 ms): it is built wherever the page is, as soon as the map is in and no flight is on; asked again until it exists.
+      if (ec) return; if (fl || !ecMap || !ecMap.complete) { if (ecMap && warmN++ < 120) window.setTimeout(warm, 500); return; }
+      if (!measure()) return; ecMake(); if (ec) { ec.lr = -1; ecDraw(p, 0); } place(); lcMake(); };   // p13: the drawing surface is built before the first scroll, so the first flight does not stall
     if (ecMap) ecMap.addEventListener('load', function () { window.setTimeout(warm, 60); });
     window.addEventListener('load', function () { window.setTimeout(warm, 300); });
     window.setTimeout(warm, 4200);
@@ -1712,7 +1716,7 @@
     if (!inner || !deer) { root.classList.remove('hw'); return; }
     var items = Array.prototype.slice.call(head.querySelectorAll('.brand, .nav > *, .nav-toggle'));
     var heroEls = Array.prototype.slice.call(document.querySelectorAll('.hero-sigil-mask, .home-hero h1, .home-hero__trio'));
-    var started = false, done = false, headOn = false, raf = 0, failT = 0, hero = [], timers = [];
+    var started = false, done = false, headOn = false, headEarly = false, raf = 0, failT = 0, hero = [], timers = [];
     var later = function (fn, ms) { timers.push(window.setTimeout(fn, ms)); };
     var setMask = function (el, g) {
       el.style.webkitMaskImage = g; el.style.maskImage = g;
@@ -1748,7 +1752,7 @@
        last, nothing peaks. The order lives in the map (tools/mk-reveal-map-r1.mjs: left half when, right half how).
        ?rmv=0 plays the 2 Dec drawing (from the brow) for comparison. */
     var R1 = !/[?&]rmv=0/.test(location.search);
-    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; }
+    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; window.__rmMap = mapImg; }   // p22: beacon.js lets the opening begin once the map is in (a short, bounded wait), so a first visit draws the deer too instead of the stand-in
     // p10 o23: the tip lights (one bright dot on each growing end of the line art; tools/mk-reveal-map-r1.mjs writes the track)
     // p15: the tip lights come from the flow map itself (no track file): a small star on every growing line end, and stars that rest on the last ends until the glow arrives
     // p20 (his note 2): a tip light comes only once its own antler end is fully drawn (TIP_AT past the front reaching it), and each hands over to the gems as the gem wave reaches it (no timer)
@@ -2018,7 +2022,7 @@
           if (rm) {
             var vw = window.innerWidth, vh = window.innerHeight;
             var reach = Math.max(Math.hypot(cx, cy), Math.hypot(vw - cx, cy), Math.hypot(cx, vh - cy), Math.hypot(vw - cx, vh - cy));
-            rm.R1 = reach * RM.wK; rm.headR = Math.max(0, cy - lineY) * .95; rm.t0 = performance.now(); rm.h0 = RM.h0; rm.n = 0; rm.sum = 0; rm.slow = 0;
+            rm.R1 = reach * RM.wK; rm.headR = Math.max(0, cy - lineY) * .95; if (headEarly) rm.headDone = true; rm.t0 = performance.now(); rm.h0 = RM.h0; rm.n = 0; rm.sum = 0; rm.slow = 0;
             // p20: the gems start as the drawing reaches the last antler tip (found by asking the drawing's own clock), never later than g0, and land as the hand-over's glow begins
             var fTop = .78, xa = 0, xb = 1; if (rm.tp) { fTop = 0; rm.tp.ends.forEach(function (q) { fTop = Math.max(fTop, q[0]); }); }
             for (var bi = 0; bi < 22; bi++) { var xm = (xa + xb) / 2; if (F_K * drawE(xm) < fTop + .02) xa = xm; else xb = xm; }
@@ -2049,8 +2053,8 @@
             if (mistEl) mistEl.style.setProperty('--bc-fm', (1 - clear).toFixed(3));
             // the deer is clear and the title is in: the header's turn
             if (!headOn && clear > .4) headerIn(false);   // 2 Dec (his note: faster still): the header starts as the deer is half way to clear, without waiting for the title (was .8 and the title in)
-            if (seen >= allR * 1.05 && clear >= 1) { heroEnd(); return; }
-            if (k < 1) raf = window.requestAnimationFrame(frame); else heroEnd();
+            if (seen >= allR * 1.05 && clear >= 1) { heroEnd(); if (headEarly) finish(); return; }
+            if (k < 1) raf = window.requestAnimationFrame(frame); else { heroEnd(); if (headEarly) finish(); }
           } catch (e) { finish(true); }
         };
         raf = window.requestAnimationFrame(frame);
@@ -2063,8 +2067,12 @@
       mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     }
     var now = function () { if (!done) finish(true); };
+    // p22 (his note, 8 Dec: "the animation just starts, and then immediately it flashes to the completely loaded page"; measured on the live site: a pointer crossing the header,
+    // on its way from the tabs or the reload button, ended the WHOLE opening in one frame): a pointer or a key in the header brings the header in at once and nothing else.
+    // The deer goes on drawing itself; the opening ends at its own end.
+    var headNow = function () { if (done || headOn) return; headEarly = true; headerIn(true); if (rm) { rm.headDone = true; if (rm.allDone) finish(); } else if (heroDone) finish(); };
     window.addEventListener('scroll', function () { if (window.scrollY > 2) now(); }, { passive: true });
-    head.addEventListener('pointerenter', now); head.addEventListener('focusin', now);
+    head.addEventListener('pointerenter', headNow); head.addEventListener('focusin', headNow);
     if (!failT) failT = window.setTimeout(now, 9000);   // the reveal map sets its own, longer one in go()
   }());
   window.__siteJs = true;                 // tells the inline head script site.js ran to the end (set last, so a throw anywhere above still lets its 4 s fail-open show the page)

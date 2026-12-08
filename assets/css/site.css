@@ -3862,3 +3862,12 @@ html.bc .bc-sun__halo { animation-name: bc-calm-breath; }
   body :is(.text-cta, .contact-sheet__choices a, .session__cta, .nav-mobile a:not(.btn)):hover span[aria-hidden] { animation: glow-arrow var(--glow-hover) var(--glow-curve) var(--glint-step) infinite; }
 }
 /* ======================== end GLINT-PACE ======================== */
+
+/* p22 (8 Dec, his note: "the animation just starts, and then immediately it flashes to the completely loaded page"): the scripts were late (a slow line), so the head
+   script shows the page without the opening (html.bc-whole). It now arrives in ONE soft step (html.bc-soft, set by the same head script) instead of three jumps.
+   The small deer stays out of the header at the top, as site.js keeps it, so nothing changes when the scripts do arrive (html.d4c). Reduced motion never gets here. */
+@keyframes bc-soft { from { opacity: 0; } }
+html.bc-soft .home-hero :is(.hero-sigil-wrap, h1, .home-hero__trio),
+html.bc-soft .site-head :is(.brand, .nav > *, .nav-toggle) { animation: bc-soft 900ms ease backwards; }
+html.bc-soft:not(.d4c) body.page-home .site-head .brand .mark { display: none; }
+html.bc-soft:not(.d4c) body.page-home .brand__name { opacity: 1; }

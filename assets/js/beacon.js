@@ -502,14 +502,19 @@
         if (t && t !== 'none' && !b.hero) b.drift = false;
       });
       if (home && cls.contains('bc-op') && deer) {
-        var whenDecoded = function () { if (deer.decode) deer.decode().then(deerReady, deerReady); else deerReady(); };
+        // p22 (measured on the live site, 8 Dec: on a first visit the drawing map came in a moment after the opening had begun, so the short stand-in played instead of the
+        // deer drawing itself): the opening waits for the map as it waits for the deer's picture, and never longer than the timer below.
+        var rmMap = window.__rmMap, mapWait = function () { return !!(rmMap && !rmMap.complete); };   // asked each time: the map may come in before the deer's picture does
+        var afterMap = function (fn) { if (!mapWait() || T0) { fn(); return; }   // once the opening has begun, nothing waits for the map
+          rmMap.addEventListener('load', fn, { once: true }); rmMap.addEventListener('error', fn, { once: true }); };
+        var whenDecoded = function () { afterMap(function () { if (deer.decode) deer.decode().then(deerReady, deerReady); else deerReady(); }); };
         if (deer.complete && deer.naturalWidth) whenDecoded();
         else { deer.addEventListener('load', whenDecoded, { once: true }); deer.addEventListener('error', deerReady, { once: true }); }
-        window.setTimeout(openNow, Math.max(0, 400 - (performance.now() - (window.__bcBoot || performance.now()))));
+        window.setTimeout(function () { openNow(); if (deer.complete && deer.naturalWidth) whenDecoded(); }, Math.max(mapWait() ? 600 : 0, 400 - (performance.now() - (window.__bcBoot || performance.now()))));   // p22: a map still on its way gets 600 ms at most
         // a decode that never settles, or a load event missed while the picture switched size, must not hold the deer back
         var poll = function (n) {
           if (!on || cls.contains('bc-ready')) return;
-          if (deer.complete && deer.naturalWidth) { deerReady(); return; }
+          if (deer.complete && deer.naturalWidth && (!mapWait() || T0)) { deerReady(); return; }
           if (n < 60) window.setTimeout(function () { poll(n + 1); }, 250);
         };
         window.setTimeout(function () { poll(0); }, 450);
