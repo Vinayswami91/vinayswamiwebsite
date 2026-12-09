@@ -7,8 +7,13 @@
 /* This site is dark by design. Dark-mode extensions that re-colour pages (Noir for Safari) look for a
    prefers-color-scheme: dark block to decide a site has its own dark mode, and then leave it alone.
    Without this block Noir turned the deer's white light into a dark disc (MOTION-1 part 14).
-   The property is unused on purpose: the block only has to exist. */
+   The property is unused on purpose: the block only has to exist. Every page also carries this block
+   inline at the top of its head (MOTION-1 part 22b): Noir reads it at once there, while this file
+   is only read after Noir has fetched it, which left Noir painting grey boxes for the first seconds. */
 @media (prefers-color-scheme: dark) { :root { --own-dark-mode: 1; } }
+/* MOTION-1 part 22c: the site says so in the standard way too (with <meta name="color-scheme" content="dark"> on every page), so the
+   browser's own parts (scrollbars, form fields without a style of ours, the blank page before the first paint) are dark as well. */
+:root { color-scheme: dark; }
 
 /* ==========================================================================
    Design tokens
@@ -367,9 +372,9 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
   body:not(.has-subnav) main > .page-hero:first-child { padding-top: calc(var(--opening-y) + var(--header-h) + 51px); }
 }
 @media (max-width: 768.98px) {
-  #matters .editorial--hero > .stack { gap: 12px; }
-  #matters .editorial--hero .prose { gap: 10px; }
-  #matters .editorial--hero .prose > * + * { margin-top: 0; }
+  #matters .wrap > .stack { gap: 12px; }
+  #matters .prose { gap: 10px; }
+  #matters .prose > * + * { margin-top: 0; }
 }
 
 /* ==========================================================================
@@ -524,7 +529,7 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 @media (min-width: 769px) {
   #path .story__present > .marker + * { margin-top: 0; }   /* Story, wide: as Group Experiences */
   /* Background, wide: title to first line as Group Experiences. */
-  #matters .editorial--hero .prose > .eyebrow + * { margin-top: calc(var(--s-2) - 8px); }
+  #matters .prose > .eyebrow + * { margin-top: calc(var(--s-2) - 8px); }
   #scope .accordion__body .note { margin-inline: auto; }
 }
 @media (min-width: 900px) {
@@ -533,7 +538,7 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 @media (max-width: 768.98px) {
   /* Title to first line: the same space as Group Experiences. */
   #path .story__present > .marker + * { margin-top: 8px; }
-  #matters .editorial--hero .prose > .eyebrow + * { margin-top: 10px; }   /* title to first line: as Group Experiences */
+  #matters .prose > .eyebrow + * { margin-top: 10px; }   /* title to first line: as Group Experiences */
 }
 @media (max-width: 599.98px) {
   h1.marker, h2.marker { white-space: normal; text-wrap: wrap; }
@@ -2613,13 +2618,13 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   .vision.section.t-v2 { padding-top: max(var(--section-y), calc(52px + 6px)); }
 }
 @container (min-width: 800px) {
-  /* Background, wide: the words start on every page's line; the photograph
+  /* One to one, wide: the words start on every page's line; the photograph
      is tall enough to keep the hands, cropped from the bottom only. */
-  #matters .editorial--hero { align-items: start; }
+  #healing .editorial--hero { align-items: start; }
 }
 
 @container (min-width: 800px) {
-  #matters .editorial--hero .editorial__media--person { min-height: 440px; }
+  #healing .editorial--hero .editorial__media--person { min-height: 440px; }
 }
 @media (max-width: 768.98px) {
   /* Story Vision on phones: the group sits just above the middle of its
@@ -2649,16 +2654,16 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 }
 @media (max-width: 1099.98px) {
   @container (max-width: 799.98px) {
-    /* Background: two columns once its content is 800px wide. */
-    #matters .editorial--hero {
+    /* One to one (opening photo, phone order B: title, lines, photo): two columns once its content is 800px wide. */
+    #healing .editorial--hero {
       display: grid; grid-template-rows: auto minmax(110px, 1fr); align-content: start; gap: 28px;
       height: calc(100svh - var(--opening-y) - var(--hdr-offset) - 18px); min-height: 0;
     }
-    #matters .editorial--hero .editorial__media--person { position: static; height: 100%; max-height: 380px; min-height: 0; margin: 0; width: 100%; justify-self: stretch; }
-    #matters .editorial--hero .editorial__media--person img { position: static; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 0%; }
+    #healing .editorial--hero .editorial__media--person { position: static; height: 100%; max-height: 380px; min-height: 0; margin: 0; width: 100%; justify-self: stretch; }
+    #healing .editorial--hero .editorial__media--person img { position: static; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 0%; }
     /* Tablets: the photograph fills the rest of the first screen (phones keep the 380px cap). */
     @media (min-width: 600px) {
-      #matters .editorial--hero .editorial__media--person { max-height: none; }
+      #healing .editorial--hero .editorial__media--person { max-height: none; }
     }
   }
 }

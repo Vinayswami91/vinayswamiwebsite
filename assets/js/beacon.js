@@ -504,9 +504,12 @@
       if (home && cls.contains('bc-op') && deer) {
         // p22 (measured on the live site, 8 Dec: on a first visit the drawing map came in a moment after the opening had begun, so the short stand-in played instead of the
         // deer drawing itself): the opening waits for the map as it waits for the deer's picture, and never longer than the timer below.
-        var rmMap = window.__rmMap, mapWait = function () { return !!(rmMap && !rmMap.complete); };   // asked each time: the map may come in before the deer's picture does
+        // p22f, p22h (the default since 9 Dec): the opening's clip is waited for in the same way (it must be able to play through), inside the same bound; a clip the browser refuses to play is not waited for
+        var rmMap = window.__rmMap, rmVid = window.__rmVid, mapWait = function () { return !!((rmMap && !rmMap.complete) || (rmVid && !rmVid.error && !rmVid.__no && rmVid.readyState < 4)); };   // asked each time: the map may come in before the deer's picture does
         var afterMap = function (fn) { if (!mapWait() || T0) { fn(); return; }   // once the opening has begun, nothing waits for the map
-          rmMap.addEventListener('load', fn, { once: true }); rmMap.addEventListener('error', fn, { once: true }); };
+          var gone = false, f2 = function () { if (gone || (mapWait() && !T0)) return; gone = true; fn(); };
+          if (rmMap) { rmMap.addEventListener('load', f2); rmMap.addEventListener('error', f2); }
+          if (rmVid) { rmVid.addEventListener('canplaythrough', f2); rmVid.addEventListener('error', f2); rmVid.addEventListener('rmno', f2); } };
         var whenDecoded = function () { afterMap(function () { if (deer.decode) deer.decode().then(deerReady, deerReady); else deerReady(); }); };
         if (deer.complete && deer.naturalWidth) whenDecoded();
         else { deer.addEventListener('load', whenDecoded, { once: true }); deer.addEventListener('error', deerReady, { once: true }); }

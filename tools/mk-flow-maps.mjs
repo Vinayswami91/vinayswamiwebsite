@@ -27,7 +27,7 @@ const heap = () => { let cap = 1 << 20, k = new Float64Array(cap), v = new Int32
     let i = n++; while (i) { const p = (i - 1) >> 1; if (k[p] <= key) break; k[i] = k[p]; v[i] = v[p]; i = p; } k[i] = key; v[i] = val; },
   pop() { const key = k[0], val = v[0]; n--; if (n) { const lk = k[n], lv = v[n]; let i = 0; for (;;) { let c = i * 2 + 1; if (c >= n) break; if (c + 1 < n && k[c + 1] < k[c]) c++; if (lk <= k[c]) break; k[i] = k[c]; v[i] = v[c]; i = c; } k[i] = lk; v[i] = lv; } return [key, val]; },
   get size() { return n; } }; };
-const geo = (seeds) => {
+const geo = (seeds, cost) => {
   const D = new Float64Array(N).fill(1e9), h = heap();
   for (const i of seeds) { D[i] = 0; h.push(0, i); }
   while (h.size) { const [d, i] = h.pop(); if (d > D[i]) continue; const x = i % W, y = (i / W) | 0;
@@ -47,7 +47,19 @@ const chin = [], brow = [], BX = W / 2, BY = H * .5364, BR = W * .022;
 for (let i = 0; i < N; i++) { const x = i % W, y = (i / W) | 0;
   if (A[i] > .35 && y >= chinY - 3 && Math.abs(x + .5 - W / 2) < W * .03) chin.push(i);
   if (Math.hypot(x + .5 - BX, y + .5 - BY) < BR) brow.push(i); }
-const R = geo(chin), G = geo(brow);
+// p22d (8 Dec, his note: "the earlier line-by-line drawing ... not a band from bottom to top"): the opening's R now travels along the
+// bright LINES only (a step off a line costs 8, a gap 14), so each stroke traces itself from the chin; the fill and glow then take the
+// moment of their nearest line (+ a hair) and the shader brings them in behind it. G (the flight) keeps its own road, untouched (L19).
+// the white strokes only (near-white, unsaturated, solid): LN counts most of the blue body as line, which made the road a straight band
+const WL = new Uint8Array(N); for (let i = 0; i < N; i++) { const a = A[i]; if (a < .5) continue; const r = raw[i * 4] / a, g = raw[i * 4 + 1] / a, b = raw[i * 4 + 2] / a, mx = Math.max(r, g, b), mn = Math.min(r, g, b); WL[i] = mx > 175 && (mx - mn) / mx < .38 ? 1 : 0; }
+const costR = (i) => WL[i] ? 1 : A[i] > .06 ? 10 : 16;
+const Rl = geo(chin, costR), G = geo(brow, cost), R = new Float32Array(N);
+{ const D = new Float64Array(N).fill(1e9), h = heap(); for (let i = 0; i < N; i++) if (WL[i]) { D[i] = Rl[i]; h.push(D[i], i); }
+  while (h.size) { const [d, i] = h.pop(); if (d > D[i]) continue; const x = i % W, y = (i / W) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx, nd = d + .0015; if (nd < D[j]) { D[j] = nd; h.push(nd, j); } } }
+  let mL = 0; for (let i = 0; i < N; i++) if (WL[i] && D[i] < 1e8) mL = Math.max(mL, D[i]);   // 1 = the last stroke's end (the faint outer glow no longer stretches the scale)
+  for (let i = 0; i < N; i++) R[i] = Math.min(1, D[i] < 1e8 ? D[i] / mL : 1); }
 // B = the seven LINES OF JEWELS (MOTION-1 part 21c, 7 Dec 2026; his words: "three lines on the left side of the horns, three lines on
 // the right side of the horns, and one line which is above the sun. Let all of this be hidden, and let it be revealed only in the
 // final wave"). They float between the antlers, so they are marked by PLACE, not by colour (the old colour test let the teal ones draw
@@ -69,7 +81,7 @@ console.log('flow map', OUT, fs.statSync(OUT).size, 'bytes', `${W}x${H}`, 'chin 
 if (PREV) {   // what each move shows at a few moments: white = drawn / still there
   fs.mkdirSync(PREV, { recursive: true });
   for (const [name, F, inv] of [['open', R, false], ['flight', G, true]]) for (const f of [.15, .3, .5, .7, .9]) {
-    const b = Buffer.alloc(N); for (let i = 0; i < N; i++) if (A[i] > .06) b[i] = (inv ? F[i] < 1 - f : F[i] < f) ? (LN[i] ? 255 : 150) : (LN[i] ? 70 : 30);
+    const LW = inv ? LN : WL, b = Buffer.alloc(N); for (let i = 0; i < N; i++) if (A[i] > .06) b[i] = (inv ? F[i] < 1 - f : F[i] < f) ? (LW[i] ? 255 : 150) : (LW[i] ? 70 : 30);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', `${W}x${H}`, '-i', '-', path.join(PREV, `${name}-${f}.png`)], { input: b }); }
   execFileSync('ffmpeg', ['-v', 'error', '-y', ...['.15', '.3', '.5', '.7', '.9'].flatMap(f => ['-i', path.join(PREV, `open-${+f}.png`)]), ...['.15', '.3', '.5', '.7', '.9'].flatMap(f => ['-i', path.join(PREV, `flight-${+f}.png`)]),
     '-filter_complex', '[0][1][2][3][4]hstack=inputs=5[a];[5][6][7][8][9]hstack=inputs=5[b];[a][b]vstack', path.join(PREV, 'flow-strip.png')]);
