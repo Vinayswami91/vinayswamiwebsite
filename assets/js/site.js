@@ -1780,15 +1780,17 @@
     var slowNet = /(^|-)2g$/.test((nav.connection && nav.connection.effectiveType) || '');
     var HY = R1 && !!mapImg && (force || !slowNet) && !/[?&]rmh=0/.test(location.search), vid = null;
     var HY_BOX = [.1292, .14, .7417, .733], HY_AR = 500 / 480, HX0 = 3600, HX1 = 4000, HY_G0 = 3850, HY_G1 = 4400, HY_E0 = 3700, HY_E1 = 4500, HY_W0 = 3800, HY_SHARP = .9;   // the clip's deer has settled onto the site's by 3.6 s; its antler lights dim 3.6 to 3.9 and its glow starts at 3.9, so the drawn glow and the wave move with it
-    if (HY) try { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
-      if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-      vid.src = 'assets/video/open-r1.mp4?v=202612100040p22h'; vid.load(); window.__rmVid = vid;
-      /* p22h: a phone loads nothing of a clip until it is asked to play. So it is asked once, quietly, and held at its first frame
-         (it is not on the page; nothing shows). A refusal (Low Power Mode, autoplay switched off) is then known at once: the opening
-         does not wait for a clip that will never play. */
-      var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
-        if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } });
+    /* p22h live fix 2 (9 Dec, his note: "what is live is not what I have been watching being tested"): on a first visit the clip was asked for only
+       once this file had arrived, and came about a second after the opening had begun. Home's head script now asks for it at once (window.__rmVid,
+       with the quiet first play that makes a phone load it); this file only takes it over, or makes it itself when the head did not (?rm=1). */
+    if (HY) try { vid = window.__rmVid || null;
+      if (!vid) { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
+        if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
+        vid.src = 'assets/video/open-r1.mp4?v=202612100100p22h'; vid.load(); window.__rmVid = vid;
+        var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
+          if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } }); }
     } catch (e) { vid = null; window.__rmVid = null; }
+    else window.__rmVid = null;   // the head asked for a clip this file will not use: nothing waits for it
     /* EVERY timing of the drawn opening, in ms from its start (3 Dec, OPEN-TRIM: one movement, about 7 s, was 10.5).
        Retime here only. d0/dT the deer draws; w0/wT the one wave (words, sky, header), starting while the deer
        finishes; wP its easing power, wK how far past the screen it travels (x the reach; lower = less unseen tail);
@@ -1976,6 +1978,8 @@
       try { var x = h.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
       if (h.cv.parentNode) h.cv.parentNode.removeChild(h.cv); try { vid.pause(); } catch (e) {}
       if (rm.cv) rm.cv.style.opacity = ''; if (rm.tc) rm.tc.style.opacity = ''; };
+    var HY_WAIT = 1500;   // how long the start waits for the clip to begin playing (was 700: too short for a first visit on an ordinary line)
+    var rmNet = function () { window.clearTimeout(failT); failT = window.setTimeout(function () { if (!done) finish(true); }, RM.fail); };   // the stuck-run net counts from the real start, after any wait for the clip
     var rmDrop = function () { hyDrop(); rmDropGl(); rmDropTips(); };
     var rmSkip = function (now) { rmDrop(); rm.t0 = Math.min(rm.t0, now - RM.w0); rm.h0 = now - rm.t0; };   // frames too slow: the deer simply fades in and the wave starts now, or carries on (the clock never goes back)
     var rmEnd = function () {   // the map's part is over, whatever state it was in: the real picture, whole
@@ -1988,9 +1992,9 @@
         var t = now - rm.t0, hy = rm.hy, hx = 1;
         if (hy) {   // p22f: the clip is the clock while it plays; the drawing waits under it
           if (!hy.on) {
-            if (vid.currentTime > 0 && !vid.paused) { hy.on = true; hy.lt = now; rm.t0 = now - vid.currentTime * 1000; if (rm.tc) rmDropTips(); root.classList.add('rmh');
+            if (vid.currentTime > 0 && !vid.paused) { hy.on = true; hy.lt = now; rmNet(); rm.t0 = now - vid.currentTime * 1000; if (rm.tc) rmDropTips(); root.classList.add('rmh');
               rm.hyOn = true; rm.G0 = HY_G0; rm.G1 = HY_G1; rm.w0 = HY_W0; rm.h0 = HY_E1 - 50;   /* the real picture comes up only once the ears are home */ rm.end = rm.h0 + RM.hT + RM.cvOut + 60; }
-            else if (hy.fail || now - hy.ask > 700) { hyDrop(); hy = null; rm.t0 = now; root.classList.add('rmh-no'); }   // no clip: the drawn opening, from its start
+            else if (hy.fail || vid.error || now - hy.ask > HY_WAIT) { hyDrop(); hy = null; rm.t0 = now; root.classList.add('rmh-no'); rmNet(); }   // no clip: the drawn opening, from its start
             else rm.t0 = now;
             t = now - rm.t0;
           }
