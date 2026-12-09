@@ -1782,7 +1782,7 @@
     var HY_BOX = [.1292, .14, .7417, .733], HY_AR = 500 / 480, HX0 = 3600, HX1 = 4000, HY_G0 = 3850, HY_G1 = 4400, HY_E0 = 3700, HY_E1 = 4500, HY_W0 = 3800, HY_SHARP = .9;   // the clip's deer has settled onto the site's by 3.6 s; its antler lights dim 3.6 to 3.9 and its glow starts at 3.9, so the drawn glow and the wave move with it
     if (HY) try { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
       if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-      vid.src = 'assets/video/open-r1.mp4?v=202612092330p22h'; vid.load(); window.__rmVid = vid;
+      vid.src = 'assets/video/open-r1.mp4?v=202612100010p22h'; vid.load(); window.__rmVid = vid;
       /* p22h: a phone loads nothing of a clip until it is asked to play. So it is asked once, quietly, and held at its first frame
          (it is not on the page; nothing shows). A refusal (Low Power Mode, autoplay switched off) is then known at once: the opening
          does not wait for a clip that will never play. */
@@ -1906,7 +1906,7 @@
       var tc = null, tm = Math.ceil(dR.width * .1); if (R1) { tc = document.createElement('canvas'); tc.width = Math.round((dR.width + 2 * tm) * dpr); tc.height = Math.round((dR.height + 2 * tm) * dpr); tc.className = 'rm-cv'; tc.setAttribute('aria-hidden', 'true');
         tc.style.cssText = 'left:' + (dR.left - mR.left - mistEl.clientLeft - tm).toFixed(2) + 'px;top:' + (dR.top - mR.top - mistEl.clientTop - tm).toFixed(2) + 'px;width:' + (dR.width + 2 * tm).toFixed(2) + 'px;height:' + (dR.height + 2 * tm).toFixed(2) + 'px'; mistEl.appendChild(tc); }
       var hyb = null;
-      if (vid && !vid.error && !vid.__no && vid.readyState >= 2) try {   // p22f: the clip's own canvas, over the drawing
+      if (vid && !vid.error && !vid.__no) try {   // p22f: the clip's own canvas, over the drawing. p22h live fix (9 Dec, his note: "what is live is not what I have been watching"): no readyState test here; on a real line the clip is still arriving when this is built, and the start (wait for play, bounded at 700 ms) already decides
         var vW = dR.width / HY_BOX[2], vH = vW * HY_AR, vc = document.createElement('canvas'); vc.width = Math.round(vW * dpr); vc.height = Math.round(vH * dpr);
         var g2 = vc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
         if (g2) { var sh2 = function (type, src) { var o = g2.createShader(type); g2.shaderSource(o, src); g2.compileShader(o); if (!g2.getShaderParameter(o, g2.COMPILE_STATUS)) throw new Error('hy shader'); return o; };
