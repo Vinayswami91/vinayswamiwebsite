@@ -1782,7 +1782,7 @@
     var HY_BOX = [.1292, .14, .7417, .733], HY_AR = 500 / 480, HX0 = 3600, HX1 = 4000, HY_G0 = 3850, HY_G1 = 4400, HY_E0 = 3700, HY_E1 = 4500, HY_W0 = 3800, HY_SHARP = .9;   // the clip's deer has settled onto the site's by 3.6 s; its antler lights dim 3.6 to 3.9 and its glow starts at 3.9, so the drawn glow and the wave move with it
     if (HY) try { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
       if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-      vid.src = 'assets/video/open-r1.mp4?v=202612100010p22h'; vid.load(); window.__rmVid = vid;
+      vid.src = 'assets/video/open-r1.mp4?v=202612100040p22h'; vid.load(); window.__rmVid = vid;
       /* p22h: a phone loads nothing of a clip until it is asked to play. So it is asked once, quietly, and held at its first frame
          (it is not on the page; nothing shows). A refusal (Low Power Mode, autoplay switched off) is then known at once: the opening
          does not wait for a clip that will never play. */
