@@ -1786,7 +1786,7 @@
     if (HY) try { vid = window.__rmVid || null;
       if (!vid) { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
         if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-        vid.src = 'assets/video/open-r1.mp4?v=202612100100p22h'; vid.load(); window.__rmVid = vid;
+        vid.src = 'assets/video/open-r1.mp4?v=202612100130p22h'; vid.load(); window.__rmVid = vid;
         var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
           if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } }); }
     } catch (e) { vid = null; window.__rmVid = null; }
