@@ -244,6 +244,38 @@ html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--s
   .sky--connect .sky__in { background: linear-gradient(#0a1c26, #081822); }
   .sky--connect .sky__p0 { background-color: #0a1c26; background-image: url("../sky/o-d-01-darkpm-t-1920.jpg"); background-image: image-set(url("../sky/o-d-01-darkpm-t-1920.avif") type("image/avif"), url("../sky/o-d-01-darkpm-t-1920.webp") type("image/webp"), url("../sky/o-d-01-darkpm-t-1920.jpg") type("image/jpeg")); }
 }
+/* Home on the phone: one painting at its natural width (HOME_M in tools/sky_build.py) */
+.sky__hm { display: none; }
+.sky__hm picture { position: absolute; left: 0; width: 100%; display: block; }
+.sky__hm .hm0 { top: 0.0000%; height: 18.9787%; }
+.sky__hm .hm1 { top: 18.9524%; height: 18.9787%; }
+.sky__hm .hm2 { top: 37.9047%; height: 18.9787%; }
+.sky__hm .hm3 { top: 56.8571%; height: 18.9787%; }
+.sky__hm .hm4 { top: 75.8094%; height: 18.9787%; }
+.sky__hm .hm5 { top: 94.7618%; height: 5.2382%; }
+@keyframes sky-hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100cqh - 100%), 0); } }
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 768.98px) and (prefers-reduced-motion: no-preference) {
+    html.sky-home { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; background-color: #214560; }
+    html.sky-home .sky picture.m, html.sky-home .sky__veil { display: none; }
+    html.sky-home .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: #06131f; animation: sky-hm-drift linear both; animation-timeline: scroll(root block); }
+    html.sky-home .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 70vh); mask-image: linear-gradient(transparent, #000 70vh); transition: opacity 2600ms ease 300ms; }
+    html.sky-home.bc.bc-op:not(.bc-opened):not(.bc-away) .sky__hm { opacity: 0; }
+    html.sky-home .sky__p0 { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }
+    html.sky-home main > .section > :is(.wrap, .wrap--narrow) { position: relative; }
+    html.sky-home main > .section > :is(.wrap, .wrap--narrow)::before { content: ""; position: absolute; left: -16px; right: -16px; top: -72px; bottom: -72px; z-index: -1; pointer-events: none; background: rgba(5, 12, 27, var(--hm-pool)); -webkit-mask-image: linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35)); mask-image: linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  }
+}
+@media (max-width: 768.98px) {
+  html.sky-home.sky-js { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; background-color: #214560; }
+  html.sky-home.sky-js .sky picture.m, html.sky-home.sky-js .sky__veil { display: none; }
+  html.sky-home.sky-js .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: #06131f; animation: none; }
+  html.sky-home.sky-js .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 70vh); mask-image: linear-gradient(transparent, #000 70vh); transition: opacity 2600ms ease 300ms; }
+  html.sky-home.sky-js.bc.bc-op:not(.bc-opened):not(.bc-away) .sky__hm { opacity: 0; }
+  html.sky-home.sky-js .sky__p0 { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }
+  html.sky-home.sky-js main > .section > :is(.wrap, .wrap--narrow) { position: relative; }
+  html.sky-home.sky-js main > .section > :is(.wrap, .wrap--narrow)::before { content: ""; position: absolute; left: -16px; right: -16px; top: -72px; bottom: -72px; z-index: -1; pointer-events: none; background: rgba(5, 12, 27, var(--hm-pool)); -webkit-mask-image: linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35)); mask-image: linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35)); -webkit-mask-composite: source-in; mask-composite: intersect; }
+}
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .sky__in { height: calc(80% + 20vh); animation: sky-drift linear both; animation-timeline: scroll(root block); }

@@ -16,6 +16,9 @@ How it lands (robust by construction):
   * The sky moves at 0.8 of the words only where the browser can do it in CSS (scroll-driven animation)
     and the visitor has not asked for less motion. Elsewhere it simply scrolls with the page.
 
+Home on the PHONE has a painting of its own (HOME-MOBILE, 11 Dec 2026): see HOME_M below. Desktop Home and every other
+page are as before.
+
 Change the paintings or the order: edit FLOW below, then run (from the site folder):
     uv run --with pillow python3 -I tools/sky_build.py .
 It rewrites assets/sky/*, assets/css/sky.css and the marked sky block in each page. Safe to re-run."""
@@ -162,6 +165,47 @@ def join_mask(seed, w=256, h=96, cells=2.5, fade=0.85):
     return im
 for s in range(1, 8): join_mask(s).save(os.path.join(OUT, 'join-%d.png' % s), optimize=True)
 
+# ---- Home on the phone: ONE painting at its natural width (HOME-MOBILE, 11 Dec 2026; his yes on Jelly `home-mobile`: "own").
+# Why: the flow above gives the phone six pieces for a page that needs about nine, so each is stretched and the browser cuts 30% off
+# its sides, which is where his paintings keep their rims and gold ("too plain"; "textures must come in earlier").
+# Here his paintings are joined once, each at its full width, into one tall painting; it keeps its own shape on every phone and
+# drifts so that its end meets the page's end. Light grows ONE way (Law 9): the richest dark painting leads, then teal and gold
+# shores, gold beads, blue cloud, bright cloud, and the brightest blue with its gold streak at the end.
+# The first light shows inside the first screen once the opening is done; a soft clearing travels with each block of words
+# in place of the page-wide veil. Phones that cannot drift the sky in CSS get a few lines of script (below); visitors who ask for
+# less motion keep the flow above, untouched.
+HOME_M = ['hero-home-desktop.webp', 'bg-01-dark-primary-mobile.webp', 'bg-02-dark-secondary-mobile.webp',
+          'bg-light-secondary-desktop.webp', 'bg-light-primary-mobile.webp', 'bg-light-primary-desktop.webp']
+HOME_JOIN = (420, 760)   # px (at 1080 wide) the first painting shares with the opening, and each later one with its neighbour
+HOME_SKIP = 120          # the painting starts this far into its first join, so its first rim is near its top
+HOME_TOP = 1.0           # where the painting begins, as a share of the first screen: the hero fills the whole first screen (Vinay, 11 Dec 2026)
+HOME_TILE = 1440         # tile height at 1080 wide
+HOME_POOL = 0.56          # strength of the clearing behind the words
+HOME_GROUND = '#06131f'  # the hero's ground on the phone, as the opening check measures it (rgb 6, 19, 31)
+assert FLOW['m'][0][0] not in HOME_M and len(set(HOME_M)) == len(HOME_M), 'a painting is used twice: Home phone'
+def home_m_build():
+    W = 1080
+    def load(f):
+        im = Image.open(os.path.join(ART, f)).convert('RGB')
+        if im.width > im.height: im = im.rotate(90, expand=True)
+        return im if im.width == W else im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
+    out = load(FLOW['m'][0][0]); y0 = out.height - HOME_JOIN[0] + HOME_SKIP
+    for i, f in enumerate(HOME_M):
+        a = load(f); ov = HOME_JOIN[0 if i == 0 else 1]; cut = out.height - ov
+        mask = join_mask(700 + i, fade=0.8).getchannel('A').resize((W, ov), Image.BICUBIC)
+        mix = Image.composite(a.crop((0, 0, W, ov)), out.crop((0, cut, W, out.height)), mask)
+        new = Image.new('RGB', (W, cut + a.height)); new.paste(out.crop((0, 0, W, cut)), (0, 0)); new.paste(mix, (0, cut)); new.paste(a.crop((0, ov, W, a.height)), (0, out.height)); out = new
+    body = out.crop((0, y0, W, out.height)); H = body.height; tiles = []
+    for i in range(-(-H // HOME_TILE)):
+        a, b = i * HOME_TILE, min(H, (i + 1) * HOME_TILE + 2)      # 2 px shared, so no hairline shows between tiles
+        t = body.crop((0, a, W, b))
+        for w in SIZES['m']:
+            sm = t if w == W else t.resize((w, round(t.height * w / W)), Image.LANCZOS); base = os.path.join(OUT, 'hm%d-%d' % (i, w))
+            sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.webp', quality=74, method=6); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
+        tiles.append((100 * a / H, 100 * (b - a) / H, mean_hex(t)))
+    return tiles, H / W
+home_tiles, home_aspect = home_m_build()
+
 # ---------- CSS ----------
 css = ['/* sky.css · the one-flow sky (written by tools/sky_build.py; edit the script, not this file) */',
        ':root { --sky-scr: 100vh; --sky-f: clamp(140px, 24vh, 300px); }',
@@ -259,6 +303,43 @@ for k, media in (('m', '(max-width: %spx)' % BP), ('d', '(min-width: 769px)')):
         for q, (a0, a1) in enumerate(AT.get(p, [])):
             css.append('  .sky.sky--%s .s%d { top: calc(var(--sky-scr) + (100%% - var(--sky-scr)) * %.4f); height: calc((100%% - var(--sky-scr)) * %.4f); }' % (p, q + 1, a0, a1 - a0))
     css.append('}')
+# ---- Home on the phone: the one painting (HOME_M above)
+def home_rules(sel, drift):
+    fade = 'linear-gradient(transparent, #000 70vh)'   # the painting comes in slowly below the first screen (his notes, 11 Dec: the hand-over was a little sudden; at 40vh still too sudden)
+    band = 'linear-gradient(#000 calc(100% - var(--sky-f)), transparent)'
+    pool = ('linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), '
+            'linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35))')
+    wrap = '%s main > .section > :is(.wrap, .wrap--narrow)' % sel
+    return [
+        '%s { --hm-top: %s; --hm-a: %.4f; --hm-pool: %s; background-color: %s; }' % (sel, HOME_TOP, home_aspect, HOME_POOL, home_tiles[-1][2]),
+        '%s .sky picture.m, %s .sky__veil { display: none; }' % (sel, sel),
+        # the painting keeps its own shape (100cqw = the page's width); the sky is exactly as tall as the opening's share plus the painting
+        '%s .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: %s; %s }' % (sel, HOME_GROUND, drift),
+        '%s .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden;'
+        ' -webkit-mask-image: %s; mask-image: %s; transition: opacity 2600ms ease 300ms; }' % (sel, fade, fade),
+        # the first light waits for the deer: nothing shows under the opening until it is whole (or the reader has already moved on)
+        '%s.bc.bc-op:not(.bc-opened):not(.bc-away) .sky__hm { opacity: 0; }' % sel,
+        # the hero itself is as on the live site (it fills the first screen and lets go over the band below); the sky's own copy of the hero
+        # lets go over the same band onto the hero's ground colour, so no line shows through the painting while it is still faint
+        '%s .sky__p0 { -webkit-mask-image: %s; mask-image: %s; }' % (sel, band, band),
+        # a clearing travels with each block of words: the painting is free at the edges and in the gaps between sections
+        '%s { position: relative; }' % wrap,
+        '%s::before { content: ""; position: absolute; left: -16px; right: -16px; top: -72px; bottom: -72px; z-index: -1; pointer-events: none;'
+        ' background: rgba(5, 12, 27, var(--hm-pool)); -webkit-mask-image: %s; mask-image: %s; -webkit-mask-composite: source-in; mask-composite: intersect; }' % (wrap, pool, pool),
+    ]
+css += ['/* Home on the phone: one painting at its natural width (HOME_M in tools/sky_build.py) */',
+        '.sky__hm { display: none; }',
+        '.sky__hm picture { position: absolute; left: 0; width: 100%; display: block; }']
+css += ['.sky__hm .hm%d { top: %.4f%%; height: %.4f%%; }' % (i, a, h) for i, (a, h, c) in enumerate(home_tiles)]
+css += ['@keyframes sky-hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100cqh - 100%), 0); } }',
+        '@supports (animation-timeline: scroll()) {',
+        '  @media (max-width: %spx) and (prefers-reduced-motion: no-preference) {' % BP]
+css += ['    ' + r for r in home_rules('html.sky-home', 'animation: sky-hm-drift linear both; animation-timeline: scroll(root block);')]
+css += ['  }', '}',
+        # phones that cannot drift the sky in CSS: the few lines of script in the Home sky block set .sky-js and move it
+        '@media (max-width: %spx) {' % BP]
+css += ['  ' + r for r in home_rules('html.sky-home.sky-js', 'animation: none;')]
+css += ['}']
 # the sky moves at 0.8 of the words: CSS only, where supported, and never for people who ask for less motion
 css += ['@supports (animation-timeline: scroll()) {',
         '  @media (prefers-reduced-motion: no-preference) {',
@@ -279,6 +360,18 @@ def pic(k, i):
 parts = ['<div class="sky__p0"></div>'] + [pic(k, i) for k in ('m', 'd') for i in range(1, len(FLOW[k]))] + ['<div class="sky__veil"></div>']
 BLOCK = ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:-1;pointer-events:none">'
          '<div class="sky__in">' + ''.join(parts) + '</div></div><!-- sky:end -->')
+def hm_pic(i, col):
+    a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/sky/hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b)
+    return ('<picture class="hm hm%d" style="background-color:%s"><source type="image/avif" srcset="%s" sizes="100vw"><source type="image/webp" srcset="%s" sizes="100vw">'
+            '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" loading="lazy" decoding="async"></picture>' % (i, col, src('avif'), src('webp'), i, a, src('jpg')))
+# phones without scroll-driven animation (Safari before 26): the same drift, set by hand. Never for visitors who ask for less motion.
+HOME_JS = ("<script>(function(){var h=document.documentElement,w=window;try{if((w.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'))||!w.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+           "var s=document.querySelector('.sky'),e=s&&s.querySelector('.sky__in'),m=matchMedia('(max-width: %spx)');if(!e)return;h.classList.add('sky-js');"
+           "var q=0,f=function(){q=0;if(!m.matches){e.style.transform='';return;}var d=h.scrollHeight-w.innerHeight,t=d>0?Math.min(1,Math.max(0,w.pageYOffset/d)):0;"
+           "e.style.transform='translate3d(0,'+((s.offsetHeight-e.offsetHeight)*t).toFixed(1)+'px,0)';},g=function(){if(!q)q=requestAnimationFrame(f);};"
+           "w.addEventListener('scroll',g,{passive:true});w.addEventListener('resize',g);w.addEventListener('load',g);f();}catch(x){}})();</script>" % BP)
+HOME_BLOCK = BLOCK.replace('<div class="sky__veil"></div>', '<div class="sky__hm">' + ''.join(hm_pic(i, c) for i, (a, h, c) in enumerate(home_tiles)) + '</div><div class="sky__veil"></div>').replace('<!-- sky:end -->', HOME_JS + '<!-- sky:end -->')
+assert 'sky__hm' in HOME_BLOCK and 'sky-js' in HOME_BLOCK
 LINK = '<link rel="stylesheet" href="assets/css/sky.css?v=%s">'
 def own_block(p):
     out = ['<div class="sky__p0"></div>']
@@ -314,7 +407,9 @@ for p in PAGES:
         # the first screen is this page's own opening: preload that picture, not Home's
         s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(min-width: 769px\)")', lambda m: m.group(1) + 'assets/sky/o-d-%s-%d.webp' % (own_slug[name, 'd'][0], SIZES['d'][1]) + m.group(2), s)
         s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(max-width: 768.98px\)")', lambda m: m.group(1) + 'assets/sky/o-m-%s-%d.webp' % (own_slug[name, 'm'][0], SIZES['m'][1]) + m.group(2), s)
-    s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + (own_block(name) if name in OWN else BLOCK), s, count=1)
+    if name == 'index': s = re.sub(r'<html([^>]*)class="', lambda m: '<html' + m.group(1) + 'class="sky-home ', s, count=1)
+    s = re.sub(r'<html([^>]*)class="([^"]*)"', lambda m: '<html%sclass="%s"' % (m.group(1), ' '.join(m.group(2).split())), s, count=1)   # one space between classes, however often this runs
+    s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + (own_block(name) if name in OWN else HOME_BLOCK if name == 'index' else BLOCK), s, count=1)
     assert 'sky:start' in s and 'sky.css' in s, p
     open(fp, 'w').write(s)
-print('sky built:', {k: len(v) for k, v in FLOW.items()}, 'own pages', len(OWN), 'colours', json.dumps(colours), 'css v', ver)
+print('sky built:', {k: len(v) for k, v in FLOW.items()}, 'home phone tiles', len(home_tiles), 'aspect %.4f' % home_aspect, 'own pages', len(OWN), 'colours', json.dumps(colours), 'css v', ver)
