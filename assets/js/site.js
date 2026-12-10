@@ -761,7 +761,12 @@
     };
     window.addEventListener('scroll', check, { passive: true });   // p13: the flight answers in the scroll event itself, not a frame later
     var warmN = 0;
-    var warm = function () { if (root.classList.contains('hw')) { window.setTimeout(warm, 500); return; }   /* never during the opening: building it there stalled the opening's last frames */
+    var warm = function () { if (root.classList.contains('hw') && !root.classList.contains('rmh')) { window.setTimeout(warm, 500); return; }   /* never during the drawn opening: building it there stalled the opening's last frames */
+      // p23 (his note, 11 Dec: people flick their phones; measured: a first flick during the clip built the flight's canvas inside the scroll event, 18 ms of getContext at 4x CPU):
+      // while the clip plays (html.rmh) the browser's decoder carries the picture and each frame's own work is one upload, so the flight is built then, in idle time.
+      if (root.classList.contains('hw') && window.requestIdleCallback && !warm.idle) { warm.idle = true; window.requestIdleCallback(function () { warm.idle = false; warmNow(); }, { timeout: 1500 }); return; }
+      warmNow(); };
+    var warmNow = function () {
       // p22 (his note, 8 Dec: "when I'm scrolling up, that animation is stuttering", measured: a visitor who scrolls down before the drawing map has arrived got the surface built
       // in the middle of the first way home, one stall of 50 to 83 ms): it is built wherever the page is, as soon as the map is in and no flight is on; asked again until it exists.
       if (ec) return; if (fl || !ecMap || !ecMap.complete) { if (ecMap && warmN++ < 120) window.setTimeout(warm, 500); return; }
@@ -1790,7 +1795,7 @@
     if (HY) try { vid = window.__rmVid || null;
       if (!vid) { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
         if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-        vid.src = 'assets/video/open-r1.mp4?v=202612110030p22j'; vid.load(); window.__rmVid = vid;
+        vid.src = 'assets/video/open-r1.mp4?v=202612111200p23'; vid.load(); window.__rmVid = vid;
         var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
           if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } }); }
     } catch (e) { vid = null; window.__rmVid = null; }
@@ -1981,13 +1986,26 @@
     var hyDrop = function () { if (!rm || !rm.hy) return; var h = rm.hy; rm.hy = null;
       try { var x = h.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
       if (h.cv.parentNode) h.cv.parentNode.removeChild(h.cv); try { vid.pause(); } catch (e) {}
+      var v0 = vid, rel = function () { try { v0.removeAttribute('src'); v0.load(); if (window.__rmVid === v0) window.__rmVid = null; } catch (e) {} };   // p23: the clip's memory is let go, not only paused, in idle time
+      if (window.requestIdleCallback) window.requestIdleCallback(rel, { timeout: 3000 }); else window.setTimeout(rel, 1000);
       if (rm.cv) rm.cv.style.opacity = ''; if (rm.tc) rm.tc.style.opacity = ''; };
     var HY_WAIT = 1500;   // how long the start waits for the clip to begin playing (was 700: too short for a first visit on an ordinary line)
     var rmNet = function () { window.clearTimeout(failT); failT = window.setTimeout(function () { if (!done) finish(true); }, RM.fail); };   // the stuck-run net counts from the real start, after any wait for the clip
     var rmDrop = function () { hyDrop(); rmDropGl(); rmDropTips(); };
     var rmSkip = function (now) { rmDrop(); rm.t0 = Math.min(rm.t0, now - RM.w0); rm.h0 = now - rm.t0; };   // frames too slow: the deer simply fades in and the wave starts now, or carries on (the clock never goes back)
-    var rmEnd = function () {   // the map's part is over, whatever state it was in: the real picture, whole
-      if (!rm) return; rmDrop();
+    var rmEnd = function (fly) {   // the map's part is over, whatever state it was in: the real picture, whole
+      if (!rm) return;
+      if (fly) {   // p23 (his note, 11 Dec, a phone flick; Codex): a flick mid-opening took the forming deer away in one frame while the flying copy faded up (a pop).
+        // Now the opening's own layers fade out over a quarter-beat under the copy, frozen where they were, and the hero's glow goes with them (the flight owns the deer from here).
+        var lay = [rm.hy && rm.hy.cv, rm.cv, rm.tc, pt].filter(Boolean), r0 = rm;
+        lay.forEach(function (el) { el.style.transition = 'opacity 240ms linear'; });
+        window.requestAnimationFrame(function () { lay.forEach(function (el) { el.style.opacity = '0'; }); });
+        wrap.style.setProperty('--rm-g', '0'); gate.style.opacity = '1';
+        var drop = function () { var k = rm; rm = r0; rmDrop(); rm = k; lay.forEach(function (el) { el.style.transition = ''; }); };
+        window.setTimeout(function () { if (window.requestIdleCallback) window.requestIdleCallback(drop, { timeout: 1500 }); else drop(); }, 280);   // measured: the drop is 69 ms at 4x CPU; in idle time, never mid-flight
+        return;
+      }
+      rmDrop();
       pt.style.opacity = '0'; gate.style.opacity = '1'; wrap.style.setProperty('--rm-g', '1');
     };
     var frameMap = function (now) {
@@ -2009,7 +2027,7 @@
             }
             hy.pt = t; hx = ss((t - hy.x0) / (HX1 - HX0));
             if (hx >= 1) { hyDrop(); hy = null; root.classList.add('rmh-x'); }
-            else { try { var g2 = hy.gl; if (vid.readyState >= 2) { g2.texImage2D(g2.TEXTURE_2D, 0, g2.RGBA, g2.RGBA, g2.UNSIGNED_BYTE, vid); g2.clear(g2.COLOR_BUFFER_BIT); g2.drawArrays(g2.TRIANGLE_STRIP, 0, 4);
+            else { try { var g2 = hy.gl, vn = vid.currentTime; if (vid.readyState >= 2 && vn !== hy.up) { hy.up = vn;   /* p23 (Codex): a new decoded frame only, never every display frame */ g2.texImage2D(g2.TEXTURE_2D, 0, g2.RGBA, g2.RGBA, g2.UNSIGNED_BYTE, vid); g2.clear(g2.COLOR_BUFFER_BIT); g2.drawArrays(g2.TRIANGLE_STRIP, 0, 4);
                 if (!hy.seen && !hy.cut && t > 700 && vid.currentTime > .6) {   // p22h: once, is the clip's light really on the canvas? (the point and its first lines are at the chin by now.) A clip that plays but draws nothing would leave the hero empty for three seconds.
                   var cw = hy.cv.width, ch = hy.cv.height, bw = Math.max(1, Math.round(cw * .2)), bh = Math.max(1, Math.round(ch * .35)), px = new Uint8Array(bw * bh * 4), top = 0;
                   g2.readPixels(Math.round(cw * .4), Math.round(ch * .1), bw, bh, g2.RGBA, g2.UNSIGNED_BYTE, px);
@@ -2025,7 +2043,7 @@
         var x = cl((t - RM.d0) / RM.dT), e = .75 * x + .25 * sine(x),   /* steady, so the lines are seen travelling; a soft start and landing */ br = Math.sin(Math.PI * cl((t - RM.b0) / RM.bT)), lit = ss((t - (R1 ? rm.lit0 : RM.litAt)) / RM.litT), hv = ss((t - rm.h0) / RM.hT);
         if (R1) { e = frontAt(t); br = 0; lit = ss((t - (rm.G0 || R1T.G0)) / ((rm.G1 || R1T.G1) - (rm.G0 || R1T.G0))); }   // p22e: lit is the deer's own glow (o10)
         var gU = R1 ? 1.1 * sine((t - R1T.J0) / (R1T.J1 - R1T.J0)) : 1.04 * gemE((t - rm.g0) / rm.gT);   // p20: the gem wave, on the drawing's own clock; p22e: the jewel lines rise
-        if (rm.cv) { var gl = rm.gl;
+        if (rm.cv && !(hy && hy.on && hx <= 0)) { var gl = rm.gl;   /* p23: under the clip the drawn deer is unseen (opacity 0): drawn from its first visible frame */
           if (R1) { gl.uniform1f(rm.p, rm.hyOn ? 1 : e); gl.uniform1f(rm.f, rm.hyOn ? 1 : frontAt(t - R1T.FL)); gl.uniform1f(rm.j, rm.hyOn ? 1.1 : gU); gl.uniform1f(rm.e, rm.hyOn ? 1 - ss((t - HY_E0) / (HY_E1 - HY_E0)) : 0);   /* p22f: under the clip the drawn deer waits whole */ gl.uniform1f(rm.g, lit); gl.uniform1f(rm.b, 0); }
           else { gl.uniform1f(rm.p, e * 1.15); gl.uniform1f(rm.b, .14 * br); if (rm.g) gl.uniform1f(rm.g, gU); }
           gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -2131,19 +2149,19 @@
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.setTimeout(function () { root.classList.remove('hw-settle'); }, 50); }); });
     };
     var heroDone = false;
-    var heroEnd = function () {
+    var heroEnd = function (fly) {
       if (heroDone) return; heroDone = true;
       if (raf) window.cancelAnimationFrame(raf);
       hero.forEach(function (h) { setMask(h.el, ''); });
       if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
-      rmEnd(); skyEnd();
+      rmEnd(fly); skyEnd();
     };
     var finish = function (fast) {
       if (done) return; done = true; started = true;
       window.clearTimeout(failT);
       if (fast === true) { timers.forEach(window.clearTimeout); headOn = false; headerIn(true); }
       else headerIn(true);
-      heroEnd();
+      heroEnd(fast === true && window.scrollY > 2);
       window.setTimeout(cleanup, 1600);
     };
     var go = function () {
