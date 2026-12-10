@@ -3672,7 +3672,7 @@ html.rm.bc .bc-sun .bc-sun__point.bc-sun__point { display: block !important; ani
 html.rm.bc .bc-sun .bc-sun__gate.bc-sun__gate { transition: none !important; }
 /* 3 Dec, MOTION-1 (open-R1): the point of light waits at the chin tip, not the brow (47.37% of its own box = from the brow down to the chin) */
 html.r1.bc .bc-sun .bc-sun__point { translate: 0 47.37%; }
-html.rm.bc .hero-sigil-wrap.hero-sigil-wrap::before { opacity: var(--rm-g, 0) !important; transition: none !important; }
+html.rm.bc .hero-sigil-wrap.hero-sigil-wrap::before { opacity: var(--rm-g, 0) !important; transition: none !important; transform: scale(var(--rm-gs, 1)); transform-origin: 50% 54.8%; }   /* p24: the pool grows out from the brow's light (54.8% of its own box = the halo's centre); site.js writes the scale */
 html.rm.bc .hero-sigil-mask.hero-sigil-mask::after { display: none !important; }
 
 /* ==========================================================================

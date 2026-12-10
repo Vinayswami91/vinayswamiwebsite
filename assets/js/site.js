@@ -1883,7 +1883,7 @@
          only, chin to antler tips); f = the colour front, one beat behind it, so the lines are seen white first (o8); g = the deer's own
          glow (o10): the colour comes in a little dim and reaches its full blues only as the glow comes; j = the seven jewel lines, rising
          from the forehead to the top (o8, the dotted lines between the antlers in the clip, 2.9 to 3.9 s). Nothing outside the ink. */
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D d,m,k;uniform float p,b,g,f,j,e;varying vec2 v;' + EG.fn + 'void main(){' + EG.main + 'vec4 c=texture2D(d,w)*fd;vec4 mm=texture2D(m,w);float t=mm.r;vec3 un=c.rgb/max(c.a,.01);float hi=max(un.r,max(un.g,un.b));float lo=min(un.r,min(un.g,un.b));float wl=smoothstep(.62,.8,hi)*smoothstep(.55,.75,lo/max(hi,.01))*smoothstep(.55,.85,c.a);float sl=smoothstep(t,t+.02,p);float sf=smoothstep(t,t+.07,f);float s=mix(sf,max(sl,sf),wl);float gm=smoothstep(.3,.7,mm.b);float jt=clamp((v.y-.5)/.5,0.,1.);float sj=smoothstep(jt,jt+.1,j);s=mix(s,sj,gm);float ag=p-t;float hd=wl*sl*(1.-smoothstep(0.,.025,ag))*(1.-gm);float cool=1.-smoothstep(.03,.3,ag);float kd=mix(mix(.5+.5*g,1.,wl),1.,gm);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,wl*cool*.6);vec4 o=vec4(q*(kd+b)+vec3(.84,.93,1.)*c.a*hd*.9,c.a)*s;o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D d,m,k;uniform float p,b,g,f,j,e;varying vec2 v;' + EG.fn + 'void main(){' + EG.main + 'vec4 c=texture2D(d,w)*fd;vec4 mm=texture2D(m,w);float t=mm.r;vec3 un=c.rgb/max(c.a,.01);float hi=max(un.r,max(un.g,un.b));float lo=min(un.r,min(un.g,un.b));float wl=smoothstep(.62,.8,hi)*smoothstep(.55,.75,lo/max(hi,.01))*smoothstep(.55,.85,c.a);float sl=smoothstep(t,t+.02,p);float sf=smoothstep(t,t+.07,f);float s=mix(sf,max(sl,sf),wl);float gm=smoothstep(.3,.7,mm.b);float jt=clamp((v.y-.5)/.5,0.,1.);float sj=smoothstep(jt,jt+.1,j);s=mix(s,sj,gm);float ag=p-t;float hd=wl*sl*(1.-smoothstep(0.,.025,ag))*(1.-gm);float cool=1.-smoothstep(.03,.3,ag);float gr=1.-smoothstep(g*1.05-.3,g*1.05,length(w-vec2(.5)));float kd=mix(mix(.5+.5*gr,1.,wl),1.,gm);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,wl*cool*.6);vec4 o=vec4(q*(kd+b)+vec3(.84,.93,1.)*c.a*hd*.9,c.a)*s;o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('rm link'); gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -2000,13 +2000,13 @@
         var lay = [rm.hy && rm.hy.cv, rm.cv, rm.tc, pt].filter(Boolean), r0 = rm;
         lay.forEach(function (el) { el.style.transition = 'opacity 240ms linear'; });
         window.requestAnimationFrame(function () { lay.forEach(function (el) { el.style.opacity = '0'; }); });
-        wrap.style.setProperty('--rm-g', '0'); gate.style.opacity = '1';
+        wrap.style.setProperty('--rm-g', '0'); wrap.style.setProperty('--rm-gs', '1'); gate.style.opacity = '1'; gate.style.transform = '';
         var drop = function () { var k = rm; rm = r0; rmDrop(); rm = k; lay.forEach(function (el) { el.style.transition = ''; }); };
         window.setTimeout(function () { if (window.requestIdleCallback) window.requestIdleCallback(drop, { timeout: 1500 }); else drop(); }, 280);   // measured: the drop is 69 ms at 4x CPU; in idle time, never mid-flight
         return;
       }
       rmDrop();
-      pt.style.opacity = '0'; gate.style.opacity = '1'; wrap.style.setProperty('--rm-g', '1');
+      pt.style.opacity = '0'; gate.style.opacity = '1'; gate.style.transform = ''; wrap.style.setProperty('--rm-g', '1'); wrap.style.setProperty('--rm-gs', '1');
     };
     var frameMap = function (now) {
       if (done || heroDone) return;
@@ -2043,8 +2043,9 @@
         var x = cl((t - RM.d0) / RM.dT), e = .75 * x + .25 * sine(x),   /* steady, so the lines are seen travelling; a soft start and landing */ br = Math.sin(Math.PI * cl((t - RM.b0) / RM.bT)), lit = ss((t - (R1 ? rm.lit0 : RM.litAt)) / RM.litT), hv = ss((t - rm.h0) / RM.hT);
         if (R1) { e = frontAt(t); br = 0; lit = ss((t - (rm.G0 || R1T.G0)) / ((rm.G1 || R1T.G1) - (rm.G0 || R1T.G0))); }   // p22e: lit is the deer's own glow (o10)
         var gU = R1 ? 1.1 * sine((t - R1T.J0) / (R1T.J1 - R1T.J0)) : 1.04 * gemE((t - rm.g0) / rm.gT);   // p20: the gem wave, on the drawing's own clock; p22e: the jewel lines rise
+        var bS = R1 ? (rm.G0 || R1T.G0) - 100 : RM.litAt, bl = cl((t - bS) / (R1 ? 1600 : RM.litT));   // p24: the glow's clock (below), shared by the drawn deer's own glow
         if (rm.cv && !(hy && hy.on && hx <= 0)) { var gl = rm.gl;   /* p23: under the clip the drawn deer is unseen (opacity 0): drawn from its first visible frame */
-          if (R1) { gl.uniform1f(rm.p, rm.hyOn ? 1 : e); gl.uniform1f(rm.f, rm.hyOn ? 1 : frontAt(t - R1T.FL)); gl.uniform1f(rm.j, rm.hyOn ? 1.1 : gU); gl.uniform1f(rm.e, rm.hyOn ? 1 - ss((t - HY_E0) / (HY_E1 - HY_E0)) : 0);   /* p22f: under the clip the drawn deer waits whole */ gl.uniform1f(rm.g, lit); gl.uniform1f(rm.b, 0); }
+          if (R1) { gl.uniform1f(rm.p, rm.hyOn ? 1 : e); gl.uniform1f(rm.f, rm.hyOn ? 1 : frontAt(t - R1T.FL)); gl.uniform1f(rm.j, rm.hyOn ? 1.1 : gU); gl.uniform1f(rm.e, rm.hyOn ? 1 - ss((t - HY_E0) / (HY_E1 - HY_E0)) : 0);   /* p22f: under the clip the drawn deer waits whole */ gl.uniform1f(rm.g, bl); gl.uniform1f(rm.b, 0); }   /* p24 (his note: "from no glow to the full glow", spreading out): the picture's own soft glow comes up from the deer's centre outward on the glow's 1.6 s clock (was: evenly, in 0.55 s); it ends at full, as before */
           else { gl.uniform1f(rm.p, e * 1.15); gl.uniform1f(rm.b, .14 * br); if (rm.g) gl.uniform1f(rm.g, gU); }
           gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
         var tipEnd = R1 ? rm.end : rm.g0 + rm.gT + 60;
@@ -2077,7 +2078,14 @@
         pt.style.opacity = ((1 - .8 * lit + .12 * br) * (1 - ss((t - rm.h0) / RM.ptOut))).toFixed(3);
         pt.style.transform = 'scale(' + (.1 + .3 * sine(t / RM.ptS) + .08 * br).toFixed(3) + ')';
         }
-        gate.style.opacity = lit.toFixed(3); wrap.style.setProperty('--rm-g', lit.toFixed(3));
+        // p24 (his notes, 11 Dec: the glow "just appearing from nothing altogether ... it should just radiate out"; "I wanted to go
+        // from no glow to the full glow that was there"): the round glow behind the deer (the brow's halo and the pool) is the same
+        // glow as before, grown from the brow outward: none as the clip ends, then it spreads from small at the centre to its full
+        // size over 1.6 s, its light coming up over the first 40%, slowing as it lands. It ends exactly the glow it was (scale 1,
+        // opacity 1, nothing clipped; a mask, tried in 24c, cut the glow's soft rim and left it dimmer). The wave still ends at 6.4 s.
+        // Transform and opacity only (the pool's scale is a number in site.css), written only while it changes.
+        var gO = ss(bl / .4), gS = .2 + .8 * (1 - (1 - bl) * (1 - bl));
+        if (rm.gw !== bl) { rm.gw = bl; gate.style.opacity = gO.toFixed(3); gate.style.transform = bl < 1 ? 'scale(' + gS.toFixed(3) + ')' : ''; wrap.style.setProperty('--rm-g', gO.toFixed(3)); wrap.style.setProperty('--rm-gs', gS.toFixed(3)); }
         // the hand-over: the real picture comes up under the canvas (the same pixels; only its glow arrives), then the canvas goes
         mistEl.style.setProperty('--bc-fm', (1 - hv).toFixed(3));
         if (hv >= 1 && rm.cv) { var cf = 1 - ss((t - rm.h0 - RM.hT) / RM.cvOut); rm.cv.style.opacity = cf.toFixed(3); if (cf <= 0) rmDropGl(); }   // p13: the drawing fades off the real picture over 0.35 s (it used to vanish in one frame: a visible step)
@@ -2143,7 +2151,7 @@
       // It is held whole, with no transition, across the hand-over, then let go two frames later.
       root.classList.add('hw-settle');
       root.classList.remove('hw', 'hw-run', 'hw-fast', 'hw-line', 'rm');
-      if (rm) { mistEl.style.position = ''; [pt, gate].forEach(function (el) { el.style.opacity = ''; el.style.transform = ''; el.style.translate = ''; }); wrap.style.removeProperty('--rm-g'); }
+      if (rm) { mistEl.style.position = ''; [pt, gate].forEach(function (el) { el.style.opacity = ''; el.style.transform = ''; el.style.translate = ''; }); wrap.style.removeProperty('--rm-g'); wrap.style.removeProperty('--rm-gs'); }
       if (night) night.style.display = 'none';
       items.forEach(function (el) { el.classList.remove('hw-in'); el.style.transitionDelay = ''; });
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.setTimeout(function () { root.classList.remove('hw-settle'); }, 50); }); });
