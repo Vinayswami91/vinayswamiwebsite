@@ -1776,7 +1776,11 @@
        away in a small shader, so only its light is laid on the hero, whatever the hero's ground is. From HX0 to HX1 it fades into
        the sharp drawn deer: the clip's lights at the antler points fade where they are, the deer's own glow comes (G0..G1), and the
        rest (hand-over, wave, header) is the drawn opening unchanged. The clip is the clock while it plays. No clip, no autoplay,
-       a stall: the drawn opening plays as before. */
+       a stall: the drawn opening plays as before.
+       p22j (his note, 10 Dec: "the colours on the video are different from the actual sigil"): the clip FILE is colour-graded to the sigil's
+       art (measured on this page, after this shader): same hues, the art's fuller blues, cyans, pink and gold, the white lines' grey rim turned
+       to the art's azure, and the art's blue glow around every white line. Nothing here changed; the grade is in the file
+       (rounds/r-2026-12-03-motion/compare-1/loop-p6/p22j/tools/grade.py, apply.py). It works on the light above the shader's k only. */
     var slowNet = /(^|-)2g$/.test((nav.connection && nav.connection.effectiveType) || '');
     var HY = R1 && !!mapImg && (force || !slowNet) && !/[?&]rmh=0/.test(location.search), vid = null;
     var HY_BOX = [.1292, .14, .7417, .733], HY_AR = 500 / 480, HX0 = 3600, HX1 = 4000, HY_G0 = 3850, HY_G1 = 4400, HY_E0 = 3700, HY_E1 = 4500, HY_W0 = 3800, HY_SHARP = .9;   // the clip's deer has settled onto the site's by 3.6 s; its antler lights dim 3.6 to 3.9 and its glow starts at 3.9, so the drawn glow and the wave move with it
@@ -1786,7 +1790,7 @@
     if (HY) try { vid = window.__rmVid || null;
       if (!vid) { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
         if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;   // a browser that cannot play it never asks for it
-        vid.src = 'assets/video/open-r1.mp4?v=202612100130p22h'; vid.load(); window.__rmVid = vid;
+        vid.src = 'assets/video/open-r1.mp4?v=202612110030p22j'; vid.load(); window.__rmVid = vid;
         var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
           if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } }); }
     } catch (e) { vid = null; window.__rmVid = null; }
