@@ -1,0 +1,25 @@
+/* Compact FACE: the same component as Approach (.face, data-face, site.js section 6), smaller. Mock copy; not in site.css yet. */
+
+
+
+.face--compact .face__hint { display:none; }
+.face--compact .face__rail { gap:34px; margin-bottom:26px; }
+.face--compact .face__rail::before { left:22px; right:22px; }
+.face--compact .face__btn { width:46px; height:46px; font-size:1.4rem; }
+.face--compact .face__tip { opacity:1; transform:translate(-50%,0); font-size:.62rem; letter-spacing:.12em; }
+.face.face--compact.is-js .face__panels { max-width:520px; }
+.face.face--compact.is-js .face__panel { padding:0; border:0; background:none; text-align:center; gap:4px; }
+.face--compact .face__panel h3 { font-size:var(--t-lede,1.15rem); }
+.face--compact .face__panel p { font-size:.95rem; margin:0; opacity:.85; }
+.face--compact .face__line { display:none; }
+
+@media (max-width:640px){
+  
+  .face.face--compact.is-js .face__layout{grid-template-columns:1fr;justify-items:center;gap:12px}
+  .face--compact .face__rail{flex-direction:row;gap:26px;padding:0;margin-bottom:24px;justify-content:center}
+  .face--compact .face__rail::before{top:50%;bottom:auto;left:22px;right:22px;width:auto;height:1px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(var(--brass-rgb),.45),rgba(var(--glow-blue),.45))}
+  .face--compact .face__btn{width:44px;height:44px;font-size:1.35rem}
+  .face--compact .face__tip{display:block;font-size:.55rem;letter-spacing:.08em;padding:3px 7px}
+  .face.face--compact.is-js .face__panel{padding:0}
+  .face--compact .face__panel h3{font-size:1.15rem}
+}

@@ -1,0 +1,53 @@
+{
+ "_about": "One source for FACE and the Shadow Work wording. Edit here, then run: python3 tools/shared.py --fix . Never write 'you' in shadow_work (we tone, Vinay 11 Dec 2026).",
+ "face": [
+  {
+   "k": "f",
+   "w": "Focus",
+   "c": "gold",
+   "h3": "<span class=\"gold-accent gold-accent--roman\">Focus</span> on what keeps repeating.",
+   "long": "Notice the thought, reaction, tension or behaviour that keeps returning.",
+   "short": "Notice the thought, reaction or tension that keeps returning.",
+   "line": "We cannot <em class=\"display-accent\">change</em> what we cannot <em class=\"gold-accent\">see</em>."
+  },
+  {
+   "k": "a",
+   "w": "Admit",
+   "c": "blue",
+   "h3": "<span class=\"display-accent\">Admit</span> where we are not free yet.",
+   "long": "Name where the old pattern still wins, or still costs us.",
+   "short": "Name where the old pattern still wins, or still costs us.",
+   "line": "<em class=\"gold-accent\">Freedom</em> begins with admitting where we are <em class=\"display-accent\">not free</em>."
+  },
+  {
+   "k": "c",
+   "w": "Connect",
+   "c": "gold",
+   "h3": "<span class=\"gold-accent gold-accent--roman\">Connect</span> with the pattern from a different place.",
+   "long": "Return to the feeling, trigger or situation with more calm, support or space.",
+   "short": "Return to it with more calm, support or space.",
+   "line": "What is <em class=\"display-accent\">met</em> can begin to <em class=\"gold-accent\">move</em>."
+  },
+  {
+   "k": "e",
+   "w": "Embody",
+   "c": "blue",
+   "h3": "<span class=\"display-accent\">Embody</span> a different response.",
+   "long": "Practise what was not available before: pause, speak, choose or act differently.",
+   "short": "Practise what was not available before: pause, speak, choose.",
+   "line": "Practice turns <em class=\"gold-accent\">insight</em> into <em class=\"display-accent\">instinct</em>."
+  }
+ ],
+ "shadow_work": {
+  "lead": "Under pressure, the body picks a survival response: fight, flight, freeze or fawn.",
+  "body": "Shadow Work looks at how these show up in our ordinary days: the snapping, the avoiding, the going blank, the yes we did not mean. We look <em class=\"gold-accent\">honestly</em>, without attacking ourselves, and practise other ways to respond. That gives us more choice and ease.",
+  "llms": "honesty with our survival responses: fight, flight, freeze and fawn",
+  "tagline": "<span>Seeing how we react.</span> <span>Choice in life.</span>"
+ },
+ "face_section": {
+  "title": "FACE",
+  "statement": "One way to meet what keeps <em class=\"gold-accent\">repeating</em>.",
+  "lede": "FACE is a simple practice in four steps. Open each letter to see it.",
+  "link": "See the full approach"
+ }
+}
