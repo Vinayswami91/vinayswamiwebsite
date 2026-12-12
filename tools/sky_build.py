@@ -181,7 +181,8 @@ HOME_JOIN = (420, 760)   # px (at 1080 wide) the first painting shares with the 
 HOME_SKIP = 120          # the painting starts this far into its first join, so its first rim is near its top
 HOME_TOP = 1.0           # where the painting begins, as a share of the first screen: the hero fills the whole first screen (Vinay, 11 Dec 2026)
 HOME_TILE = 1440         # tile height at 1080 wide
-HOME_POOL = 0.56          # strength of the clearing behind the words
+HOME_POOL = 0.16          # strength of the light shade behind the words (was 0.56 with no veil: the gaps between sections lit up; SITE-SWEEP-B)
+HOME_VEIL = 0.46          # one even veil over the whole painting (SITE-SWEEP-B, 13 Dec 2026)
 HOME_GROUND = '#06131f'  # the hero's ground on the phone, as the opening check measures it (rgb 6, 19, 31)
 assert FLOW['m'][0][0] not in HOME_M and len(set(HOME_M)) == len(HOME_M), 'a painting is used twice: Home phone'
 def home_m_build():
@@ -304,44 +305,62 @@ for k, media in (('m', '(max-width: %spx)' % BP), ('d', '(min-width: 769px)')):
     css.append('}')
 # ---- Home on the phone: the one painting (HOME_M above)
 def home_rules(sel, drift):
-    fade = 'linear-gradient(transparent, #000 70vh)'   # the painting comes in slowly below the first screen (his notes, 11 Dec: the hand-over was a little sudden; at 40vh still too sudden)
+    # SITE-SWEEP-B (13 Dec 2026). Two of his phone bugs had one root each:
+    # 1. Glitch: the whole sky (opening + painting, ~3,600 px tall) drifted as ONE moving layer. iPhone Safari draws a layer that
+    #    tall in tiles and drops or delays some on a quick scroll: hard straight edges and flat dark patches flash in the painting.
+    #    Now each piece of the painting (one tile, about half a screen tall) drifts on its own, by the same amount: small layers
+    #    iOS keeps fully drawn. The picture and the motion are unchanged.
+    # 2. Bright bands: the painting had no page-wide dimming here, only a dark clearing behind each block of words, so the gaps
+    #    between sections lit up ("a small section that is fully bright"). Now one even veil dims the whole painting, and the
+    #    clearing behind words is a light touch with soft, wide edges, so the light stays the same as you scroll.
     band = 'linear-gradient(#000 calc(100% - var(--sky-f)), transparent)'
-    pool = ('linear-gradient(transparent, #000 72px, #000 calc(100% - 72px), transparent), '
+    pool = ('linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent), '
             'linear-gradient(90deg, rgba(0,0,0,.35), #000 30px, #000 calc(100% - 30px), rgba(0,0,0,.35))')
     wrap = '%s main > .section > :is(.wrap, .wrap--narrow)' % sel
-    return [
-        '%s { --hm-top: %s; --hm-a: %.4f; --hm-pool: %s; }' % (sel, HOME_TOP, home_aspect, HOME_POOL),
-        '%s .sky picture.m, %s .sky__veil { display: none; }' % (sel, sel),
-        # the painting keeps its own shape (100cqw = the page's width); the sky is exactly as tall as the opening's share plus the painting
-        '%s .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: %s; %s }' % (sel, HOME_GROUND, drift),
-        '%s .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden;'
-        ' -webkit-mask-image: %s; mask-image: %s; transition: opacity 2600ms ease 300ms; }' % (sel, fade, fade),
-        # the first light waits for the deer: nothing shows under the opening until it is whole (or the reader has already moved on)
+    fade = 'linear-gradient(transparent, #000 70vh)'   # the painting comes in slowly below the first screen (his notes, 11 Dec)
+    hmh = 'calc(100cqw * var(--hm-a))'
+    rules = [
+        '%s { --hm-top: %s; --hm-a: %.4f; --hm-pool: %s; --hm-veil: %s; }' % (sel, HOME_TOP, home_aspect, HOME_POOL, HOME_VEIL),
+        '%s .sky picture.m { display: none; }' % sel,
+        '%s .sky__in { height: 100%%; background: %s; }' % (sel, HOME_GROUND),
+        # the drifting pieces: the opening's copy and each tile of the painting, each its own small layer
+        '%s :is(.sky__p0, .sky__hm > picture) { %s }' % (sel, drift),
+        '%s .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: %s; transition: opacity 2600ms ease 300ms; }' % (sel, hmh),
+        # the slow fade-in of the painting, now drawn on the first two tiles (it spans 70vh from the painting's top)
+        '%s .sky__hm > :is(.hm0, .hm1) { -webkit-mask-image: %s; mask-image: %s; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;'
+        ' -webkit-mask-size: 100%% %s; mask-size: 100%% %s; }' % (sel, fade, fade, hmh, hmh),
+        '%s .sky__hm > .hm1 { -webkit-mask-position: 0 calc(-1 * %s * %.6f); mask-position: 0 calc(-1 * %s * %.6f); }' % (sel, hmh, home_tiles[1][0] / 100 if len(home_tiles) > 1 else 0, hmh, home_tiles[1][0] / 100 if len(home_tiles) > 1 else 0),
         '%s.bc.bc-op:not(.bc-opened):not(.bc-away) .sky__hm { opacity: 0; }' % sel,
-        # the hero itself is as on the live site (it fills the first screen and lets go over the band below); the sky's own copy of the hero
-        # lets go over the same band onto the hero's ground colour, so no line shows through the painting while it is still faint
         '%s .sky__p0 { -webkit-mask-image: %s; mask-image: %s; }' % (sel, band, band),
-        # a clearing travels with each block of words: the painting is free at the edges and in the gaps between sections
+        # one even veil over the painting, drawn INSIDE each tile (part 2, 13 Dec 2026). As a separate still layer it could lag a moving
+        # tile on a quick scroll: one frame showed the painting at full brightness with a hard edge. Inside the tile they move and draw
+        # as one; the tile's own fallback colour is dimmed the same way. The fade-in mask on the first two tiles covers it too.
+        '%s .sky__veil { display: none; }' % sel,
+        '%s .sky__hm > picture::after { content: ""; position: absolute; inset: 0; background: rgba(5, 12, 27, var(--hm-veil)); }' % sel,
+        # a light shade behind each block of words, with wide soft edges
         '%s { position: relative; }' % wrap,
-        '%s::before { content: ""; position: absolute; left: -16px; right: -16px; top: -72px; bottom: -72px; z-index: -1; pointer-events: none;'
+        '%s::before { content: ""; position: absolute; left: -16px; right: -16px; top: -140px; bottom: -140px; z-index: -1; pointer-events: none;'
         ' background: rgba(5, 12, 27, var(--hm-pool)); -webkit-mask-image: %s; mask-image: %s; -webkit-mask-composite: source-in; mask-composite: intersect; }' % (wrap, pool, pool),
     ]
+    return rules
 css += ['/* Home on the phone: one painting at its natural width (HOME_M in tools/sky_build.py) */',
         '.sky__hm { display: none; }',
         '.sky__hm picture { position: absolute; left: 0; width: 100%; display: block; }']
 css += ['.sky__hm .hm%d { top: %.4f%%; height: %.4f%%; }' % (i, a, h) for i, (a, h, c) in enumerate(home_tiles)]
-css += ['@keyframes sky-hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100cqh - 100%), 0); } }',
+css += ['@keyframes sky-hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100cqh - var(--sky-scr) * var(--hm-top) - 100cqw * var(--hm-a)), 0); } }',
         '@supports (animation-timeline: scroll()) {',
         '  @media (max-width: %spx) and (prefers-reduced-motion: no-preference) {' % BP]
 css += ['    ' + r for r in home_rules('html.sky-home', 'animation: sky-hm-drift linear both; animation-timeline: scroll(root block);')]
 css += ['  }', '}',
         # phones that cannot drift the sky in CSS: the few lines of script in the Home sky block set .sky-js and move it
         '@media (max-width: %spx) {' % BP]
-css += ['  ' + r for r in home_rules('html.sky-home.sky-js', 'animation: none;')]
+css += ['  ' + r for r in home_rules('html.sky-home.sky-js', 'animation: none; transform: translate3d(0, var(--hm-y, 0px), 0);')]
 css += ['}']
 # the sky moves at 0.8 of the words: CSS only, where supported, and never for people who ask for less motion
 css += ['@supports (animation-timeline: scroll()) {',
-        '  @media (prefers-reduced-motion: no-preference) {',
+        # desktop only (SITE-SWEEP-B, 13 Dec 2026): on a phone this moved the whole page-tall sky as one layer, which iPhone Safari
+        # draws in tiles and drops on a quick scroll (the glitch). Phone pieces are placed in % of the page, so they fill it standing still.
+        '  @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {',
         '    .sky__in { height: calc(80% + 20vh); animation: sky-drift linear both; animation-timeline: scroll(root block); }',
         '    @keyframes sky-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(25% - 25vh), 0); } }',
         '  }',
@@ -370,15 +389,18 @@ def sky_block(parts):
 home_parts = ['<div class="sky__p0"></div>'] + [pic(k, i, lazy=(k == 'm')) for k in ('m', 'd') for i in range(1, len(FLOW[k]))] + ['<div class="sky__veil"></div>']
 BLOCK = ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:-1;pointer-events:none">'
          '<div class="sky__in">' + ''.join(parts) + '</div></div><!-- sky:end -->')
+# SITE-SWEEP-B part 2: the Home phone painting's six tiles are fetched at normal priority (they are small, ~40 KB each), so they
+# are in hand before a quick scroll reaches them. ('sync' decoding was tried: it stalled the page on a quick scroll.)
+HM_LOAD = 'decoding="async"'
 def hm_pic(i, col):
     a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/sky/hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b)
     return ('<picture class="hm hm%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="100vw"><source type="image/webp" srcset="%s" sizes="100vw">'
-            '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), src('webp'), i, a, src('jpg'), EAGER))
+            '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), src('webp'), i, a, src('jpg'), HM_LOAD))
 # phones without scroll-driven animation (Safari before 26): the same drift, set by hand. Never for visitors who ask for less motion.
 HOME_JS = ("<script>(function(){var h=document.documentElement,w=window;try{if((w.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'))||!w.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
            "var s=document.querySelector('.sky'),e=s&&s.querySelector('.sky__in'),m=matchMedia('(max-width: %spx)');if(!e)return;h.classList.add('sky-js');"
-           "var q=0,f=function(){q=0;if(!m.matches){e.style.transform='';return;}var d=h.scrollHeight-w.innerHeight,t=d>0?Math.min(1,Math.max(0,w.pageYOffset/d)):0;"
-           "e.style.transform='translate3d(0,'+((s.offsetHeight-e.offsetHeight)*t).toFixed(1)+'px,0)';},g=function(){if(!q)q=requestAnimationFrame(f);};"
+           "var hm=s.querySelector('.sky__hm'),q=0,f=function(){q=0;if(!m.matches){s.style.removeProperty('--hm-y');return;}var d=h.scrollHeight-w.innerHeight,t=d>0?Math.min(1,Math.max(0,w.pageYOffset/d)):0;"
+           "s.style.setProperty('--hm-y',((s.offsetHeight-hm.offsetTop-hm.offsetHeight)*t).toFixed(1)+'px');},g=function(){if(!q)q=requestAnimationFrame(f);};"
            "w.addEventListener('scroll',g,{passive:true});w.addEventListener('resize',g);w.addEventListener('load',g);f();}catch(x){}})();</script>" % BP)
 HOME_BLOCK = sky_block(home_parts).replace('<div class="sky__veil"></div>', '<div class="sky__hm">' + ''.join(hm_pic(i, c) for i, (a, h, c) in enumerate(home_tiles)) + '</div><div class="sky__veil"></div>').replace('<!-- sky:end -->', HOME_JS + '<!-- sky:end -->')
 assert 'sky__hm' in HOME_BLOCK and 'sky-js' in HOME_BLOCK
