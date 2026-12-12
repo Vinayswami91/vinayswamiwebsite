@@ -3043,13 +3043,13 @@ html.hz .evo-v3 :is(.site-head, .site-foot).hz-lit :is(.site-head__inner, .foot_
   display: grid; justify-items: center; align-content: center; gap: var(--s-3);
 }
 .welcome > .welcome__inner { min-height: clamp(240px, 26vw, 340px); }   /* overrides the old 400/300 */
-.welcome__inner::before { height: min(340px, 100%) !important; }
+.welcome__inner::before { height: min(430px, calc(100% + 90px)) !important; opacity: .1 !important; }   /* WELCOME-SIGIL 2 (12 Dec, his note): a little bigger and a little clearer; may reach into the section padding, never past it */
 .welcome__statement { font-family: var(--serif); font-weight: 400; font-size: clamp(2.15rem, 3.4vw, 3.25rem); line-height: 1.08; text-wrap: balance; margin: 0; }
 .welcome .quiet-links { justify-content: center; gap: 12px 28px; }
 .welcome.section { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(48px, 7vw, 88px); }
 @media (max-width: 768.98px) {
   .welcome > .welcome__inner { min-height: 220px; }
-  .welcome__inner::before { height: min(260px, 100%) !important; }
+  .welcome__inner::before { height: min(290px, calc(100% + 70px)) !important; }
 }
 
 /* ==========================================================================
