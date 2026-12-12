@@ -8,7 +8,7 @@ Usage (from the site root):
 Edit shared/content.json, run --fix. Spots are marked in the pages:
     <!--shared:NAME--> ... <!--/shared:NAME-->
 Names: face-full (approach.html), face-section (index.html), shadow-panel (offerings.html),
-       shadow-tagline (index.html, offerings.html), llms-shadow (llms.txt: the line starting "Shadow Work (honesty with", no marker).
+       shadow-tagline (index.html, offerings.html), llms-shadow (llms.txt: the "Shadow Work (...)" words in brackets, no marker).
 Nothing outside a marker is touched. Fails if the Shadow Work wording says "you"."""
 import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -73,7 +73,7 @@ def run(fix):
     for name, page, fn in SPOTS:
         p = ROOT / page; t = p.read_text(encoding='utf-8')
         if page == 'llms.txt':
-            rx = re.compile(r'Shadow Work \(honesty with [^)]*\)')
+            rx = re.compile(r'Shadow Work \([^)]*\)')
             if not rx.search(t): bad.append(f'{page}: shadow line not found'); continue
             new = rx.sub(lambda m: fn(), t, 1)
         else:
