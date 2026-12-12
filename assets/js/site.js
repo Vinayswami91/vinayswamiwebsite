@@ -1786,7 +1786,7 @@
        art (measured on this page, after this shader): same hues, the art's fuller blues, cyans, pink and gold, the white lines' grey rim turned
        to the art's azure, and the art's blue glow around every white line. Nothing here changed; the grade is in the file
        (rounds/r-2026-12-03-motion/compare-1/loop-p6/p22j/tools/grade.py, apply.py). It works on the light above the shader's k only. */
-    var slowNet = /(^|-)2g$/.test((nav.connection && nav.connection.effectiveType) || '');
+    var slowNet = !!window.__slowNet || /(^|-)2g$/.test((nav.connection && nav.connection.effectiveType) || '');   // slow-line fix (his yes, 12 Dec): the head script's own test (2g or 3g) decides, so a slow line gets the drawn 8 Dec opening and no clip
     var HY = R1 && !!mapImg && (force || !slowNet) && !/[?&]rmh=0/.test(location.search), vid = null;
     /* OPENING-HANDOVER (his note, 12 Dec 2026: "between the video and the final sigil, it temporarily changes to a sigil with a different
        colour gradient"). Measured (Chrome, desktop): the clip ends at about .6 (antlers) to .8 (face) of the picture's own light, same hue; the drawn
@@ -2120,9 +2120,10 @@
        and at the rmh-no switch (the clip failed, was refused or came too late). The clip opening and its hand-over are untouched. */
     var dec8 = (function () {
     var mapImg = null;   // LIVE BUG fix (12 Dec): on 8 Dec mapImg was declared outside the copied lines, so without this the 8 Dec map overwrote today's: the clip's drawing then had no map in time and Home fell to the stand-in
+    var TIP_FADE = 600;   // his answer, 12 Dec 2026: "Yes, implement the 0.6s fade out same way it fades in (just for the backup animation)": each tip light rises and falls on one curve in 0.6 s (ms)
     // DEC8 start (verbatim 4c8d5f9, less the grey fog: his answer, 12 Dec 2026, "Yes, but without the grey fog")
     var R1 = !/[?&]rmv=0/.test(location.search);
-    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow-dec8.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; }
+    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { if (R1 && window.__rmDec8) mapImg = window.__rmDec8; else { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow-dec8.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; } }   // slow-line fix part 4: reuse the map the head script asked for early
     // p10 o23: the tip lights (one bright dot on each growing end of the line art; tools/mk-reveal-map-r1.mjs writes the track)
     // p15: the tip lights come from the flow map itself (no track file): a small star on every growing line end, and stars that rest on the last ends until the glow arrives
     // p20 (his note 2): a tip light comes only once its own antler end is fully drawn (TIP_AT past the front reaching it), and each hands over to the gems as the gem wave reaches it (no timer)
@@ -2263,9 +2264,10 @@
           tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, rm.tc.width, rm.tc.height);
           tx.globalCompositeOperation = 'lighter';     // p18 (his note 1): added onto the line's own light, never pasted over it
           for (var ei = 0; ei < rm.tp.ends.length; ei++) { var en = rm.tp.ends[ei], dd2 = F - en[0] - TIP_AT, ain = ss(dd2 / .046), tf = 1 - ss((gU - en[5] - .02) / .33);   /* p21: it comes up in an eighth of a beat (was ~90 ms; still a spark, not a fade) and hands over to the gems across half a beat */ if (ain <= 0 || tf <= 0) continue;
+            if (en[7] == null) en[7] = t; var ld = t - en[7]; if (ld >= TIP_FADE) continue; var lf = Math.sin(Math.PI * ld / TIP_FADE);   // up and gone in 0.6 s, fading out the way it faded in
             // it flares as its end completes (brightest on the highest tips), then stays a clear white light
             var pk = Math.exp(-(dd2 - .03) * (dd2 - .03) / .0011), hiT = .55 + .45 * ss((en[0] - .55) / .4), set = ss(dd2 / .12);
-            var tk = .5 + .5 * Math.sin(t / 700 + en[3]), ea = ain * tf * Math.max(hiT * (.45 + .75 * pk), set * (1.45 + .2 * tk));
+            var tk = .5 + .5 * Math.sin(t / 700 + en[3]), ea = lf * tf * Math.max(hiT * (.45 + .75 * pk), set * (1.45 + .2 * tk));
             // p21c: the light is the antler's own end (its sprite was cut from the ink in rmMake); it swells a little about the very tip as it flares, never round
             var cx2 = rm.tp.m + en[1] * rm.tp.w, cy2 = rm.tp.m + en[2] * rm.tp.h, kk = k0 * (.92 + .1 * pk * hiT + .06 * set + .03 * tk * set), hf = nb * kk / 2;
             tx.globalAlpha = Math.min(1, ea); tx.drawImage(en[6], cx2 - hf, cy2 - hf, nb * kk, nb * kk);

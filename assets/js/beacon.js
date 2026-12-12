@@ -513,7 +513,11 @@
         var whenDecoded = function () { afterMap(function () { if (deer.decode) deer.decode().then(deerReady, deerReady); else deerReady(); }); };
         if (deer.complete && deer.naturalWidth) whenDecoded();
         else { deer.addEventListener('load', whenDecoded, { once: true }); deer.addEventListener('error', deerReady, { once: true }); }
-        window.setTimeout(function () { openNow(); if (deer.complete && deer.naturalWidth) whenDecoded(); }, Math.max(mapWait() ? 600 : 0, 400 - (performance.now() - (window.__bcBoot || performance.now()))));   // p22: a map still on its way gets 600 ms at most
+        // slow-line fix (his yes, 12 Dec 2026, "a longer wait"): the clip still gets 600 ms at most, but the deer's own picture and the drawing maps get up to 4 s:
+        // without them no drawing can be made, and a slow line saw only the stand-in. On an ordinary line they are in long before, so nothing changes there.
+        var tB = performance.now(), d8Map = window.__rmDec8, need = function () { return !(deer.complete && deer.naturalWidth) || !!(rmMap && !rmMap.complete) || !!(d8Map && !d8Map.complete); };
+        var openTick = function () { if (T0 || !on) return; if (!need() || performance.now() - tB >= 4000) { openNow(); if (deer.complete && deer.naturalWidth) whenDecoded(); return; } window.setTimeout(openTick, 50); };
+        window.setTimeout(openTick, Math.max(mapWait() ? 600 : 0, 400 - (performance.now() - (window.__bcBoot || performance.now()))));   // p22: a clip still on its way gets 600 ms at most
         // a decode that never settles, or a load event missed while the picture switched size, must not hold the deer back
         var poll = function (n) {
           if (!on || cls.contains('bc-ready')) return;
