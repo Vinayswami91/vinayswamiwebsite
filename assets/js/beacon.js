@@ -31,7 +31,7 @@
   var SHEEN = 700;                       // half the shine picture's width (px), see site.css
   var home = !!document.querySelector('.page-home');
   var on = false, T0 = 0, moved = false, running = false, last = 0, lastMove = 0, startAt = 0;
-  var blocks = [], lines = [], golds = [], vh = 0, gone = 72, sb = 56, end = 0;
+  var blocks = [], rects = [], lineRects = [], lines = [], golds = [], vh = 0, gone = 72, sb = 56, end = 0;
   var deer = document.querySelector('.hero-sigil-wrap .home-hero__sigil');
   var brandImg = document.querySelector('.site-head .brand img');
   var wave = !!(window.CSS && window.CSS.registerProperty);
@@ -106,12 +106,12 @@
     var best = -1, bestD = 1e9;
     for (var j = 0; j < lines.length; j++) {
       if (!lines[j].geo || !lines[j].geo.length) continue;
-      var rj = lines[j].el.getBoundingClientRect(), dj = Math.abs(rj.top + rj.height / 2 - vh * .52);
+      var rj = lineRects[j] = lines[j].el.getBoundingClientRect(), dj = Math.abs(rj.top + rj.height / 2 - vh * .52);   // SITE-OPT-1: read once here, used again below (the writes below move no line)
       if (dj < vh * .22 && dj < bestD) { bestD = dj; best = j; }
     }
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i]; if (!ln.geo || !ln.geo.length) continue;
-      var r = ln.el.getBoundingClientRect();
+      var r = lineRects[i];
       if (r.bottom < -40 || r.top > vh + 40) {
         if (ln.sa) { ln.geo.forEach(function (p) { p[0].style.setProperty('--bc-sa', '0'); }); ln.sa = 0; }
         continue;
@@ -289,9 +289,12 @@
       var go = startAt && now >= startAt;
       if (!go) busy = true;
       var k = 1 - Math.exp(-dt / (moved ? FOLLOW : OPEN_FOLLOW));
+      // SITE-OPT-1 (13 Dec): every block is read first, then written. Read and written in turn, each read made the browser
+      // re-style the page (about eleven times a frame while scrolling); no block sits inside another, so the picture is the same.
+      for (var n = 0; n < blocks.length && go; n++) rects[n] = blocks[n].el.getBoundingClientRect();
       for (var i = 0; i < blocks.length && go; i++) {
         var b = blocks[i];
-        var r = b.el.getBoundingClientRect();
+        var r = rects[i];
         if (b.hero && !cls.contains('bc-opened')) continue;   // the title and line finish their opening first, even if the visitor scrolls
         if (b.held) continue;                                // joined late: stays as it is shown until the visitor scrolls
         if (!r.height && !r.width) continue;                 // not shown (a closed dropdown)
