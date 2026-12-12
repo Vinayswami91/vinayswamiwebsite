@@ -31,7 +31,7 @@
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/sky/o-d-01-darkpm-t-1920.webp" media="(min-width: 769px)">
 <link rel="preload" as="image" href="assets/sky/o-m-01-darkpm-1080.webp" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202612122300ws2">
+<link rel="stylesheet" href="assets/css/site.css?v=202612122300ws2f5">
 <link rel="stylesheet" href="assets/css/sky.css?v=202612122140">
 </head>
 <body class="evo evo-v3">
@@ -106,23 +106,18 @@
         <input type="hidden" name="subject" value="New Message (Something else) - vinayswaminathan.com">
         <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <div class="form__row form__row--contact">
-          <div class="ffield">
-            <label class="flabel" for="m-name">Full name</label>
-            <input class="finput" id="m-name" name="name" required maxlength="120" autocomplete="name">
-          </div>
-          <div class="ffield">
-            <label class="flabel" for="m-email">Email</label>
-            <input class="finput" id="m-email" type="email" name="email" required autocomplete="email">
-          </div>
-          <div class="ffield">
-            <label class="flabel" for="m-wa">WhatsApp number <span class="fhint">(optional)</span></label>
-            <input class="finput" id="m-wa" type="tel" name="whatsapp" autocomplete="tel">
-          </div>
+        <div class="ffield">
+          <label class="flabel" for="m-name">What&rsquo;s your name?</label>
+          <input class="finput" id="m-name" name="name" required maxlength="120" autocomplete="name">
         </div>
         <div class="ffield">
-          <label class="flabel" for="m-msg">What would you like to share?</label>
-          <textarea class="finput" id="m-msg" name="message" required rows="6" maxlength="4000"></textarea>
+          <label class="flabel" for="m-reach">What is the best way to reach you?</label>
+          <input class="finput" id="m-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="you@example.com  or  +91 …" aria-describedby="m-reach-hint">
+          <span id="m-reach-hint" class="fhint">Your email or your WhatsApp or phone number, whichever you prefer. For a number, include your country code.</span>
+        </div>
+        <div class="ffield">
+          <label class="flabel" for="m-msg">What are you coming with, and why are you reaching out?</label>
+          <textarea class="finput" id="m-msg" name="message" required rows="5" maxlength="4000"></textarea>
         </div>
         <button class="btn btn--solid" type="submit">Send <span aria-hidden="true">&rarr;</span></button>
       </form>
@@ -145,7 +140,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=202612130120p8" defer></script>
+<script src="assets/js/site.js?v=202612130120p8f5" defer></script>
 <script src="assets/js/beacon.js?v=202612122300m8" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>

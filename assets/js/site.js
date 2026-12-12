@@ -1489,6 +1489,22 @@
          (HTTP OK and success === true). On any failure the entered values
          stay in place. Without fetch, the form posts normally.
      --------------------------------------------------------------------- */
+  /* "What is the best way to reach you?": one box that takes an email or a
+     phone number. The form tells which it is (an "@" means email) and sends it
+     as "email" or "whatsapp", so the mail looks the same as before. */
+  var reachKind = function (v) { return v.indexOf('@') > -1 ? 'email' : 'tel'; };
+  document.querySelectorAll('input[data-reach-one]').forEach(function (inp) {
+    var check = function () {
+      var v = inp.value.trim(), msg = '';
+      if (v) {
+        if (reachKind(v) === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = 'That email does not look complete. Please check it, or give a phone number.'; }
+        else if (v.replace(/\D/g, '').length < 7 || /[^\d\s().+-]/.test(v)) msg = 'Please give an email, or a phone number with your country code.';
+      }
+      inp.setCustomValidity(msg);
+    };
+    inp.addEventListener('input', check); check();
+  });
+
   var FAIL_MSG = 'Your message did not go through. Please try again in a moment.';
   document.querySelectorAll('form[data-web3]').forEach(function (form) {
     var sent = document.getElementById(form.getAttribute('data-sent'));
@@ -1524,6 +1540,11 @@
           return;
         }
         if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+        if (el.hasAttribute('data-reach-one')) {      // one box, email or number: send under the field name the inbox already uses
+          var rv = el.value.trim();
+          if (reachKind(rv) === 'email') data.append('email', rv); else data.append('whatsapp', rv.replace(/[\s().-]/g, ''));
+          return;
+        }
         // Accept a phone number typed any way; send it without spaces, dashes or brackets.
         data.append(el.name, el.type === 'tel' ? el.value.replace(/[\s().-]/g, '') : el.value.trim());
       });

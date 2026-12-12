@@ -31,7 +31,7 @@
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/sky/o-d-lightpm-t-1920.webp" media="(min-width: 769px)">
 <link rel="preload" as="image" href="assets/sky/o-m-lightpm-1080.webp" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202612122300ws2">
+<link rel="stylesheet" href="assets/css/site.css?v=202612122300ws2f5">
 <link rel="stylesheet" href="assets/css/sky.css?v=202612122140">
 </head>
 <body class="evo evo-v3">
@@ -110,19 +110,18 @@
         <input type="hidden" name="from_name" value="vinayswaminathan.com">
         <input type="hidden" name="subject" value="Pattern Map beta - vinayswaminathan.com">
         <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="form__row form__row--contact">
-          <div class="ffield">
-            <label class="flabel" for="b-name">Full name</label>
-            <input class="finput" id="b-name" name="name" required maxlength="120" autocomplete="name">
-          </div>
-          <div class="ffield">
-            <label class="flabel" for="b-email">Email</label>
-            <input class="finput" id="b-email" type="email" name="email" required autocomplete="email">
-          </div>
+        <div class="ffield">
+          <label class="flabel" for="b-name">What&rsquo;s your name?</label>
+          <input class="finput" id="b-name" name="name" required maxlength="120" autocomplete="name">
         </div>
         <div class="ffield">
-          <label class="flabel" for="b-why">What draws you to this? <span class="fhint">(optional)</span></label>
-          <textarea class="finput" id="b-why" name="message" rows="3" maxlength="2000"></textarea>
+          <label class="flabel" for="b-reach">What is the best way to reach you?</label>
+          <input class="finput" id="b-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="you@example.com  or  +91 …" aria-describedby="b-reach-hint">
+          <span id="b-reach-hint" class="fhint">Your email or your WhatsApp or phone number, whichever you prefer. For a number, include your country code.</span>
+        </div>
+        <div class="ffield">
+          <label class="flabel" for="b-msg">What are you coming with, and why are you reaching out?</label>
+          <textarea class="finput" id="b-msg" name="message" required rows="5" maxlength="4000"></textarea>
         </div>
         <label class="choice"><input type="checkbox" name="consent" value="Email me about the Pattern Map beta" required>Email me about the Pattern Map beta. Nothing else.</label>
         <button class="btn btn--solid" type="submit">Join the beta <span aria-hidden="true">&rarr;</span></button>
@@ -158,7 +157,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=202612130120p8" defer></script>
+<script src="assets/js/site.js?v=202612130120p8f5" defer></script>
 <script src="assets/js/beacon.js?v=202612122300m8" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>
