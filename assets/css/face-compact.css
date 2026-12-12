@@ -1,25 +1,43 @@
-/* Compact FACE: the same component as Approach (.face, data-face, site.js section 6), smaller. Mock copy; not in site.css yet. */
+/* Home FACE, "the big word" (Vinay picked C, 12 Dec 2026): the same component as Approach
+   (.face, data-face, site.js section 6); the four letters are the picture, the open step sits beside them.
+   His notes, 12 Dec: no box around a chosen letter; the letters in the site's own gold and blue, at full
+   strength like every gold and blue word; one underline that slides from letter to letter. */
+.face--word .face__hint, .face--word .face__tip, .face--word .face__line { display:none; }
+.face.face--word.is-js .face__layout { display:grid; grid-template-columns:auto minmax(0,1fr); gap:64px; align-items:center; justify-items:start; margin-top:var(--s-2); }
 
+/* The word: four equal columns, so the one underline can slide a column at a time. */
+.face.face--word.is-js .face__rail { position:relative; display:grid; grid-template-columns:repeat(4,.94em); gap:0; width:max-content; max-width:100%;
+  margin:0; transform:translateX(-.18em); padding:0 0 18px; font-size:clamp(6rem,11vw,9.6rem); }
+.face--word .face__rail::before { content:none; }
+.face.face--word .face__btn, .face.face--word .face__btn:hover, .face.face--word .face__btn:not([aria-expanded="true"]):hover, .face.face--word .face__btn[aria-expanded="true"] {
+  width:auto; height:auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+.face.face--word .face__btn { font-size:inherit; line-height:.86; text-align:center; -webkit-tap-highlight-color:transparent; transition:none; }
+/* At this size the moving shine and breath wash the letters pale: here they stay the plain gold and blue of the site's words. */
+html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.face--word .face__btn > span[aria-hidden]:first-child {
+  animation:none; background-image:none; -webkit-text-fill-color:currentColor; filter:none; text-shadow:none; }
+.face.face--word .face__btn:focus-visible { outline:2px solid var(--c); outline-offset:6px; border-radius:6px; }
+.face.face--word.is-js .face__rail::after { content:""; position:absolute; left:0; bottom:0; width:25%; height:2px; color:var(--accent-brass);
+  background:linear-gradient(currentColor,currentColor) center / 58% 100% no-repeat; opacity:0; transform:translateX(0);
+  transition:transform 560ms var(--ease-calm), color 560ms var(--ease-calm), opacity var(--motion-base) var(--ease); }
+.face--word .face__rail:has(.face__btn[aria-expanded="true"])::after { opacity:1; }
+.face--word .face__rail:has(.face__btn:nth-child(2)[aria-expanded="true"])::after { transform:translateX(100%); color:var(--emphasis-blue); }
+.face--word .face__rail:has(.face__btn:nth-child(3)[aria-expanded="true"])::after { transform:translateX(200%); }
+.face--word .face__rail:has(.face__btn:nth-child(4)[aria-expanded="true"])::after { transform:translateX(300%); color:var(--emphasis-blue); }
+@media (prefers-reduced-motion: reduce) { .face.face--word.is-js .face__rail::after { transition:none; } }
+@supports not selector(:has(*)) {   /* older browsers: a still underline under the open letter */
+  .face.face--word.is-js .face__rail::after { content:none; }
+  .face--word .face__btn[aria-expanded="true"]::after { content:""; position:absolute; left:21%; right:21%; bottom:-18px; height:2px; background:var(--c); }
+}
 
-
-.face--compact .face__hint { display:none; }
-.face--compact .face__rail { gap:34px; margin-bottom:26px; }
-.face--compact .face__rail::before { left:22px; right:22px; }
-.face--compact .face__btn { width:46px; height:46px; font-size:1.4rem; }
-.face--compact .face__tip { opacity:1; transform:translate(-50%,0); font-size:.62rem; letter-spacing:.12em; }
-.face.face--compact.is-js .face__panels { max-width:520px; }
-.face.face--compact.is-js .face__panel { padding:0; border:0; background:none; text-align:center; gap:4px; }
-.face--compact .face__panel h3 { font-size:var(--t-lede,1.15rem); }
-.face--compact .face__panel p { font-size:.95rem; margin:0; opacity:.85; }
-.face--compact .face__line { display:none; }
-
-@media (max-width:640px){
-  
-  .face.face--compact.is-js .face__layout{grid-template-columns:1fr;justify-items:center;gap:12px}
-  .face--compact .face__rail{flex-direction:row;gap:26px;padding:0;margin-bottom:24px;justify-content:center}
-  .face--compact .face__rail::before{top:50%;bottom:auto;left:22px;right:22px;width:auto;height:1px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(var(--brass-rgb),.45),rgba(var(--glow-blue),.45))}
-  .face--compact .face__btn{width:44px;height:44px;font-size:1.35rem}
-  .face--compact .face__tip{display:block;font-size:.55rem;letter-spacing:.08em;padding:3px 7px}
-  .face.face--compact.is-js .face__panel{padding:0}
-  .face--compact .face__panel h3{font-size:1.15rem}
+.face.face--word.is-js .face__panels { max-width:none; margin:0; align-self:center; }
+.face.face--word.is-js .face__panel { padding:6px 0 6px 44px; border:0; border-left:1px solid var(--line); border-radius:0; background:none; text-align:left; gap:12px; }
+.face--word .face__panel h3 { font-size:var(--t-heading); line-height:1.15; text-wrap:balance; }
+.face--word .face__panel p { font-size:var(--t-lede); color:var(--muted); margin:0; max-width:32rem; }
+@media (max-width:900px){
+  .face.face--word.is-js .face__layout { grid-template-columns:1fr; gap:22px; justify-items:stretch; }
+  .face.face--word.is-js .face__rail { flex-direction:row; font-size:min(23vw,8rem); padding-bottom:14px; }
+  .face.face--word.is-js .face__panels { min-height:9.6rem; }
+  .face.face--word.is-js .face__panel { padding:0; border-left:0; }
+  .face--word .face__panel h3 { font-size:1.5rem; }
+  .face--word .face__panel p { font-size:1.05rem; }
 }

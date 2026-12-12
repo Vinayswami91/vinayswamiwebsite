@@ -42,7 +42,7 @@ def face_section():
     <h2 id="face-title" class="marker">{X["title"]}</h2>
     <p class="statement">{X["statement"]}</p>
     <p class="lede lede--wide">{X["lede"]}</p>
-    <div class="face face--compact" data-face><p class="face__hint" hidden>Choose a letter</p><div class="face__layout">
+    <div class="face face--word" data-face><p class="face__hint" hidden>Choose a letter</p><div class="face__layout">
     <div class="face__rail" role="group" aria-label="The four steps of FACE" hidden>{btn}</div>
     <div class="face__panels">
 {pan}
