@@ -530,7 +530,7 @@
       if (!measure()) return false;
       if (ec && ec.w !== g.w) { var oc = ec.cv; if (oc.parentNode) oc.parentNode.removeChild(oc); ec = null; }   // a new width: a new canvas at the new size
       ecMake();
-      var st = !toDock && ec && !lite ? 1 : 0, hm = st === 1, sO = 1;
+      var st = !toDock && ec && !lite ? 1 : 0, hm = st === 1, sO = 1, homeFade = null;
       if (ec) { ec.lr = -1; ecDraw(p, st); }          // p12: the copy is drawn before its first frame (no blank frame)
       place();
       if (toDock) {                                  // leaving home: the copy takes over in the same frame, exactly where the deer stands
@@ -585,10 +585,18 @@
       anims = anims.concat([held(fpool, kG), held(flyNb, kC), held(smBox, kS), held(smGlow, kSg), held(spray, kY), held(brandName, kN)]);
       if (sO < .99) {                                // scrolled during the opening: the copy comes up from the hero's strength as p moves (held, so a turn turns it back)
         var kF = []; for (var f = 0; f <= N; f++) kF.push({ opacity: sO + (1 - sO) * sm(0, .12, f / N), offset: f / N });
-        anims.push(held(fly, kF));
+        var fA = held(fly, kF); anims.push(fA);
+        // PHONE-BUGS-3 (his phone, 13 Dec: swipe down just after the opening, then back up, and "the sigil suddenly appears fully drawn"). sO is read from the hero's own picture,
+        // which the drawn opening keeps hidden (html.rm: its clip carries the deer), so it was 0 and the copy faded to nothing as it came home, then the hero snapped in whole.
+        // Coming home the hero is whole at the end, so from the turn on the copy grows to full strength instead of retracing the fade-in.
+        homeFade = function (p0) {
+          var o0 = sO + (1 - sO) * sm(0, .12, p0), i = anims.indexOf(fA); if (i < 0) return;
+          var kH = []; for (var f = 0; f <= N; f++) { var x = f / N; kH.push({ opacity: x >= p0 ? sO + (1 - sO) * sm(0, .12, x) : o0 + (1 - o0) * sm(0, 1, 1 - x / p0), offset: x }); }
+          kill(fA); anims[i] = held(fly, kH);
+        };
       }
       fly.style.opacity = '1'; extras.forEach(function (el) { el.style.opacity = '1'; });
-      pe = p; fl = { st: st, m: p, hz: toDock ? 0 : -1, anims: anims, geo: { b: Math.random() * 2 - 1, w: .5 + .5 * Math.random(), ph: Math.random() * 6.2832 } };   // a little chance in each flight's line
+      pe = p; fl = { st: st, m: p, hz: toDock ? 0 : -1, anims: anims, homeFade: homeFade, geo: { b: Math.random() * 2 - 1, w: .5 + .5 * Math.random(), ph: Math.random() * 6.2832 } };   // a little chance in each flight's line
       trail.length = 0; motes.length = 0;
       if (lcMake()) lc.cv.style.display = 'block';
       return true;
@@ -711,7 +719,8 @@
       var om = 4.74 / JT.follow, xo = p - pe, ex = Math.exp(-om * dt), cc = pv + om * xo, p0 = p;
       p = pe + (xo + cc * dt) * ex; pv = (pv - om * cc * dt) * ex;
       if (p < 0) { p = 0; if (pv < 0) pv = 0; } else if (p > 1) { p = 1; if (pv > 0) pv = 0; }
-      if (pe === pt && (pt === 0 || pt === 1) && Math.abs(pt - p) < .004) { p = pt; pv = 0; }   // home, or in the header: the last hair is not waited for (it used to hang for most of a second)
+      if (pe === pt && (pt === 0 || pt === 1) && Math.abs(pt - p) < .004) { p = pt; pv = 0; }
+      if (fl.homeFade && p < p0) { fl.homeFade(p0); fl.homeFade = null; }   // PHONE-BUGS-3: the first move home (see start)   // home, or in the header: the last hair is not waited for (it used to hang for most of a second)
       // the header's light and line answer the light's LANDING (measured: they waited about .8 s for the spring's last hair, with nothing on screen in between)
       if (!handing) { if (fl.hz === -1) { if (p < .8) fl.hz = 0; } else if (!fl.hz && p > .9 && pt > .9) { fl.hz = 1; hzLit(true); } else if (fl.hz === 1 && p < .8) { fl.hz = 0; hzLit(false); } }
       if (fl.st === 0 && ec) {                         // p18 (his note 4): on the way home the deer stays as light until the light is back at the brow, then reforms
