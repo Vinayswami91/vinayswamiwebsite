@@ -1,8 +1,7 @@
 /* sky.css · the one-flow sky (written by tools/sky_build.py; edit the script, not this file) */
 :root { --sky-scr: 100vh; --sky-f: clamp(140px, 24vh, 300px); }
 @supports (height: 100lvh) { :root { --sky-scr: 100lvh; --sky-f: clamp(140px, 24lvh, 300px); } }
-html.has-sky { background-color: #0a1c26; }
-@media (min-width: 769px) { html.has-sky { background-color: #081822; } }
+html.has-sky { background-color: #070D1A; }
 html.has-sky body { position: relative; background: transparent; }
 .sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; container: sky / size; }
 .sky__in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -167,80 +166,58 @@ html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--s
 @media (max-width: 768.98px) {
   .sky--own .d { display: none; }
   .sky--own .sky__veil { background: linear-gradient(90deg, rgba(8,16,32,.34), rgba(8,16,32,.58) 24%, rgba(8,16,32,.58) 76%, rgba(8,16,32,.34)); }
-  html.sky-offerings { background-color: #0a1c26; }
   .sky--offerings .sky__in { background: linear-gradient(#163d5c, #163149, #08151e, #0b253f, #0f222f, #091924, #081822, #0a1c26); }
   .sky--offerings .sky__p0 { background-color: #163d5c; background-image: url("../sky/o-m-lightpd-t-1080.jpg"); background-image: image-set(url("../sky/o-m-lightpd-t-1080.avif") type("image/avif"), url("../sky/o-m-lightpd-t-1080.webp") type("image/webp"), url("../sky/o-m-lightpd-t-1080.jpg") type("image/jpeg")); }
-  html.sky-approach { background-color: #163d5c; }
   .sky--approach .sky__in { background: linear-gradient(#091a23, #08151e, #081822, #0b253f, #163149, #163d5c); }
   .sky--approach .sky__p0 { background-color: #091a23; background-image: url("../sky/o-m-03-darksm-1080.jpg"); background-image: image-set(url("../sky/o-m-03-darksm-1080.avif") type("image/avif"), url("../sky/o-m-03-darksm-1080.webp") type("image/webp"), url("../sky/o-m-03-darksm-1080.jpg") type("image/jpeg")); }
-  html.sky-training { background-color: #091924; }
   .sky--training .sky__in { background: linear-gradient(#0b253f, #08151e, #03172c, #091924); }
   .sky--training .sky__p0 { background-color: #0b253f; background-image: url("../sky/o-m-lightsd-t-f1-1080.jpg"); background-image: image-set(url("../sky/o-m-lightsd-t-f1-1080.avif") type("image/avif"), url("../sky/o-m-lightsd-t-f1-1080.webp") type("image/webp"), url("../sky/o-m-lightsd-t-f1-1080.jpg") type("image/jpeg")); }
-  html.sky-about { background-color: #163d5c; }
   .sky--about .sky__in { background: linear-gradient(#0a1c26, #081822, #091924, #163d5c); }
   .sky--about .sky__p0 { background-color: #0a1c26; background-image: url("../sky/o-m-01-darkpm-f2-1080.jpg"); background-image: image-set(url("../sky/o-m-01-darkpm-f2-1080.avif") type("image/avif"), url("../sky/o-m-01-darkpm-f2-1080.webp") type("image/webp"), url("../sky/o-m-01-darkpm-f2-1080.jpg") type("image/jpeg")); }
   .sky.sky--about .s1 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.0000); height: calc((100% - var(--sky-scr)) * 0.4200); }
   .sky.sky--about .s2 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.2400); height: calc((100% - var(--sky-scr)) * 0.5800); }
   .sky.sky--about .s3 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.7400); height: calc((100% - var(--sky-scr)) * 0.2600); }
-  html.sky-groupwork { background-color: #0a1c26; }
   .sky--groupwork .sky__in { background: linear-gradient(#0f222f, #091924, #081822, #0a1c26); }
   .sky--groupwork .sky__p0 { background-color: #0f222f; background-image: url("../sky/o-m-hero-homed-t-1080.jpg"); background-image: image-set(url("../sky/o-m-hero-homed-t-1080.avif") type("image/avif"), url("../sky/o-m-hero-homed-t-1080.webp") type("image/webp"), url("../sky/o-m-hero-homed-t-1080.jpg") type("image/jpeg")); }
-  html.sky-start { background-color: #0a1c26; }
   .sky--start .sky__in { background: linear-gradient(#163149, #163d5c, #0a1c26); }
   .sky--start .sky__p0 { background-color: #163149; background-image: url("../sky/o-m-lightpm-1080.jpg"); background-image: image-set(url("../sky/o-m-lightpm-1080.avif") type("image/avif"), url("../sky/o-m-lightpm-1080.webp") type("image/webp"), url("../sky/o-m-lightpm-1080.jpg") type("image/jpeg")); }
-  html.sky-alignment { background-color: #08151e; }
   .sky--alignment .sky__in { background: linear-gradient(#03172c, #0b253f, #08151e); }
   .sky--alignment .sky__p0 { background-color: #03172c; background-image: url("../sky/o-m-lightsm-f2-1080.jpg"); background-image: image-set(url("../sky/o-m-lightsm-f2-1080.avif") type("image/avif"), url("../sky/o-m-lightsm-f2-1080.webp") type("image/webp"), url("../sky/o-m-lightsm-f2-1080.jpg") type("image/jpeg")); }
-  html.sky-collaborate { background-color: #091a23; }
   .sky--collaborate .sky__in { background: linear-gradient(#08151e, #081822, #091a23); }
   .sky--collaborate .sky__p0 { background-color: #08151e; background-image: url("../sky/o-m-03-darksd-t-1080.jpg"); background-image: image-set(url("../sky/o-m-03-darksd-t-1080.avif") type("image/avif"), url("../sky/o-m-03-darksd-t-1080.webp") type("image/webp"), url("../sky/o-m-03-darksd-t-1080.jpg") type("image/jpeg")); }
-  html.sky-group-interest { background-color: #0f222f; }
   .sky--group-interest .sky__in { background: linear-gradient(#091a23, #0f222f); }
   .sky--group-interest .sky__p0 { background-color: #091a23; background-image: url("../sky/o-m-03-darksm-f2-1080.jpg"); background-image: image-set(url("../sky/o-m-03-darksm-f2-1080.avif") type("image/avif"), url("../sky/o-m-03-darksm-f2-1080.webp") type("image/webp"), url("../sky/o-m-03-darksm-f2-1080.jpg") type("image/jpeg")); }
-  html.sky-privacy { background-color: #091a23; }
   .sky--privacy .sky__in { background: linear-gradient(#020f1c, #091a23); }
   .sky--privacy .sky__p0 { background-color: #020f1c; background-image: url("../sky/o-m-hero-homed-v3-t-1080.jpg"); background-image: image-set(url("../sky/o-m-hero-homed-v3-t-1080.avif") type("image/avif"), url("../sky/o-m-hero-homed-v3-t-1080.webp") type("image/webp"), url("../sky/o-m-hero-homed-v3-t-1080.jpg") type("image/jpeg")); }
-  html.sky-connect { background-color: #081822; }
   .sky--connect .sky__in { background: linear-gradient(#0a1c26, #081822); }
   .sky--connect .sky__p0 { background-color: #0a1c26; background-image: url("../sky/o-m-01-darkpm-1080.jpg"); background-image: image-set(url("../sky/o-m-01-darkpm-1080.avif") type("image/avif"), url("../sky/o-m-01-darkpm-1080.webp") type("image/webp"), url("../sky/o-m-01-darkpm-1080.jpg") type("image/jpeg")); }
 }
 @media (min-width: 769px) {
   .sky--own .m { display: none; }
   .sky--own .sky__veil { background: linear-gradient(90deg, rgba(10,16,32,.06), rgba(10,16,32,.50) calc(50% - 620px), rgba(10,16,32,.50) calc(50% + 620px), rgba(10,16,32,.06)); }
-  html.sky-offerings { background-color: #0a1c26; }
   .sky--offerings .sky__in { background: linear-gradient(#163d5c, #163149, #08151e, #0b253f, #0f222f, #091924, #081822, #0a1c26); }
   .sky--offerings .sky__p0 { background-color: #163d5c; background-image: url("../sky/o-d-lightpd-1920.jpg"); background-image: image-set(url("../sky/o-d-lightpd-1920.avif") type("image/avif"), url("../sky/o-d-lightpd-1920.webp") type("image/webp"), url("../sky/o-d-lightpd-1920.jpg") type("image/jpeg")); }
-  html.sky-approach { background-color: #163d5c; }
   .sky--approach .sky__in { background: linear-gradient(#091a23, #08151e, #081822, #0b253f, #163149, #163d5c); }
   .sky--approach .sky__p0 { background-color: #091a23; background-image: url("../sky/o-d-03-darksm-t-1920.jpg"); background-image: image-set(url("../sky/o-d-03-darksm-t-1920.avif") type("image/avif"), url("../sky/o-d-03-darksm-t-1920.webp") type("image/webp"), url("../sky/o-d-03-darksm-t-1920.jpg") type("image/jpeg")); }
-  html.sky-training { background-color: #091924; }
   .sky--training .sky__in { background: linear-gradient(#0b253f, #08151e, #03172c, #091924); }
   .sky--training .sky__p0 { background-color: #0b253f; background-image: url("../sky/o-d-lightsd-f1-1920.jpg"); background-image: image-set(url("../sky/o-d-lightsd-f1-1920.avif") type("image/avif"), url("../sky/o-d-lightsd-f1-1920.webp") type("image/webp"), url("../sky/o-d-lightsd-f1-1920.jpg") type("image/jpeg")); }
-  html.sky-about { background-color: #163d5c; }
   .sky--about .sky__in { background: linear-gradient(#0a1c26, #081822, #091924, #163d5c); }
   .sky--about .sky__p0 { background-color: #0a1c26; background-image: url("../sky/o-d-01-darkpm-t-f2-1920.jpg"); background-image: image-set(url("../sky/o-d-01-darkpm-t-f2-1920.avif") type("image/avif"), url("../sky/o-d-01-darkpm-t-f2-1920.webp") type("image/webp"), url("../sky/o-d-01-darkpm-t-f2-1920.jpg") type("image/jpeg")); }
   .sky.sky--about .s1 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.0000); height: calc((100% - var(--sky-scr)) * 0.4200); }
   .sky.sky--about .s2 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.2400); height: calc((100% - var(--sky-scr)) * 0.5800); }
   .sky.sky--about .s3 { top: calc(var(--sky-scr) + (100% - var(--sky-scr)) * 0.7400); height: calc((100% - var(--sky-scr)) * 0.2600); }
-  html.sky-groupwork { background-color: #0a1c26; }
   .sky--groupwork .sky__in { background: linear-gradient(#0f222f, #091924, #081822, #0a1c26); }
   .sky--groupwork .sky__p0 { background-color: #0f222f; background-image: url("../sky/o-d-hero-homed-1920.jpg"); background-image: image-set(url("../sky/o-d-hero-homed-1920.avif") type("image/avif"), url("../sky/o-d-hero-homed-1920.webp") type("image/webp"), url("../sky/o-d-hero-homed-1920.jpg") type("image/jpeg")); }
-  html.sky-start { background-color: #0a1c26; }
   .sky--start .sky__in { background: linear-gradient(#163149, #163d5c, #0a1c26); }
   .sky--start .sky__p0 { background-color: #163149; background-image: url("../sky/o-d-lightpm-t-1920.jpg"); background-image: image-set(url("../sky/o-d-lightpm-t-1920.avif") type("image/avif"), url("../sky/o-d-lightpm-t-1920.webp") type("image/webp"), url("../sky/o-d-lightpm-t-1920.jpg") type("image/jpeg")); }
-  html.sky-alignment { background-color: #08151e; }
   .sky--alignment .sky__in { background: linear-gradient(#03172c, #0b253f, #08151e); }
   .sky--alignment .sky__p0 { background-color: #03172c; background-image: url("../sky/o-d-lightsm-t-f2-1920.jpg"); background-image: image-set(url("../sky/o-d-lightsm-t-f2-1920.avif") type("image/avif"), url("../sky/o-d-lightsm-t-f2-1920.webp") type("image/webp"), url("../sky/o-d-lightsm-t-f2-1920.jpg") type("image/jpeg")); }
-  html.sky-collaborate { background-color: #091a23; }
   .sky--collaborate .sky__in { background: linear-gradient(#08151e, #081822, #091a23); }
   .sky--collaborate .sky__p0 { background-color: #08151e; background-image: url("../sky/o-d-03-darksd-1920.jpg"); background-image: image-set(url("../sky/o-d-03-darksd-1920.avif") type("image/avif"), url("../sky/o-d-03-darksd-1920.webp") type("image/webp"), url("../sky/o-d-03-darksd-1920.jpg") type("image/jpeg")); }
-  html.sky-group-interest { background-color: #0f222f; }
   .sky--group-interest .sky__in { background: linear-gradient(#091a23, #0f222f); }
   .sky--group-interest .sky__p0 { background-color: #091a23; background-image: url("../sky/o-d-03-darksm-t-f2-1920.jpg"); background-image: image-set(url("../sky/o-d-03-darksm-t-f2-1920.avif") type("image/avif"), url("../sky/o-d-03-darksm-t-f2-1920.webp") type("image/webp"), url("../sky/o-d-03-darksm-t-f2-1920.jpg") type("image/jpeg")); }
-  html.sky-privacy { background-color: #091a23; }
   .sky--privacy .sky__in { background: linear-gradient(#020f1c, #091a23); }
   .sky--privacy .sky__p0 { background-color: #020f1c; background-image: url("../sky/o-d-hero-homed-v3-1920.jpg"); background-image: image-set(url("../sky/o-d-hero-homed-v3-1920.avif") type("image/avif"), url("../sky/o-d-hero-homed-v3-1920.webp") type("image/webp"), url("../sky/o-d-hero-homed-v3-1920.jpg") type("image/jpeg")); }
-  html.sky-connect { background-color: #081822; }
   .sky--connect .sky__in { background: linear-gradient(#0a1c26, #081822); }
   .sky--connect .sky__p0 { background-color: #0a1c26; background-image: url("../sky/o-d-01-darkpm-t-1920.jpg"); background-image: image-set(url("../sky/o-d-01-darkpm-t-1920.avif") type("image/avif"), url("../sky/o-d-01-darkpm-t-1920.webp") type("image/webp"), url("../sky/o-d-01-darkpm-t-1920.jpg") type("image/jpeg")); }
 }
@@ -256,7 +233,7 @@ html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--s
 @keyframes sky-hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100cqh - 100%), 0); } }
 @supports (animation-timeline: scroll()) {
   @media (max-width: 768.98px) and (prefers-reduced-motion: no-preference) {
-    html.sky-home { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; background-color: #214560; }
+    html.sky-home { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; }
     html.sky-home .sky picture.m, html.sky-home .sky__veil { display: none; }
     html.sky-home .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: #06131f; animation: sky-hm-drift linear both; animation-timeline: scroll(root block); }
     html.sky-home .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 70vh); mask-image: linear-gradient(transparent, #000 70vh); transition: opacity 2600ms ease 300ms; }
@@ -267,7 +244,7 @@ html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--s
   }
 }
 @media (max-width: 768.98px) {
-  html.sky-home.sky-js { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; background-color: #214560; }
+  html.sky-home.sky-js { --hm-top: 1.0; --hm-a: 7.0352; --hm-pool: 0.56; }
   html.sky-home.sky-js .sky picture.m, html.sky-home.sky-js .sky__veil { display: none; }
   html.sky-home.sky-js .sky__in { height: calc(var(--sky-scr) * var(--hm-top) + 100cqw * var(--hm-a)); background: #06131f; animation: none; }
   html.sky-home.sky-js .sky__hm { display: block; top: calc(var(--sky-scr) * var(--hm-top)); height: calc(100cqw * var(--hm-a)); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 70vh); mask-image: linear-gradient(transparent, #000 70vh); transition: opacity 2600ms ease 300ms; }
