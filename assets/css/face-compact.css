@@ -3,11 +3,11 @@
    His notes, 12 Dec: no box around a chosen letter; the letters in the site's own gold and blue, at full
    strength like every gold and blue word; one underline that slides from letter to letter. */
 .face--word .face__hint, .face--word .face__tip, .face--word .face__line { display:none; }
-.face.face--word.is-js .face__layout { display:grid; grid-template-columns:auto minmax(0,1fr); gap:64px; align-items:center; justify-items:start; margin-top:var(--s-2); }
+.face.face--word.is-js .face__layout { display:grid; grid-template-columns:auto minmax(0,1fr); gap:64px; align-items:center; justify-items:start; margin-top:0; }
 
 /* The word: four equal columns, so the one underline can slide a column at a time. */
 .face.face--word.is-js .face__rail { position:relative; display:grid; grid-template-columns:repeat(4,.94em); gap:0; width:max-content; max-width:100%;
-  margin:0; transform:translateX(-.18em); padding:0 0 18px; font-size:clamp(6rem,11vw,9.6rem); }
+  margin:-.1em 0 0; transform:translateX(-.18em); padding:0 0 18px; font-size:clamp(6rem,11vw,9.6rem); }
 .face--word .face__rail::before { content:none; }
 .face.face--word .face__btn, .face.face--word .face__btn:hover, .face.face--word .face__btn:not([aria-expanded="true"]):hover, .face.face--word .face__btn[aria-expanded="true"] {
   width:auto; height:auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
@@ -41,14 +41,20 @@ html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.
   .face--word .face__btn[aria-expanded="true"]::after { content:""; position:absolute; left:21%; right:21%; bottom:calc(-18px + .13em); height:2px; background:var(--c); }
 }
 
-.face.face--word.is-js .face__panels { max-width:none; margin:0; align-self:center; }
+/* Spacing (SPACING-1, Vinay 13 Dec: "too much space above FACE, and below it where See the full approach sits"):
+   the lede to the letters is the one text-to-block gap (2 x --flow: no extra margin, and the rail is pulled up by
+   the empty line space above the capitals, .1em); the open step and the link keep the one --flow gap. The four
+   steps share one grid cell, so the block is as tall as the longest step: no reserved empty height under a
+   short one, and nothing below moves when a letter is chosen. */
+.face.face--word.is-js .face__panels { max-width:none; margin:0; align-self:center; display:grid; }
+.face.face--word.is-js .face__panel { grid-area:1 / 1; }
+.face.face--word.is-js .face__panel[hidden] { display:grid !important; visibility:hidden; }   /* beats the site-wide [hidden] rule, here only */
 .face.face--word.is-js .face__panel { padding:6px 0 6px 44px; border:0; border-left:1px solid var(--line); border-radius:0; background:none; text-align:left; gap:12px; }
 .face--word .face__panel h3 { font-size:var(--t-heading); line-height:1.15; text-wrap:balance; }
 .face--word .face__panel p { font-size:var(--t-lede); color:var(--muted); margin:0; max-width:32rem; }
 @media (max-width:900px){
   .face.face--word.is-js .face__layout { grid-template-columns:1fr; gap:22px; justify-items:stretch; }
   .face.face--word.is-js .face__rail { flex-direction:row; font-size:min(23vw,8rem); padding-bottom:14px; }
-  .face.face--word.is-js .face__panels { min-height:9.6rem; }
   .face.face--word.is-js .face__panel { padding:0; border-left:0; }
   .face--word .face__panel h3 { font-size:1.5rem; }
   .face--word .face__panel p { font-size:1.05rem; }
