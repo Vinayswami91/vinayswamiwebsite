@@ -1788,6 +1788,12 @@
        (rounds/r-2026-12-03-motion/compare-1/loop-p6/p22j/tools/grade.py, apply.py). It works on the light above the shader's k only. */
     var slowNet = /(^|-)2g$/.test((nav.connection && nav.connection.effectiveType) || '');
     var HY = R1 && !!mapImg && (force || !slowNet) && !/[?&]rmh=0/.test(location.search), vid = null;
+    /* OPENING-HANDOVER (his note, 12 Dec 2026: "between the video and the final sigil, it temporarily changes to a sigil with a different
+       colour gradient"). Measured (Chrome, desktop): the clip ends at about .6 (antlers) to .8 (face) of the picture's own light, same hue; the drawn
+       deer then took over at .5 with its lines whitened grey (the drawn opening's own fresh-line look), so the deer dipped darker and greyer before
+       climbing to the picture. After the clip the drawn deer now starts at the clip's level (HY_KD0), unwhitened (p = 2 puts every line past its
+       fresh moment), and rises from the centre to the picture as before. The drawn opening without the clip is unchanged. */
+    var HY_KD0 = .93, HY_CA = .75;
     var HY_BOX = [.1292, .14, .7417, .733], HY_AR = 500 / 480, HX0 = 3600, HX1 = 4000, HY_G0 = 3850, HY_G1 = 4400, HY_E0 = 3700, HY_E1 = 4500, HY_W0 = 3800, HY_SHARP = .9;   // the clip's deer has settled onto the site's by 3.6 s; its antler lights dim 3.6 to 3.9 and its glow starts at 3.9, so the drawn glow and the wave move with it
     /* p22h live fix 2 (9 Dec, his note: "what is live is not what I have been watching being tested"): on a first visit the clip was asked for only
        once this file had arrived, and came about a second after the opening had begun. Home's head script now asks for it at once (window.__rmVid,
@@ -1883,7 +1889,7 @@
          only, chin to antler tips); f = the colour front, one beat behind it, so the lines are seen white first (o8); g = the deer's own
          glow (o10): the colour comes in a little dim and reaches its full blues only as the glow comes; j = the seven jewel lines, rising
          from the forehead to the top (o8, the dotted lines between the antlers in the clip, 2.9 to 3.9 s). Nothing outside the ink. */
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D d,m,k;uniform float p,b,g,f,j,e;varying vec2 v;' + EG.fn + 'void main(){' + EG.main + 'vec4 c=texture2D(d,w)*fd;vec4 mm=texture2D(m,w);float t=mm.r;vec3 un=c.rgb/max(c.a,.01);float hi=max(un.r,max(un.g,un.b));float lo=min(un.r,min(un.g,un.b));float wl=smoothstep(.62,.8,hi)*smoothstep(.55,.75,lo/max(hi,.01))*smoothstep(.55,.85,c.a);float sl=smoothstep(t,t+.02,p);float sf=smoothstep(t,t+.07,f);float s=mix(sf,max(sl,sf),wl);float gm=smoothstep(.3,.7,mm.b);float jt=clamp((v.y-.5)/.5,0.,1.);float sj=smoothstep(jt,jt+.1,j);s=mix(s,sj,gm);float ag=p-t;float hd=wl*sl*(1.-smoothstep(0.,.025,ag))*(1.-gm);float cool=1.-smoothstep(.03,.3,ag);float gr=1.-smoothstep(g*1.05-.3,g*1.05,length(w-vec2(.5)));float kd=mix(mix(.5+.5*gr,1.,wl),1.,gm);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,wl*cool*.6);vec4 o=vec4(q*(kd+b)+vec3(.84,.93,1.)*c.a*hd*.9,c.a)*s;o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D d,m,k;uniform float p,b,g,f,j,e,z;varying vec2 v;' + EG.fn + 'void main(){' + EG.main + 'vec4 c=texture2D(d,w)*fd;vec4 mm=texture2D(m,w);float t=mm.r;vec3 un=c.rgb/max(c.a,.01);float hi=max(un.r,max(un.g,un.b));float lo=min(un.r,min(un.g,un.b));float wl=smoothstep(.62,.8,hi)*smoothstep(.55,.75,lo/max(hi,.01))*smoothstep(.55,.85,c.a);float sl=smoothstep(t,t+.02,p);float sf=smoothstep(t,t+.07,f);float s=mix(sf,max(sl,sf),wl);float gm=smoothstep(.3,.7,mm.b);float jt=clamp((v.y-.5)/.5,0.,1.);float sj=smoothstep(jt,jt+.1,j);s=mix(s,sj,gm);float ag=p-t;float hd=wl*sl*(1.-smoothstep(0.,.025,ag))*(1.-gm);float cool=1.-smoothstep(.03,.3,ag);float gr=1.-smoothstep(g*1.05-.3,g*1.05,length(w-vec2(.5)));float kd=mix(mix(z+(1.-z)*gr,1.,wl),1.,gm);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,wl*cool*.6);vec4 o=vec4(q*(kd+b)+vec3(.84,.93,1.)*c.a*hd*.9,c.a)*s;o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('rm link'); gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -1975,7 +1981,7 @@
         heads = heads.map(function (hb) { return hb.filter(function (q) { return q[2] >= 3; }).sort(function (a2, b2) { return b2[2] - a2[2]; }).slice(0, 4).map(function (q) { return [(q[0] / q[2] + .5) / mw, (q[1] / q[2] + .5) / mh]; }); });
         tp = { ends: ends, heads: heads, glow: glow, gs: GS, k: dR.width * dpr / mw, m: tm * dpr, w: dR.width * dpr, h: dR.height * dpr };
       } catch (e) { tp = null; }
-      return { hy: hyb, tp: tp, tc: tc, tx: tc && tc.getContext('2d'), cv: cv, gl: gl, p: gl.getUniformLocation(pr, 'p'), b: gl.getUniformLocation(pr, 'b'), g: R1 ? gl.getUniformLocation(pr, 'g') : null, f: R1 ? gl.getUniformLocation(pr, 'f') : null, j: R1 ? gl.getUniformLocation(pr, 'j') : null, e: R1 ? gl.getUniformLocation(pr, 'e') : null };
+      return { hy: hyb, tp: tp, tc: tc, tx: tc && tc.getContext('2d'), cv: cv, gl: gl, p: gl.getUniformLocation(pr, 'p'), b: gl.getUniformLocation(pr, 'b'), g: R1 ? gl.getUniformLocation(pr, 'g') : null, f: R1 ? gl.getUniformLocation(pr, 'f') : null, j: R1 ? gl.getUniformLocation(pr, 'j') : null, e: R1 ? gl.getUniformLocation(pr, 'e') : null, z: R1 ? gl.getUniformLocation(pr, 'z') : null };
     };
     var rmDropGl = function () {
       if (!rm || !rm.cv) return;
@@ -2033,7 +2039,7 @@
                   g2.readPixels(Math.round(cw * .4), Math.round(ch * .1), bw, bh, g2.RGBA, g2.UNSIGNED_BYTE, px);
                   for (var qi = 3; qi < px.length; qi += 16) if (px[qi] > top) top = px[qi];
                   hy.seen = 1; if (top < 40) { hy.cut = true; hy.x0 = Math.min(hy.x0, t); root.classList.add('rmh-cut'); } } } } catch (e) { hy.x0 = Math.min(hy.x0, t); }
-              hy.cv.style.opacity = (1 - hx).toFixed(3); if (rm.cv) rm.cv.style.opacity = hx.toFixed(3); }
+              hy.cv.style.opacity = (1 - hx).toFixed(3); if (rm.cv) rm.cv.style.opacity = (hx / (1 - HY_CA * (1 - hx))).toFixed(3); }   /* OPENING-HANDOVER: with plain opacities (was hx) two half-clear layers let the light sag mid-fade (face 62 -> 52); the clip covers about HY_CA of the deer, so this weight keeps the sum of the two at one all through the fade */
           } else if (hy) { hy.cv.style.opacity = '0'; }
         }
         if (rm.cv && !force && t > RM.d0 && t < RM.d0 + RM.dT) {   // the watchdog: two runs of twelve frames, one after the other, each slower than 20 frames a second
@@ -2045,7 +2051,7 @@
         var gU = R1 ? 1.1 * sine((t - R1T.J0) / (R1T.J1 - R1T.J0)) : 1.04 * gemE((t - rm.g0) / rm.gT);   // p20: the gem wave, on the drawing's own clock; p22e: the jewel lines rise
         var bS = R1 ? (rm.G0 || R1T.G0) - 100 : RM.litAt, bl = cl((t - bS) / (R1 ? 1600 : RM.litT));   // p24: the glow's clock (below), shared by the drawn deer's own glow
         if (rm.cv && !(hy && hy.on && hx <= 0)) { var gl = rm.gl;   /* p23: under the clip the drawn deer is unseen (opacity 0): drawn from its first visible frame */
-          if (R1) { gl.uniform1f(rm.p, rm.hyOn ? 1 : e); gl.uniform1f(rm.f, rm.hyOn ? 1 : frontAt(t - R1T.FL)); gl.uniform1f(rm.j, rm.hyOn ? 1.1 : gU); gl.uniform1f(rm.e, rm.hyOn ? 1 - ss((t - HY_E0) / (HY_E1 - HY_E0)) : 0);   /* p22f: under the clip the drawn deer waits whole */ gl.uniform1f(rm.g, bl); gl.uniform1f(rm.b, 0); }   /* p24 (his note: "from no glow to the full glow", spreading out): the picture's own soft glow comes up from the deer's centre outward on the glow's 1.6 s clock (was: evenly, in 0.55 s); it ends at full, as before */
+          if (R1) { gl.uniform1f(rm.p, rm.hyOn ? 1 : e); gl.uniform1f(rm.f, rm.hyOn ? 1 : frontAt(t - R1T.FL)); gl.uniform1f(rm.j, rm.hyOn ? 1.1 : gU); gl.uniform1f(rm.e, rm.hyOn ? 1 - ss((t - HY_E0) / (HY_E1 - HY_E0)) : 0);   /* p22f: under the clip the drawn deer waits whole */ gl.uniform1f(rm.g, bl); gl.uniform1f(rm.b, 0); gl.uniform1f(rm.z, rm.hyOn ? HY_KD0 : .5); if (rm.hyOn) gl.uniform1f(rm.p, 2); }   /* p24 (his note: "from no glow to the full glow", spreading out): the picture's own soft glow comes up from the deer's centre outward on the glow's 1.6 s clock (was: evenly, in 0.55 s); it ends at full, as before */
           else { gl.uniform1f(rm.p, e * 1.15); gl.uniform1f(rm.b, .14 * br); if (rm.g) gl.uniform1f(rm.g, gU); }
           gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
         var tipEnd = R1 ? rm.end : rm.g0 + rm.gT + 60;
