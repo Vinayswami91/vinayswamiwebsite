@@ -509,7 +509,7 @@
         kill(breathA); breathA = null;
         if (!after) breathA = brandImg.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + BREATH + ')', offset: .4 }, { transform: 'scale(1)' }], { duration: JT.land, easing: 'cubic-bezier(.445,.05,.55,.95)' });   // back in the header after a turn: the same one beat, small
       }
-      finish();
+      finish(); guard();
     };
     // no flight at all: Reduce Motion, a hidden tab, a changed window width, the browser placing the page
     var hard = function (d) {
@@ -752,8 +752,9 @@
       // part 8 (his phone, 12 Dec: "the light coming out of the forehead stutters"): after a flick the page glides on by itself, ever slower, and the light went with it to a near stop,
       // waited out the quarter beat, then set off again. Once the glide is slower than the light's own finishing pace, the finish takes over at once (same pace, same rule for where it ends): no stop in between.
       if (touchUp && !fingers && g && pt > 0 && pt < 1 && y > 2 && y < g.S && dS > 0 && dS < 120 && tS - touchUp < 6000 && Math.abs(y - was) / g.S < dS / JT.self) {
-        if (!auto) { var to0 = pt >= .3 || y >= .3 * g.S ? 1 : 0; auto = { kind: 'settle', to: to0 }; docked = to0 === 1; kick(); }
-        return;
+        if (!auto) { var to0 = y > was && (pt >= .3 || y >= .3 * g.S) ? 1 : 0; auto = { kind: 'settle', to: to0 }; docked = to0 === 1; kick(); }   // SITE-SWEEP-A: a glide back UP goes home (it could settle in the header while the page glided on to the top)
+        else if (y < was && auto.to === 1) { auto.to = 0; docked = false; }
+        guard(); return;
       }
       if (auto) auto = null;                         // the finger is back: it leads again, from where the flight is (a page hand-off never reaches here: handing returned above)
       if (!g && !measure()) return;
@@ -766,7 +767,22 @@
       if (!fl && !start(n > pt)) { docked = past(); hard(docked); return; }
       pt = n; docked = pt >= .5; kick();
     };
-    window.addEventListener('scroll', check, { passive: true });   // p13: the flight answers in the scroll event itself, not a frame later
+    // SITE-SWEEP-A (his phone, 13 Dec: refresh, swipes up and down, a tap on the logo, "a homepage where there is no sigil": the header held the small deer at the top of the page).
+    // The rest state was only ever changed by scroll events, so any missed or out-of-order one (a stall, a glide, a smooth scroll) could leave it wrong for good.
+    // Now, once the page and the finger are still, the truth is checked: at the top the deer is home; past the flight's span it is in the header. Anything else flies there.
+    var guardT = 0, guard = function () {
+      window.clearTimeout(guardT);
+      guardT = window.setTimeout(function () {
+        if (fl || handing || leaving || !g) return;     // a flight checks again when it lands
+        if (fingers || performance.now() - lastScroll < 300) { guard(); return; }
+        var y = window.scrollY, want = y <= 2 ? 0 : y >= g.S ? 1 : -1;
+        if (want < 0 || p === want) return;
+        docked = want === 1;
+        if (!touched || reduce.matches || document.hidden) hard(docked); else go(docked);
+      }, 350);
+    };
+    window.addEventListener('scroll', function () { check(); guard(); }, { passive: true });
+    window.addEventListener('touchend', guard, { passive: true });   // p13: the flight answers in the scroll event itself, not a frame later
     var warmN = 0;
     var warm = function () { if (root.classList.contains('hw') && !root.classList.contains('rmh')) { window.setTimeout(warm, 500); return; }   /* never during the drawn opening: building it there stalled the opening's last frames */
       // p23 (his note, 11 Dec: people flick their phones; measured: a first flick during the clip built the flight's canvas inside the scroll event, 18 ms of getContext at 4x CPU):
@@ -2021,8 +2037,20 @@
       try { var x = h.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
       if (h.cv.parentNode) h.cv.parentNode.removeChild(h.cv); try { vid.pause(); } catch (e) {}
       var v0 = vid, rel = function () { try { v0.removeAttribute('src'); v0.load(); if (window.__rmVid === v0) window.__rmVid = null; } catch (e) {} };   // p23: the clip's memory is let go, not only paused, in idle time
-      if (window.requestIdleCallback) window.requestIdleCallback(rel, { timeout: 3000 }); else window.setTimeout(rel, 1000);
+      whenQuiet(rel);
       if (rm.cv) rm.cv.style.opacity = ''; if (rm.tc) rm.tc.style.opacity = ''; };
+    // SITE-SWEEP-A (his phone, 13 Dec: "when I'm swiping down too early, the ball ... stutters once and jumps"; his clip: the whole screen froze ~1.5 s with the light just under the header):
+    // a scroll mid-opening ended it, and its teardown (two WebGL contexts lost, the clip let go, the page's opening classes removed) ran on fixed timers that landed in the flight.
+    // Idle time is not enough: the GPU's share runs outside the script. Teardown now waits until no flight is on and the page has been still for a moment (8 s at most).
+    var lastSc = 0; window.addEventListener('scroll', function () { lastSc = performance.now(); }, { passive: true });
+    var whenQuiet = function (fn) {
+      var t0 = performance.now(), tick = function () {
+        var d = window.__deer && window.__deer.state(), n = performance.now();
+        if (n - t0 < 8000 && ((d && (d.flying || d.handing)) || n - lastSc < 400)) { window.setTimeout(tick, 200); return; }
+        if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 500 }); else fn();
+      };
+      window.setTimeout(tick, 280);
+    };
     var HY_WAIT = 1500;   // how long the start waits for the clip to begin playing (was 700: too short for a first visit on an ordinary line)
     var rmNet = function () { window.clearTimeout(failT); failT = window.setTimeout(function () { if (!done) finish(true); }, RM.fail); };   // the stuck-run net counts from the real start, after any wait for the clip
     var rmDrop = function () { hyDrop(); rmDropGl(); rmDropTips(); };
@@ -2036,7 +2064,7 @@
         window.requestAnimationFrame(function () { lay.forEach(function (el) { el.style.opacity = '0'; }); });
         wrap.style.setProperty('--rm-g', '0'); wrap.style.setProperty('--rm-gs', '1'); gate.style.opacity = '1'; gate.style.transform = '';
         var drop = function () { var k = rm; rm = r0; rmDrop(); rm = k; lay.forEach(function (el) { el.style.transition = ''; }); };
-        window.setTimeout(function () { if (window.requestIdleCallback) window.requestIdleCallback(drop, { timeout: 1500 }); else drop(); }, 280);   // measured: the drop is 69 ms at 4x CPU; in idle time, never mid-flight
+        whenQuiet(drop);   // measured: the drop is 69 ms at 4x CPU, and on a phone its GPU share froze the flight ~1.5 s: never mid-flight, never under a moving page
         return;
       }
       rmDrop();
@@ -2418,7 +2446,7 @@
       if (fast === true) { timers.forEach(window.clearTimeout); headOn = false; headerIn(true); }
       else headerIn(true);
       heroEnd(fast === true && window.scrollY > 2);
-      window.setTimeout(cleanup, 1600);
+      window.setTimeout(function () { whenQuiet(cleanup); }, 1320);   // the classes leaving restyle the whole page: not under a flight either (SITE-SWEEP-A)
     };
     var go = function () {
       if (started || done) return; started = true;
