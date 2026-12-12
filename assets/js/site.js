@@ -459,14 +459,14 @@
     // ---- p16, the driver. One number, p (0 = the deer whole in the hero, 1 = the small deer in the header), follows the scroll:
     // the scroll event moves the target pt; each frame p goes after pt; everything drawn is read from p. Nothing runs on a clock
     // of its own, so the flight goes with the finger. When the finger rests part-way, the flight finishes by itself.
-    var p = 0, pt = 0, pe = 0, fl = null, auto = null, y0 = window.scrollY, lastScroll = 0, fingers = 0, rafOn = false, lastT = 0, trail = [], motes = [], pv = 0, light = { x: 0, y: 0, on: 0 };
+    var p = 0, pt = 0, pe = 0, fl = null, auto = null, y0 = window.scrollY, lastScroll = 0, touchUp = 0, fingers = 0, rafOn = false, lastT = 0, trail = [], motes = [], pv = 0, light = { x: 0, y: 0, on: 0 };
     var breathA = null, heroA = null, b0 = 1, lastW = window.innerWidth, doneCb = null;
     var cl = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
     var sm = function (a, b, x) { if (x === undefined) return 0; var t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
     var lin = function (tb, x) { if (x <= tb[0][0]) return tb[0][1]; for (var q = 1; q < tb.length; q++) if (x <= tb[q][0]) return tb[q - 1][1] + (tb[q][1] - tb[q - 1][1]) * (x - tb[q - 1][0]) / (tb[q][0] - tb[q - 1][0]); return tb[tb.length - 1][1]; };
     var kill = function (a) { if (a) { a.onfinish = null; a.cancel(); } };
     ['touchstart', 'touchend', 'touchcancel'].forEach(function (ev) {
-      window.addEventListener(ev, function (e) { fingers = e.touches ? e.touches.length : 0; if (!fingers) lastScroll = performance.now(); }, { passive: true, capture: true });
+      window.addEventListener(ev, function (e) { fingers = e.touches ? e.touches.length : 0; if (!fingers) lastScroll = touchUp = performance.now(); }, { passive: true, capture: true });
     });
     var finish = function () { var cb = doneCb; doneCb = null; if (cb) cb(); };
     var place = function () { if (g) fly.style.transform = 'translate3d(' + (g.hx - g.w / 2).toFixed(2) + 'px,' + (g.py - g.h / 2).toFixed(2) + 'px,0)'; };   // the copy lies on the hero deer's own box, in page coordinates
@@ -748,7 +748,13 @@
       if (handing) return;                           // a page hand-off is running; it settles itself, no scroll can turn it
       if (!touched && !fl) { docked = past(); measure(); hard(docked); return; }   // the browser placing the page
       if (reduce.matches || document.hidden) { docked = past(); if (fl || p !== (docked ? 1 : 0)) hard(docked); return; }
-      lastScroll = performance.now();
+      var tS = performance.now(), dS = tS - lastScroll; lastScroll = tS;
+      // part 8 (his phone, 12 Dec: "the light coming out of the forehead stutters"): after a flick the page glides on by itself, ever slower, and the light went with it to a near stop,
+      // waited out the quarter beat, then set off again. Once the glide is slower than the light's own finishing pace, the finish takes over at once (same pace, same rule for where it ends): no stop in between.
+      if (touchUp && !fingers && g && pt > 0 && pt < 1 && y > 2 && y < g.S && dS > 0 && dS < 120 && tS - touchUp < 6000 && Math.abs(y - was) / g.S < dS / JT.self) {
+        if (!auto) { var to0 = pt >= .3 || y >= .3 * g.S ? 1 : 0; auto = { kind: 'settle', to: to0 }; docked = to0 === 1; kick(); }
+        return;
+      }
       if (auto) auto = null;                         // the finger is back: it leads again, from where the flight is (a page hand-off never reaches here: handing returned above)
       if (!g && !measure()) return;
       var S = g.S, n = pt;
