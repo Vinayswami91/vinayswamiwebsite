@@ -12,6 +12,18 @@
 .face.face--word .face__btn, .face.face--word .face__btn:hover, .face.face--word .face__btn:not([aria-expanded="true"]):hover, .face.face--word .face__btn[aria-expanded="true"] {
   width:auto; height:auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
 .face.face--word .face__btn { font-size:inherit; line-height:.86; text-align:center; -webkit-tap-highlight-color:transparent; transition:none; }
+/* iPhone Safari cuts a button's drawing at its own box, and the A's peak rises above a .86 line: the box is
+   made tall enough for the peak (line-height 1.12) and the extra is given back as negative margin, so every
+   letter stays exactly where it was (SITE-SWEEP-C, Vinay 13 Dec: "the top of the A in face is cut"). */
+.face.face--word .face__btn { line-height:1.12; margin-block:-.13em; overflow:visible; -webkit-appearance:none; appearance:none; }
+/* The A's peak (SITE-SWEEP-C round 3, Vinay 13 Dec: "the top of the letter A in FACE is still not fixed"): nothing
+   clips it any more; EB Garamond draws its capital A with a low flag and a small step up to the peak, which at
+   this size reads as a chipped top. A sliver in the letter's own colour fills that step, so the top is one clean
+   slanted point. Measured from the font's outline (em units, so it scales with the letter; baseline .914em down
+   the 1.12 line box). */
+.face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child { position:relative; }
+.face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child::after { content:""; position:absolute; left:.318em; top:.2263em; width:.058em; height:.058em;
+  background:currentColor; clip-path:polygon(1.7% 89.7%, 98.3% 1.7%, 91.4% 74%, 20.7% 94.8%); pointer-events:none; }
 /* At this size the moving shine and breath wash the letters pale: here they stay the plain gold and blue of the site's words. */
 html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.face--word .face__btn > span[aria-hidden]:first-child {
   animation:none; background-image:none; -webkit-text-fill-color:currentColor; filter:none; text-shadow:none; }
@@ -26,7 +38,7 @@ html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.
 @media (prefers-reduced-motion: reduce) { .face.face--word.is-js .face__rail::after { transition:none; } }
 @supports not selector(:has(*)) {   /* older browsers: a still underline under the open letter */
   .face.face--word.is-js .face__rail::after { content:none; }
-  .face--word .face__btn[aria-expanded="true"]::after { content:""; position:absolute; left:21%; right:21%; bottom:-18px; height:2px; background:var(--c); }
+  .face--word .face__btn[aria-expanded="true"]::after { content:""; position:absolute; left:21%; right:21%; bottom:calc(-18px + .13em); height:2px; background:var(--c); }
 }
 
 .face.face--word.is-js .face__panels { max-width:none; margin:0; align-self:center; }
