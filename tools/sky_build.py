@@ -437,8 +437,9 @@ for p in PAGES:
     if name in OWN:
         s = re.sub(r'<html([^>]*)class="', lambda m: '<html' + m.group(1) + 'class="sky-%s ' % name, s, count=1)
         # the first screen is this page's own opening: preload that picture, not Home's
-        s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(min-width: 769px\)")', lambda m: m.group(1) + 'assets/sky/o-d-%s-%d.webp' % (own_slug[name, 'd'][0], SIZES['d'][1]) + m.group(2), s)
-        s = re.sub(r'(<link rel="preload" as="image" href=")assets/[^"]+(" media="\(max-width: 768.98px\)")', lambda m: m.group(1) + 'assets/sky/o-m-%s-%d.webp' % (own_slug[name, 'm'][0], SIZES['m'][1]) + m.group(2), s)
+        # SITE-OPT-1 (13 Dec): the page draws this picture as AVIF (sky.css image-set), so the AVIF is what is asked for early; the WebP asked for here before was fetched and never shown
+        s = re.sub(r'(<link rel="preload" as="image" (?:type="image/avif" )?href=")assets/[^"]+(" media="\(min-width: 769px\)")', lambda m: '<link rel="preload" as="image" type="image/avif" href="' + 'assets/sky/o-d-%s-%d.avif' % (own_slug[name, 'd'][0], SIZES['d'][1]) + m.group(2), s)
+        s = re.sub(r'(<link rel="preload" as="image" (?:type="image/avif" )?href=")assets/[^"]+(" media="\(max-width: 768.98px\)")', lambda m: '<link rel="preload" as="image" type="image/avif" href="' + 'assets/sky/o-m-%s-%d.avif' % (own_slug[name, 'm'][0], SIZES['m'][1]) + m.group(2), s)
     if name == 'index': s = re.sub(r'<html([^>]*)class="', lambda m: '<html' + m.group(1) + 'class="sky-home ', s, count=1)
     s = re.sub(r'<html([^>]*)class="([^"]*)"', lambda m: '<html%sclass="%s"' % (m.group(1), ' '.join(m.group(2).split())), s, count=1)   # one space between classes, however often this runs
     s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + (own_block(name) if name in OWN else HOME_BLOCK if name == 'index' else BLOCK), s, count=1)
