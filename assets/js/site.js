@@ -328,8 +328,8 @@
     var fly = makeFly(true), flyImg = fly.querySelector('img'), fpool = fly.querySelector('.deer-flight__pool');
     flyImg.className = '';                           // 3 Dec: the picture with its beads and brow ornament (fades first); the bead-free one under it carries the glow
     flyImg.style.position = 'relative'; flyImg.style.zIndex = '2';
-    var flyNb = document.createElement('div'); flyNb.className = 'is-glow'; flyNb.style.cssText = 'position:absolute;inset:0;z-index:1;opacity:1'; fly.appendChild(flyNb);   // 3 Dec f11: the bead-free deer in top-down slices (sigil-s1..s5); the group carries the glow
-    var flySl = []; for (var si = 1; si <= 5; si++) { var sli = document.createElement('img'); sli.alt = ''; sli.src = 'assets/images/sigil-s' + si + '.webp?v=202612041100'; sli.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; flyNb.appendChild(sli); flySl.push(sli); }
+    var flyNb = document.createElement('div'); flyNb.className = 'is-glow'; flyNb.style.cssText = 'position:absolute;inset:-48px;z-index:1;opacity:1'; fly.appendChild(flyNb); var flyNbIn = document.createElement('div'); flyNbIn.style.cssText = 'position:absolute;inset:48px'; flyNb.appendChild(flyNbIn);   // BACKUP-ANIM part 5 (12 Dec): the glow's box reaches 48 px past the deer; iPhone Safari cut the glow at the deer's own edges (a box in flight)   // 3 Dec f11: the bead-free deer in top-down slices (sigil-s1..s5); the group carries the glow
+    var flySl = []; for (var si = 1; si <= 5; si++) { var sli = document.createElement('img'); sli.alt = ''; sli.src = 'assets/images/sigil-s' + si + '.webp?v=202612041100'; sli.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; flyNbIn.appendChild(sli); flySl.push(sli); }
     var flyLines = document.createElement('img'); flyLines.alt = ''; flyLines.className = 'deer-flight__lines'; flyLines.src = 'assets/images/sigil-lines.webp?v=202612041100'; flyLines.style.zIndex = '3'; fly.appendChild(flyLines); var flyLinesR = document.createElement('img'); flyLinesR.alt = ''; flyLinesR.className = 'deer-flight__lines'; flyLinesR.src = 'assets/images/sigil-lines-r.webp?v=202612041100'; flyLinesR.style.zIndex = '3'; fly.appendChild(flyLinesR);   // 3 Dec: the deer thinned to pale line, for the moment it comes apart
     var flyRing = document.createElement('img'); flyRing.alt = ''; flyRing.src = 'assets/images/sigil-ring.webp?v=202612041200'; flyRing.style.cssText = 'position:absolute;left:37.5%;top:41.31%;width:25%;height:24.31%;z-index:3'; fly.appendChild(flyRing);   // 3 Dec f17: the real brow disc (ring, rays, dark centre) stays until it fades, so no hole shows
     // 3 Dec (MOTION-1 part 7): the erase map. The big deer comes apart the way the clip does, branch by branch from the tips
@@ -380,11 +380,11 @@
     var es = null;                                    // the small header deer, drawn the same way
     var ecMake = function () {
       if (ec || !ecMap || !ecMap.complete || !ecMap.naturalWidth || !heroSig.complete || !heroSig.naturalWidth || !g) return ec;
-      ec = mkEc(heroSig, g.w, g.h, flyNb);
+      ec = mkEc(heroSig, g.w, g.h, flyNbIn);
       if (!ec) return null;
       [flyImg, flyRing, flyLines, flyLinesR].concat(flySl).forEach(function (el) { el.style.display = 'none'; });
       fly.style.webkitMaskImage = 'none'; fly.style.maskImage = 'none';
-      if (!es && brandImg.complete && brandImg.naturalWidth) { es = mkEc(brandImg, g.sw, g.sh, smBox); if (es) flySm.style.display = 'none'; }
+      if (!es && brandImg.complete && brandImg.naturalWidth) { es = mkEc(brandImg, g.sw, g.sh, smIn); if (es) flySm.style.display = 'none'; }
       return ec;
     };
     var smR = function (pr) { return .6 * (1 - sm(.72, .95, .055 + .945 * pr)); };   // the small deer blooms out of the light as it lands
@@ -403,7 +403,8 @@
     var mk = function (cls, html) { var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); if (html) d.innerHTML = html; document.body.appendChild(d); return d; };
     var nv = window.navigator, lite = (nv.connection && nv.connection.saveData) || (nv.deviceMemory && nv.deviceMemory <= 2) || (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2);   // the light grade: no tail, a plain fade
     var spray = mk('lf-spray'), smBox = mk('lf-sm'), flySm = document.createElement('img');
-    flySm.alt = ''; flySm.src = brandImg.currentSrc || brandImg.src; smBox.appendChild(flySm);   // the header's own picture
+    var smGlow = document.createElement('div'), smIn = document.createElement('div'); smGlow.style.cssText = 'position:absolute;inset:-48px'; smIn.style.cssText = 'position:absolute;inset:48px'; smGlow.appendChild(smIn); smBox.appendChild(smGlow);   // part 5: the small deer's glow on a padded box too
+    flySm.alt = ''; flySm.src = brandImg.currentSrc || brandImg.src; smIn.appendChild(flySm);   // the header's own picture
     var extras = [spray, smBox];
     // p16: the light and its tail are drawn on one small canvas, every frame, at unrounded positions (soft, never stepped).
     // It covers only the box between the landing point and the brow's resting place.
@@ -548,7 +549,7 @@
       //   the point brightens on the brow, lifts, bends left and lands (the canvas, drawLight)
       //   the large deer comes apart in place: its glow first, then the lines draw in toward the brow (ecDraw)
       //   the small deer gathers at the landing, out of the light
-      var N = 60, kNb = [[], [], [], [], []], kLr = [], kT = [], kB = [], kL = [], kG = [], kR = [], kC = [], kN = [], kS = [], kY = [];
+      var N = 60, kNb = [[], [], [], [], []], kLr = [], kT = [], kB = [], kL = [], kG = [], kR = [], kC = [], kN = [], kS = [], kSg = [], kY = [];
       var rp = function (r) { return (r - .3) / 3.1; };
       var box = function (q, w, h, sc) { return 'translate3d(' + (q.x - w / 2).toFixed(2) + 'px,' + (q.y - h / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')'; };
       var land = { x: g.mx, y: g.my };
@@ -570,10 +571,10 @@
         kR.push({ opacity: 1 - sm(rp(1.4), rp(2.3), pd), offset: s });
         kG.push({ opacity: hm ? sm(.86, 1, h) : ec ? 1 - sm(0, .14, pr) : 1 - sm(rp(1.2), rp(2.0), pd), offset: s });
         if (hm) {
-          kS.push({ transform: box(land, g.sw, g.sh, (1 + .12 * sm(0, .1, h)) * (1 + (b0 - 1) * (1 - cl(h / .15)))), opacity: 1 - sm(.14, .18, h), filter: 'brightness(' + (1 + .5 * sm(0, .1, h)).toFixed(3) + ') drop-shadow(0 0 ' + (10 * sm(0, .1, h)).toFixed(1) + 'px rgba(110,180,255,' + (.9 * sm(0, .1, h)).toFixed(3) + '))', offset: s });
+          kS.push({ transform: box(land, g.sw, g.sh, (1 + .12 * sm(0, .1, h)) * (1 + (b0 - 1) * (1 - cl(h / .15)))), opacity: 1 - sm(.14, .18, h), offset: s }); kSg.push({ filter: 'brightness(' + (1 + .5 * sm(0, .1, h)).toFixed(3) + ') drop-shadow(0 0 ' + (10 * sm(0, .1, h)).toFixed(1) + 'px rgba(110,180,255,' + (.9 * sm(0, .1, h)).toFixed(3) + '))', offset: s });
           kY.push({ transform: box(land, 64, 64, .9 + .7 * sm(0, .2, h)), opacity: sm(0, .06, h) * (1 - sm(.12, .24, h)), offset: s });
         } else {
-          kS.push({ transform: box(land, g.sw, g.sh, (es ? 1 + .25 * sm(.74, .97, pp) : .4 + .85 * sm(.774, .97, pp)) * (1 + (b0 - 1) * cl((pp - .85) / .15))), opacity: es ? sm(.69, .72, pp) : sm(.77, .86, pp), filter: 'brightness(' + (1.5 - .2 * sm(.8, 1, pp)).toFixed(3) + ') drop-shadow(0 0 ' + (12 - 2 * sm(.85, 1, pp)).toFixed(1) + 'px rgba(110,180,255,' + (.9 - .1 * sm(.88, 1, pp)).toFixed(3) + '))', offset: s });   // p10 f36: it keeps growing (to 1.25) and keeps its halo; arrive() lets both settle
+          kS.push({ transform: box(land, g.sw, g.sh, (es ? 1 + .25 * sm(.74, .97, pp) : .4 + .85 * sm(.774, .97, pp)) * (1 + (b0 - 1) * cl((pp - .85) / .15))), opacity: es ? sm(.69, .72, pp) : sm(.77, .86, pp), offset: s }); kSg.push({ filter: 'brightness(' + (1.5 - .2 * sm(.8, 1, pp)).toFixed(3) + ') drop-shadow(0 0 ' + (12 - 2 * sm(.85, 1, pp)).toFixed(1) + 'px rgba(110,180,255,' + (.9 - .1 * sm(.88, 1, pp)).toFixed(3) + '))', offset: s });   // p10 f36: it keeps growing (to 1.25) and keeps its halo; arrive() lets both settle
           kY.push({ transform: box(land, 64, 64, .5 + 1.1 * sm(.72, .9, pp)), opacity: sm(.72, .79, pp) * (1 - .55 * sm(.86, 1, pp)), offset: s });
         }
         kN.push({ transform: 'translateX(' + (-g.ns * (hm ? sm(.04, .34, h) : 1 - sm(.6, .97, pp))).toFixed(2) + 'px)', offset: s });   // the name steps right as the sigil lands
@@ -581,7 +582,7 @@
       var held = function (el, kf) { var a = el.animate(kf, { duration: 1000, easing: 'linear', fill: 'both' }); a.pause(); a.currentTime = p * 1000; return a; };   // paused: only p moves it
       var anims = ec ? [] : [held(flyImg, kB), held(flySl[0], kNb[0]), held(flySl[1], kNb[1]), held(flySl[2], kNb[2]), held(flySl[3], kNb[3]), held(flySl[4], kNb[4]), held(flyLines, kL), held(flyLinesR, kLr), held(flyRing, kR)];
       if (kT.length) anims.push(held(fly, kT));
-      anims = anims.concat([held(fpool, kG), held(flyNb, kC), held(smBox, kS), held(spray, kY), held(brandName, kN)]);
+      anims = anims.concat([held(fpool, kG), held(flyNb, kC), held(smBox, kS), held(smGlow, kSg), held(spray, kY), held(brandName, kN)]);
       if (sO < .99) {                                // scrolled during the opening: the copy comes up from the hero's strength as p moves (held, so a turn turns it back)
         var kF = []; for (var f = 0; f <= N; f++) kF.push({ opacity: sO + (1 - sO) * sm(0, .12, f / N), offset: f / N });
         anims.push(held(fly, kF));
@@ -2469,7 +2470,7 @@
     // The deer goes on drawing itself; the opening ends at its own end.
     var headNow = function () { if (done || headOn) return; headEarly = true; headerIn(true); if (rm) { rm.headDone = true; if (rm.allDone) finish(); } else if (heroDone) finish(); };
     window.addEventListener('scroll', function () { if (window.scrollY > 2) now(); }, { passive: true });
-    head.addEventListener('pointerenter', headNow); head.addEventListener('focusin', headNow);
+    head.addEventListener('pointerdown', headNow); head.addEventListener('focusin', headNow);   // a9 (Vinay, 12 Dec): the header waits for the deer even when the mouse passes over it; a tap or keyboard still brings it
     if (!failT) failT = window.setTimeout(now, 9000);   // the reveal map sets its own, longer one in go()
   }());
   window.__siteJs = true;                 // tells the inline head script site.js ran to the end (set last, so a throw anywhere above still lets its 4 s fail-open show the page)
