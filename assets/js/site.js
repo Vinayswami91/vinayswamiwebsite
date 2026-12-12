@@ -2022,7 +2022,7 @@
           if (!hy.on) {
             if (vid.currentTime > 0 && !vid.paused) { hy.on = true; hy.lt = now; rmNet(); rm.t0 = now - vid.currentTime * 1000; if (rm.tc) rmDropTips(); root.classList.add('rmh');
               rm.hyOn = true; rm.G0 = HY_G0; rm.G1 = HY_G1; rm.w0 = HY_W0; rm.h0 = HY_E1 - 50;   /* the real picture comes up only once the ears are home */ rm.end = rm.h0 + RM.hT + RM.cvOut + 60; }
-            else if (hy.fail || vid.error || now - hy.ask > HY_WAIT) { hyDrop(); hy = null; rm.t0 = now; root.classList.add('rmh-no'); rmNet(); }   // no clip: the drawn opening, from its start
+            else if (hy.fail || vid.error || now - hy.ask > HY_WAIT) { hyDrop(); hy = null; rm.t0 = now; root.classList.add('rmh-no'); rmNet(); if (dec8.swap(now)) return; }   // BACKUP-ANIM: the 8 Dec drawing   // no clip: the drawn opening, from its start
             else rm.t0 = now;
             t = now - rm.t0;
           }
@@ -2073,7 +2073,8 @@
           tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
           if (t >= tipEnd) rmDropTips();
         }
-        if (R1 && hy && hy.on) { pt.style.opacity = '0'; }   // p22f: the clip has its own first point and brow light
+        if (R1 && hy && !hy.on) { pt.style.translate = ''; pt.style.opacity = '1'; pt.style.transform = 'scale(' + (.095 - .025 * Math.cos(Math.PI * now / 2200)).toFixed(3) + ')'; }   // LIVE BUG fix (12 Dec, his "a little pulse of light, and then only it starts"): while the clip is asked for, the waiting point stays lit and breathing as site.css had it (bc-point-wait, .07-.12), never a dark gap before the clip
+        else if (R1 && hy && hy.on) { if (!hy.on0) hy.on0 = now; pt.style.opacity = (1 - ss((now - hy.on0) / 240)).toFixed(3); }   // p22f: the clip has its own first point and brow light; the waiting point hands over to it in a quarter second (was off at once)
         else if (R1) {
           // o1: the point at the chin tip, a wide soft halo drawing in to a small point, giving way as the first lines leave it; o5: a small light on the brow as the lines reach it
           if (t < R1T.S0) { pt.style.translate = ''; pt.style.opacity = (ss(t / 120) * (1 - ss((t - R1T.L0 - 150) / 450))).toFixed(3);
@@ -2111,6 +2112,217 @@
         if (rm.headDone) finish();
       } catch (x) { finish(true); }
     };
+    /* BACKUP-ANIM (his words, 12 Dec 2026: "the dec 8 version exactly must be used"): when no clip plays, the drawn opening is the one
+       live on 8 Dec (git 4c8d5f9), restored as it was. Between the two DEC8 marks below, every line is 4c8d5f9's site.js lines 1744 to 1925,
+       copied unchanged, with one exception: the map is its own 8 Dec file, saved as sigil-flow-dec8.png (today's sigil-flow.png stays for the
+       clip's hand-over). Without the 8 Dec grey fog (his answer, 12 Dec): the shader's haze ring (gw) is gone and only solid white lines (wl) are whitened or
+       brightened at the drawing's front, as p22c did on 8 Dec; nothing else differs. It runs when no clip is asked for (HY false)
+       and at the rmh-no switch (the clip failed, was refused or came too late). The clip opening and its hand-over are untouched. */
+    var dec8 = (function () {
+    var mapImg = null;   // LIVE BUG fix (12 Dec): on 8 Dec mapImg was declared outside the copied lines, so without this the 8 Dec map overwrote today's: the clip's drawing then had no map in time and Home fell to the stand-in
+    // DEC8 start (verbatim 4c8d5f9, less the grey fog: his answer, 12 Dec 2026, "Yes, but without the grey fog")
+    var R1 = !/[?&]rmv=0/.test(location.search);
+    if (!weak && mistEl && wrap && pt && gate && root.classList.contains('bc-op')) { mapImg = new Image(); mapImg.src = R1 ? 'assets/images/sigil-flow-dec8.png?v=202612072300p21c' : 'assets/images/sigil-reveal.webp?v=202612022300'; }
+    // p10 o23: the tip lights (one bright dot on each growing end of the line art; tools/mk-reveal-map-r1.mjs writes the track)
+    // p15: the tip lights come from the flow map itself (no track file): a small star on every growing line end, and stars that rest on the last ends until the glow arrives
+    // p20 (his note 2): a tip light comes only once its own antler end is fully drawn (TIP_AT past the front reaching it), and each hands over to the gems as the gem wave reaches it (no timer)
+    var TIP_AT = .045;
+    // p16: glints sit only on the ends of the antlers (each point snapped to the picture's own line end; fractions of the picture)
+    /* p21c: the SIXTEEN true ends of the antlers, eight a side, found in the art as the spots where the ink ends (the last place the drawing
+       reaches on each antler). The old list had a ninth each side, [.0663, .1377] and its mirror: that is the outer edge of a beam, not an
+       end ("the horn on the right, it's not looking right"), and four others were being timed off a jewel or a beam beside them. */
+    var ANTLER_TIPS = [[.3367, .0096], [.1307, .0386], [.0267, .1722], [.0398, .3715], [.1595, .2116], [.4068, .1689], [.408, .2815], [.2239, .2969],
+                       [.6652, .0096], [.8693, .0386], [.9716, .1711], [.9625, .3675], [.8409, .2108], [.5943, .1689], [.5943, .2815], [.7761, .2991]];
+    var TIP_HEART = 1.8, TIP_HAZE = 1.4;   // how strong the white heart and the blue haze of each tip light are (softer, not gone: L070)
+    if (R1 && mapImg) root.classList.add('r1');   // the waiting point sits at the chin from the first frame
+    /* EVERY timing of the drawn opening, in ms from its start (3 Dec, OPEN-TRIM: one movement, about 7 s, was 10.5).
+       Retime here only. d0/dT the deer draws; w0/wT the one wave (words, sky, header), starting while the deer
+       finishes; wP its easing power, wK how far past the screen it travels (x the reach; lower = less unseen tail);
+       b0/bT the breath, under the wave; litAt/litT the brow's halo comes up; ptS the point's swell, ptOut its fade
+       after the hand-over; h0/hT canvas hands over to the real picture; fail the stuck-run net (the two
+       safety nets in site.css, "2 Dec, OPEN-1", mirror it). */
+    var RM = { d0: 475, dT: 3800, g0: 3250, gT: 850, w0: 3500, wT: 2600, wP: 1.25, wK: 1.9, b0: 3800, bT: 1600, litAt: 3400, litT: 1100, ptS: 2000, ptOut: 950, h0: 4000, hT: 950, cvOut: 475, fail: 10000 };   // p21, one pulse (beat 950): d0 half a beat (was 400), dT four beats, hT one (was 900), cvOut half (was 350); h0 keeps the gems one and a half beats from the last tip. The wave (w0, wT) is his approved pace, untouched.
+    //   // p19 (his note 2): half a second longer. g0/gT: the gems come in after the head and antlers, out from the brow
+    // p20 (his note 1: "a gap before the second layer of colours"): g0/gT are now only the latest the gems may start. Their real start is read from the drawing itself (rm.g0, in go()):
+    // the moment the last antler tip is reached; they then flow without a pause into the hand-over's glow (rm.gT).
+    var F_K = 1.46, drawE = function (x) { return .6 * x + .4 * sine(x); }, gemE = function (u) { u = cl(u); return 1 - Math.pow(1 - u, 1.5); };   // the drawing's front; the gem wave (no slow start, a soft landing)
+    var gemAt = function (fx, fy, asp) { var gx = fx - .5, gy = (fy - .5364) * asp; return cl((Math.sqrt(gx * gx + gy * gy) - .05) / .55) * .8; };   // when the gem wave reaches a spot (the shader's own rule)
+    var rmMake = function () {
+      if (!mapImg || !mapImg.complete || !mapImg.naturalWidth || !deer.complete || !deer.naturalWidth) return null;
+      mistEl.style.position = 'relative';
+      var w = deer.offsetWidth, h = deer.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !h) return null;
+      var cv = document.createElement('canvas'); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: !force });
+      if (!gl) return null;
+      var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('rm shader'); return o; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+      // d = the deer, m = the map (when each part appears), p = how far the drawing has come, b = the breath's lift.
+      // s: this part has appeared. k: it has only just appeared (the bright tip).
+      // R1: h = how this spot appears (a line, a line with the bright tip, colour, glow), w = how long it takes to come up
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, R1 ? 'precision mediump float;uniform sampler2D d,m;uniform float p,b,g;varying vec2 v;float fr(vec2 u){return texture2D(m,clamp(u,0.,1.)).r;}void main(){vec4 c=texture2D(d,v);float t=fr(v);float lum=dot(c.rgb,vec3(.3,.55,.15))/max(c.a,.01);float ln=smoothstep(.3,.5,lum);vec3 un=c.rgb/max(c.a,.01);float hi=max(un.r,max(un.g,un.b));float lo=min(un.r,min(un.g,un.b));float wl=smoothstep(.62,.8,hi)*smoothstep(.55,.75,lo/max(hi,.01))*smoothstep(.55,.85,c.a);float tt=t+(1.-ln)*.1;float s=smoothstep(tt,tt+.06,p);float gm=smoothstep(.3,.7,texture2D(m,v).b);float dB=length((v-vec2(.5,.4636))*vec2(1.,' + (h / w).toFixed(4) + '));float gt=clamp((dB-.05)/.55,0.,1.)*.8;float sg=smoothstep(gt,gt+.12,g);float gk=sg*(1.-smoothstep(.02,.16,g-gt));s=mix(s,sg,gm);float ag=p-t;float tip=wl*s*(1.-smoothstep(0.,.07,ag));float cool=1.-smoothstep(.04,.32,ag);vec3 q=mix(c.rgb,vec3(.86,.94,1.)*c.a,wl*cool*.7);float tg=.45+1.75*smoothstep(.15,1.,t);vec4 o=vec4(q*(1.+1.6*tg*tip+b+1.5*gk*gm)+vec3(.9,.95,1.)*c.a*gk*gm*.35+vec3(.55,.75,1.)*c.a*tip*.6*tg,c.a)*s;o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o;}' : 'precision mediump float;uniform sampler2D d,m;uniform float p,b;varying vec2 v;void main(){vec4 c=texture2D(d,v);float t=texture2D(m,v).r*1.02;float s=smoothstep(t,t+.03,p);float k=s*(1.-smoothstep(0.,.1,p-t));gl_FragColor=vec4(c.rgb*(1.+1.3*k+b)+vec3(.55,.75,1.)*c.a*k*.55,c.a)*s;}'));
+      gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('rm link'); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      // the deer at the size it is shown, resampled by the browser itself, so the hand-over to the picture is pixel for pixel
+      var c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(deer, 0, 0, cv.width, cv.height);
+      var tex = function (unit, src, pre) {
+        gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre ? 1 : 0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      };
+      tex(0, c2, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); tex(1, mapImg, false);
+      gl.uniform1i(gl.getUniformLocation(pr, 'd'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'm'), 1);
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (gl.getError()) throw new Error('rm gl');
+      cv.className = 'rm-cv'; cv.setAttribute('aria-hidden', 'true');
+      var dR = deer.getBoundingClientRect(), mR = mistEl.getBoundingClientRect();   // the picture's own (fractional) box, so the canvas lies on it to the hair
+      cv.style.cssText = 'left:' + (dR.left - mR.left - mistEl.clientLeft).toFixed(2) + 'px;top:' + (dR.top - mR.top - mistEl.clientTop).toFixed(2) + 'px;width:' + dR.width.toFixed(2) + 'px;height:' + dR.height.toFixed(2) + 'px';
+      mistEl.appendChild(cv);
+      // p16: the glints' own canvas, wider than the deer by a margin so a glint on an outer tip is never cut
+      var tc = null, tm = Math.ceil(dR.width * .1); if (R1) { tc = document.createElement('canvas'); tc.width = Math.round((dR.width + 2 * tm) * dpr); tc.height = Math.round((dR.height + 2 * tm) * dpr); tc.className = 'rm-cv'; tc.setAttribute('aria-hidden', 'true');
+        tc.style.cssText = 'left:' + (dR.left - mR.left - mistEl.clientLeft - tm).toFixed(2) + 'px;top:' + (dR.top - mR.top - mistEl.clientTop - tm).toFixed(2) + 'px;width:' + (dR.width + 2 * tm).toFixed(2) + 'px;height:' + (dR.height + 2 * tm).toFixed(2) + 'px'; mistEl.appendChild(tc); }
+      var tp = null;
+      if (tc) try {   // each tip's moment: when the drawing reaches the antler's own end. p21c: its light is cut from the antler itself.
+        /* p21c (his second note, 7 Dec: "not placed appropriately to the horn, and they're too circular. They need to just be the tips of the
+           horn, so that kind of horned shape of light"; "less circular" was first asked in the part 19 voice note). No round sprite any more:
+           each light is the antler's own last stretch. From the true end of the ink (the latest spot the drawing reaches there, jewels left
+           out) it spreads back ALONG THE ANTLER, through the ink only and inside a narrow wedge, fading with the distance travelled: a white
+           heart about .045 of the deer long, a blue haze about .085. So it has the horn's pointed shape and sits on the horn by construction. */
+        var mw = mapImg.naturalWidth, mh = mapImg.naturalHeight, kc = document.createElement('canvas'); kc.width = mw; kc.height = mh;
+        var kx = kc.getContext('2d', { willReadFrequently: true }); kx.drawImage(mapImg, 0, 0); var md = kx.getImageData(0, 0, mw, mh).data;
+        kx.clearRect(0, 0, mw, mh); kx.drawImage(deer, 0, 0, mw, mh); var dd = kx.getImageData(0, 0, mw, mh).data;
+        var RS = Math.max(3, Math.round(.009 * mw)), L1 = .045 * mw, L2 = .085 * mw, LM = L2 * 1.35, BX = Math.ceil(LM) + 5, NB = 2 * BX + 1;
+        var hc = ((getComputedStyle(root).getPropertyValue('--glow-blue') || '').trim() || '96,164,255').split(',').map(Number); if (hc.length < 3 || hc.some(isNaN)) hc = [96, 164, 255];
+        var inkAt = function (x, y) { if (x < 0 || y < 0 || x >= mw || y >= mh) return false; var i = (y * mw + x) * 4; return dd[i + 3] >= 110 && md[i + 2] <= 127; };   // the deer's ink; never a jewel line (the map's blue mark)
+        var blur = function (src, taps) { var r = (taps - 1) / 2, t2 = new Float32Array(NB * NB), o = new Float32Array(NB * NB), x, y, k, sm0;
+          for (y = 0; y < NB; y++) for (x = 0; x < NB; x++) { sm0 = 0; for (k = -r; k <= r; k++) { var xx = x + k; if (xx >= 0 && xx < NB) sm0 += src[y * NB + xx]; } t2[y * NB + x] = sm0 / taps; }
+          for (y = 0; y < NB; y++) for (x = 0; x < NB; x++) { sm0 = 0; for (k = -r; k <= r; k++) { var yy = y + k; if (yy >= 0 && yy < NB) sm0 += t2[yy * NB + x]; } o[y * NB + x] = sm0 / taps; }
+          return o; };
+        var ends = ANTLER_TIPS.map(function (tpt) {
+          var tx0 = Math.floor(tpt[0] * mw), ty0 = Math.floor(tpt[1] * mh), bestR = -1, sx = tx0, sy = ty0, ex, ey;
+          for (ey = -RS; ey <= RS; ey++) for (ex = -RS; ex <= RS; ex++) { if (ex * ex + ey * ey > RS * RS || !inkAt(tx0 + ex, ty0 + ey)) continue;
+            var rv = md[((ty0 + ey) * mw + tx0 + ex) * 4]; if (rv > bestR) { bestR = rv; sx = tx0 + ex; sy = ty0 + ey; } }
+          if (bestR < 0) bestR = md[(Math.min(mh - 1, ty0) * mw + Math.min(mw - 1, tx0)) * 4];
+          // how far each spot of ink is from the end, travelling through the ink and never past the end's own moment (a small heap; about a thousand spots)
+          var D = new Float64Array(NB * NB).fill(1e9), hk = [0], hv = [BX * NB + BX], ox = sx - BX, oy = sy - BX; D[BX * NB + BX] = 0;
+          while (hk.length) { var d0 = hk[0], v0 = hv[0], lk = hk.pop(), lv = hv.pop(), n = hk.length;
+            if (n) { var i0 = 0; for (;;) { var c = 2 * i0 + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (lk <= hk[c]) break; hk[i0] = hk[c]; hv[i0] = hv[c]; i0 = c; } hk[i0] = lk; hv[i0] = lv; }
+            if (d0 > D[v0]) continue; var bx = v0 % NB, by = (v0 / NB) | 0;
+            for (ey = -1; ey <= 1; ey++) for (ex = -1; ex <= 1; ex++) { if (!ex && !ey) continue; var qx = bx + ex, qy = by + ey; if (qx < 0 || qy < 0 || qx >= NB || qy >= NB || !inkAt(ox + qx, oy + qy) || md[((oy + qy) * mw + ox + qx) * 4] > bestR + 1) continue;
+              var nd = d0 + (ex && ey ? 1.4142 : 1), qi = qy * NB + qx; if (nd > LM || nd >= D[qi]) continue; D[qi] = nd;
+              var j0 = hk.length; hk.push(nd); hv.push(qi); while (j0) { var pj = (j0 - 1) >> 1; if (hk[pj] <= nd) break; hk[j0] = hk[pj]; hv[j0] = hv[pj]; j0 = pj; } hk[j0] = nd; hv[j0] = qi; } }
+          // which way the antler runs back from its end: toward the ink a little way down it
+          var cxn = 0, cyn = 0, cn = 0, i, x, y;
+          for (i = 0; i < NB * NB; i++) { if (D[i] < 7 || D[i] > .6 * L2) continue; x = i % NB; y = (i / NB) | 0; if (md[((oy + y) * mw + ox + x) * 4] >= bestR - 2) continue; cxn += x - BX; cyn += y - BX; cn++; }
+          var un = Math.sqrt(cxn * cxn + cyn * cyn) || 1, ux = cn ? cxn / un : 0, uy = cn ? cyn / un : 1;
+          var w1 = new Float32Array(NB * NB), w2 = new Float32Array(NB * NB);
+          for (i = 0; i < NB * NB; i++) { if (D[i] > 1e8) continue; x = i % NB - BX; y = ((i / NB) | 0) - BX; var s = x * ux + y * uy, cr = Math.abs(x * uy - y * ux); if (s < -1.5 || cr > 2.5 + .42 * Math.max(s, 0)) continue;
+            var di = ((oy + y + BX) * mw + ox + x + BX) * 4, hi = Math.max(dd[di], dd[di + 1], dd[di + 2]), lo = Math.min(dd[di], dd[di + 1], dd[di + 2]);
+            w1[i] = Math.pow(Math.max(0, 1 - D[i] / L1), 1.5) * (hi >= 170 && hi - lo <= .45 * hi ? 1 : .55); w2[i] = Math.pow(Math.max(0, 1 - D[i] / L2), 2); }
+          w1 = blur(w1, 3); w2 = blur(blur(w2, 5), 5);
+          var sp = document.createElement('canvas'); sp.width = NB; sp.height = NB; var sx2 = sp.getContext('2d'), id = sx2.createImageData(NB, NB), px = id.data;
+          for (i = 0; i < NB * NB; i++) { var h1 = Math.min(1, w1[i] * TIP_HEART), h2 = w2[i] * TIP_HAZE, r = Math.min(255, 255 * h1 + hc[0] * h2), g = Math.min(255, 255 * h1 + hc[1] * h2), b = Math.min(255, 255 * h1 + hc[2] * h2), al = Math.max(r, g, b) / 255;
+            if (al > .004) { px[i * 4] = r / al; px[i * 4 + 1] = g / al; px[i * 4 + 2] = b / al; px[i * 4 + 3] = 255 * al; } }
+          sx2.putImageData(id, 0, 0);
+          return [bestR / 255, (sx + .5) / mw, (sy + .5) / mh, Math.random() * 6.2832, 0, gemAt(tpt[0], tpt[1], dR.height / dR.width), sp]; });
+        tp = { ends: ends, nb: NB, k: dR.width * dpr / mw, m: tm * dpr, w: dR.width * dpr, h: dR.height * dpr };
+      } catch (e) { tp = null; }
+      return { tp: tp, tc: tc, tx: tc && tc.getContext('2d'), cv: cv, gl: gl, p: gl.getUniformLocation(pr, 'p'), b: gl.getUniformLocation(pr, 'b'), g: R1 ? gl.getUniformLocation(pr, 'g') : null };
+    };
+    var rmDropGl = function () {
+      if (!rm || !rm.cv) return;
+      try { var x = rm.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
+      if (rm.cv.parentNode) rm.cv.parentNode.removeChild(rm.cv); rm.cv = null;
+    };
+    var rmDropTips = function () { if (!rm || !rm.tc) return; if (rm.tc.parentNode) rm.tc.parentNode.removeChild(rm.tc); rm.tc = null; rm.tx = null; };   // p15: the stars outlive the drawing, so each goes on its own
+    var rmDrop = function () { rmDropGl(); rmDropTips(); };
+    var rmSkip = function (now) { rmDrop(); rm.t0 = Math.min(rm.t0, now - RM.w0); rm.h0 = now - rm.t0; };   // frames too slow: the deer simply fades in and the wave starts now, or carries on (the clock never goes back)
+    var rmEnd = function () {   // the map's part is over, whatever state it was in: the real picture, whole
+      if (!rm) return; rmDrop();
+      pt.style.opacity = '0'; gate.style.opacity = '1'; wrap.style.setProperty('--rm-g', '1');
+    };
+    var frameMap = function (now) {
+      if (done || heroDone) return;
+      try {
+        var t = now - rm.t0;
+        if (rm.cv && !force && t > RM.d0 && t < RM.d0 + RM.dT) {   // the watchdog: two runs of twelve frames, one after the other, each slower than 20 frames a second
+          if (rm.last) { rm.sum += now - rm.last; if (++rm.n === 12) { if (rm.sum / 12 > 50) { if (++rm.slow === 2) { rmSkip(now); t = now - rm.t0; } } else rm.slow = 0; rm.n = 0; rm.sum = 0; } }
+        }
+        rm.last = now;
+        var x = cl((t - RM.d0) / RM.dT), e = .75 * x + .25 * sine(x),   /* steady, so the lines are seen travelling; a soft start and landing */ br = Math.sin(Math.PI * cl((t - RM.b0) / RM.bT)), lit = ss((t - RM.litAt) / RM.litT), hv = ss((t - rm.h0) / RM.hT);
+        if (R1) { e = .6 * x + .4 * sine(x); br = 0; }   // p12: one steady climb along the lines (front 0..1 by ~70%), then colour settles behind it; nothing peaks
+        var gU = 1.04 * gemE((t - rm.g0) / rm.gT);   // p20: the gem wave, on the drawing's own clock
+        if (rm.cv) { var gl = rm.gl; gl.uniform1f(rm.p, R1 ? e * F_K : e * 1.15); gl.uniform1f(rm.b, R1 ? .25 * ss((t - (RM.h0 - 300)) / 700) * (1 - hv) : .14 * br); if (rm.g) gl.uniform1f(rm.g, gU); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        var tipEnd = rm.g0 + rm.gT + 60;   // p20: the last tip light has handed over once the gem wave has passed the outermost tip
+        if (rm.tx && rm.tp) {   // p15: a light on each antler end; p19: it holds, bright, until the gems come; p20: it comes when its end is fully drawn and goes as the gems reach it
+          var tx = rm.tx, F = e * F_K, nb = rm.tp.nb, k0 = rm.tp.k;
+          tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, rm.tc.width, rm.tc.height);
+          tx.globalCompositeOperation = 'lighter';     // p18 (his note 1): added onto the line's own light, never pasted over it
+          for (var ei = 0; ei < rm.tp.ends.length; ei++) { var en = rm.tp.ends[ei], dd2 = F - en[0] - TIP_AT, ain = ss(dd2 / .046), tf = 1 - ss((gU - en[5] - .02) / .33);   /* p21: it comes up in an eighth of a beat (was ~90 ms; still a spark, not a fade) and hands over to the gems across half a beat */ if (ain <= 0 || tf <= 0) continue;
+            // it flares as its end completes (brightest on the highest tips), then stays a clear white light
+            var pk = Math.exp(-(dd2 - .03) * (dd2 - .03) / .0011), hiT = .55 + .45 * ss((en[0] - .55) / .4), set = ss(dd2 / .12);
+            var tk = .5 + .5 * Math.sin(t / 700 + en[3]), ea = ain * tf * Math.max(hiT * (.45 + .75 * pk), set * (1.45 + .2 * tk));
+            // p21c: the light is the antler's own end (its sprite was cut from the ink in rmMake); it swells a little about the very tip as it flares, never round
+            var cx2 = rm.tp.m + en[1] * rm.tp.w, cy2 = rm.tp.m + en[2] * rm.tp.h, kk = k0 * (.92 + .1 * pk * hiT + .06 * set + .03 * tk * set), hf = nb * kk / 2;
+            tx.globalAlpha = Math.min(1, ea); tx.drawImage(en[6], cx2 - hf, cy2 - hf, nb * kk, nb * kk);
+            if (ea > 1) { tx.globalAlpha = Math.min(1, (ea - 1) * .7); tx.drawImage(en[6], cx2 - hf, cy2 - hf, nb * kk, nb * kk); } }   // while it holds: a second pass, so the heart is a clear white
+          tx.setTransform(1, 0, 0, 1, 0, 0);
+          tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
+          if (t >= tipEnd) rmDropTips();
+        }
+        if (R1) {
+          // the point of light: small, at the chin tip, there before any line; it gives way as the first lines leave it
+          pt.style.opacity = (ss(t / (RM.d0 + .04 * RM.dT)) * (1 - ss((x - .1) / .18))).toFixed(3);
+          pt.style.transform = 'scale(' + (.2 + .03 * sine(t / 900) + .28 * (1 - ss(t / 700))).toFixed(3) + ')';   // p10 o24: a wide soft halo first, drawing in to the chin point   // site.css (html.r1) holds it at the chin
+        } else {
+        // the point of light: it swells as the deer grows out of it, then gives way to the brow's own halo
+        pt.style.opacity = ((1 - .8 * lit + .12 * br) * (1 - ss((t - rm.h0) / RM.ptOut))).toFixed(3);
+        pt.style.transform = 'scale(' + (.1 + .3 * sine(t / RM.ptS) + .08 * br).toFixed(3) + ')';
+        }
+        gate.style.opacity = lit.toFixed(3); wrap.style.setProperty('--rm-g', lit.toFixed(3));
+        // the hand-over: the real picture comes up under the canvas (the same pixels; only its glow arrives), then the canvas goes
+        mistEl.style.setProperty('--bc-fm', (1 - hv).toFixed(3));
+        if (hv >= 1 && rm.cv) { var cf = 1 - ss((t - rm.h0 - RM.hT) / RM.cvOut); rm.cv.style.opacity = cf.toFixed(3); if (cf <= 0) rmDropGl(); }   // p13: the drawing fades off the real picture over 0.35 s (it used to vanish in one frame: a visible step)
+        // the one wave: words, sky, header, nearest first
+        var k = cl((t - RM.w0) / RM.wT);
+        if (k > 0 && !rm.waveDone) {
+          var R = rm.R1 * Math.pow(k, RM.wP), seen = R * EDGE * .81;
+          hero.forEach(function (h) { setMask(h.el, revealMask(h, R, t)); });
+          skyDraw(R * 1.15);
+          if (!headOn && seen >= rm.headR) headerIn(false);
+        }
+        if (k < 1) { raf = window.requestAnimationFrame(frameMap); return; }
+        if (!rm.waveDone) { rm.waveDone = true; if (!headOn) headerIn(false);
+          hero.forEach(function (h) { setMask(h.el, ''); }); skyEnd(); }
+        if (rm.tx && t < tipEnd) { raf = window.requestAnimationFrame(frameMap); return; }   // the stars finish their fade
+        rm.allDone = true;
+        if (rm.headDone) finish();
+      } catch (x) { finish(true); }
+    };
+    // DEC8 end
+    if (!HY && mapImg) window.__rmMap = mapImg;   // no clip: beacon.js waits for this map before the opening begins, as it did on 8 Dec
+    // what go() did on 8 Dec once rm was made (4c8d5f9 lines 2013 to 2018)
+    var setup = function (r, now) {
+      r.d8 = true; r.t0 = now; r.h0 = RM.h0; r.n = 0; r.sum = 0; r.slow = 0;
+      var fTop = .78, xa = 0, xb = 1; if (r.tp) { fTop = 0; r.tp.ends.forEach(function (q) { fTop = Math.max(fTop, q[0]); }); }
+      for (var bi = 0; bi < 22; bi++) { var xm = (xa + xb) / 2; if (F_K * drawE(xm) < fTop + .02) xa = xm; else xb = xm; }
+      r.g0 = r.g ? Math.min(RM.g0, RM.d0 + xa * RM.dT) : RM.g0; r.gT = Math.max(RM.gT, RM.h0 + 100 - r.g0);
+    };
+    // the rmh-no switch: the clip is not coming, so today's drawing (made under it, nothing shown yet) gives way to the 8 Dec one from its start
+    var swap = function (now) {
+      var r = null; try { r = rmMake(); } catch (x) { r = null; }
+      if (!r) return false;   // the 8 Dec map is not in: today's drawing carries on, as before this change
+      rmDropGl(); rmDropTips();
+      r.R1 = rm.R1; r.headR = rm.headR; r.headDone = rm.headDone; rm = r; setup(r, now);
+      pt.style.translate = ''; gate.style.transform = ''; wrap.style.removeProperty('--rm-gs');   // today's waiting values, gone: 8 Dec never set them
+      raf = window.requestAnimationFrame(frameMap); return true;
+    };
+    return { make: rmMake, setup: setup, swap: swap, frame: frameMap };
+    }());
     /* the edge: slow lobes and finer billows, each drifting its own way (radius stays within 1 +/- .19) */
     var LOBES = [[3, .07], [5, .05], [7, .034], [11, .02], [17, .012]].map(function (l) {
       return { n: l[0], a: l[1], p: Math.random() * 6.2832, w: (Math.random() - .5) * .0016 };
@@ -2195,7 +2407,7 @@
         var tR = title ? corner(title.getBoundingClientRect()) : 0, allR = tR;
         heroEls.forEach(function (el) { allR = Math.max(allR, corner(el.getBoundingClientRect())); });
         if (root.classList.contains('bc-op') && !root.classList.contains('bc-whole')) {
-          try { rm = rmMake(); } catch (x) { rm = null; }
+          try { rm = HY ? rmMake() : dec8.make(); } catch (x) { rm = null; }   // BACKUP-ANIM: no clip asked for, the 8 Dec drawing
  if (!rm) root.classList.remove('r1');
           if (rm) {
             var vw = window.innerWidth, vh = window.innerHeight;
@@ -2204,7 +2416,8 @@
             // p20: the gems start as the drawing reaches the last antler tip (found by asking the drawing's own clock), never later than g0, and land as the hand-over's glow begins
             var fTop = .78, xa = 0, xb = 1; if (rm.tp) { fTop = 0; rm.tp.ends.forEach(function (q) { fTop = Math.max(fTop, q[0]); }); }
             for (var bi = 0; bi < 22; bi++) { var xm = (xa + xb) / 2; if (F_K * drawE(xm) < fTop + (R1 ? TIP_AT + .06 : .02)) xa = xm; else xb = xm; }
-            if (R1) {   // p22d: the last antler end is lit; the lights rest (aR), go home (aT) as the radiance swells, the jewels come out on the breath out, then the hand-over
+            if (!HY) dec8.setup(rm, rm.t0);   // BACKUP-ANIM: 8 Dec's own clock
+            else if (R1) {   // p22d: the last antler end is lit; the lights rest (aR), go home (aT) as the radiance swells, the jewels come out on the breath out, then the hand-over
               rm.h0 = R1T.G1 - 150; rm.end = rm.h0 + RM.hT + RM.cvOut + 60;   // p22e: the canvas hands over to the real picture as the glow lands (the same pixels)
               if (rm.tp) rm.tp.ends.forEach(function (q) { q[4] = (.4 - q[2]) * 300; });   // the highest ends dim first, a little apart
               if (rm.hy) { rm.hy.ask = rm.t0; try { vid.__go = true; vid.currentTime = 0; var pl = vid.play(); if (pl && pl.catch) pl.catch(function () { if (rm && rm.hy) rm.hy.fail = true; }); } catch (e) { rm.hy.fail = true; } }
@@ -2220,7 +2433,7 @@
         if (rm) {
           root.classList.add('rm');
           window.clearTimeout(failT); failT = window.setTimeout(function () { if (!done) finish(true); }, RM.fail);
-          raf = window.requestAnimationFrame(frameMap); return;
+          raf = window.requestAnimationFrame(rm.d8 ? dec8.frame : frameMap); return;
         }
         var t0 = performance.now(), clear = 0;
         var frame = function (now) {
