@@ -1,5 +1,7 @@
 # Adding or moving sections
 
+> Since 13 Dec 2026 (SITE-OPT-3): the painted transition pictures and the repeating tiles are no longer on the site. The sky (`tools/sky_build.py`) draws every page's background; only `404.html` still shows a field's own painting. The classes below (`t-v2`, `bg-tile`, `m-d2`, `m-lp`) can stay in the markup and the section tool still writes them, but `assets/css/site.css` no longer draws transition art or tiles for them.
+
 Pages are built from **fields**: top-level sections inside `<main>` that carry a background. The site handles everything else around a section automatically. Two things are written into the markup, and one command keeps them right:
 
 1. **Background number and companions.** Fields cycle from the top of each page: 1 dark primary, 2 light primary, 3 dark secondary, 4 light secondary, then 1 again. Transition artwork exists for exactly this cycle, so keeping it guarantees a painted transition between every pair, on phones and desktop, and a soft fade into the footer.

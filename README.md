@@ -13,6 +13,13 @@ Static site. No framework, no bundler, no npm, no database.
   is kept is listed in `MOVED.md`, in Vinay's workspace outside this repo
   (`websites/vinayswaminathan/assets/Site files moved out 2026-12-13/`); each
   also stays in this repo's history at commit 9587024.
+- **Moved out, 13 Dec 2026 (SITE-OPT-3):** 177 more files no page used: 39 old
+  painted section transitions and repeating background tiles (the sky draws
+  every page but 404, and the rules in `assets/css/site.css` that named them
+  are gone), 114 WebP copies of sky pictures and 24 small sizes of first-screen
+  sky pieces. `tools/sky_build.py` no longer writes them: sky pictures are AVIF
+  with a JPEG fallback. Same `MOVED.md`; each also stays in this repo's history
+  at commit eb72fdc.
 
     Thirteen pages. Eight are in the sitemap:
     index.html          Arrival, Why welcome?, 1:1 Offerings, Group Offerings,

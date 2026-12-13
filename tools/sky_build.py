@@ -11,7 +11,8 @@ How it lands (robust by construction):
     A size container query on the page's aspect picks how many pieces a page carries (short pages: fewer).
   * The first screen is held: the opening (Home: the hero, its own ground) fills 100lvh (100vh fallback)
     and the first hand-over starts below it. The hero fades into an exact copy of its own ground.
-  * Pictures: AVIF, WebP, JPEG fallback, two sizes each, fetched at once at low priority (a 1-px blank for the other device); each piece sits on its own mean colour,
+  * Pictures: AVIF with a JPEG fallback (no WebP since SITE-OPT-3, 13 Dec 2026: only a browser without AVIF picked it, and that one
+    takes the JPEG), two sizes each (a page's own first-screen piece: the large size only, the one sky.css names), fetched at once at low priority (a 1-px blank for the other device); each piece sits on its own mean colour,
     so a slow connection shows the arc's colours, never a blank or a jump. Nothing changes layout.
   * The sky moves at 0.8 of the words only where the browser can do it in CSS (scroll-driven animation)
     and the visitor has not asked for less motion. Elsewhere it simply scrolls with the page.
@@ -85,15 +86,16 @@ for p, v in OWN.items():
     assert len({f for f, _, _ in v}) == len(v), 'a painting is used twice: ' + p
     assert p not in AT or len(AT[p]) == len(v) - 1, 'spans do not match the pieces: ' + p
 LAND = lambda f: Image.open(os.path.join(ART, f)).size[0] > Image.open(os.path.join(ART, f)).size[1]
+own_turn = lambda k, f: (LAND(f) if k == 'm' else not LAND(f))
+own_name = lambda k, f, flip: re.sub(r'(-q55)?\.webp$', '', f).replace('bg-', '').replace('-primary', 'p').replace('-secondary', 's').replace('-mobile', 'm').replace('-desktop', 'd') + ('-t' if own_turn(k, f) else '') + ('-f%d' % flip if flip else '')
 def own_piece(k, f, turned, flip):
     """the picture for one piece at one breakpoint, and its file slug"""
     im = Image.open(os.path.join(ART, f)).convert('RGB')
-    turn = (LAND(f) if k == 'm' else not LAND(f))          # stand it the way this breakpoint needs
+    turn = own_turn(k, f)                                  # stand it the way this breakpoint needs
     if turn: im = im.rotate(90, expand=True)
     if flip == 1: im = im.transpose(Image.FLIP_LEFT_RIGHT)
     if flip == 2: im = im.transpose(Image.FLIP_TOP_BOTTOM)
-    slug = re.sub(r'(-q55)?\.webp$', '', f).replace('bg-', '').replace('-primary', 'p').replace('-secondary', 's').replace('-mobile', 'm').replace('-desktop', 'd') + ('-t' if turn else '') + ('-f%d' % flip if flip else '')
-    return im, slug
+    return im, own_name(k, f, flip)
 
 SIZES = {'m': (720, 1080), 'd': (1280, 1920)}   # picture widths made per piece
 NATURAL = {'m': 1920 / 1080, 'd': 1080 / 1920}  # piece height / width
@@ -122,11 +124,13 @@ for k, flow in FLOW.items():
             h = round(w * want[1] / want[0]); s = im.resize((w, h), Image.LANCZOS) if w != want[0] else im
             base = os.path.join(OUT, '%s%d-%d' % (k, i, w))
             s.save(base + '.avif', quality=52, speed=4)
-            s.save(base + '.webp', quality=74, method=6)
             s.save(base + '.jpg', quality=78, optimize=True, progressive=True)
 
 own_col, own_slug = {}, {}
 done = set()
+# A page's first-screen piece is drawn by sky.css at the large size only; the small size is written only for a piece that some
+# page uses lower down (its <picture> names both sizes). SITE-OPT-3: 36 small files nothing named were written on every run.
+both_sizes = {(k, own_name(k, f, fl)) for flow in OWN.values() for k in ('m', 'd') for f, t, fl in flow[1:]}
 for p, flow in OWN.items():
     for k in ('m', 'd'):
         own_col[p, k], own_slug[p, k] = [], []
@@ -139,10 +143,10 @@ for p, flow in OWN.items():
             if im.size != want:      # cover, centred
                 sc = max(want[0] / im.width, want[1] / im.height); im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
                 x, y = (im.width - want[0]) // 2, (im.height - want[1]) // 2; im = im.crop((x, y, x + want[0], y + want[1]))
-            for w in SIZES[k]:
+            for w in (SIZES[k] if (k, slug) in both_sizes else SIZES[k][1:]):
                 h = round(w * want[1] / want[0]); sm = im.resize((w, h), Image.LANCZOS) if w != want[0] else im
                 base = os.path.join(OUT, 'o-%s-%s-%d' % (k, slug, w))
-                sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.webp', quality=74, method=6); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
+                sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
 
 # the wandering hand-over: a soft edge that is not level (as blend-flow.py), one per join, stretched by the browser
 def join_mask(seed, w=256, h=96, cells=2.5, fade=0.85):
@@ -203,7 +207,7 @@ def home_m_build():
         t = body.crop((0, a, W, b))
         for w in SIZES['m']:
             sm = t if w == W else t.resize((w, round(t.height * w / W)), Image.LANCZOS); base = os.path.join(OUT, 'hm%d-%d' % (i, w))
-            sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.webp', quality=74, method=6); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
+            sm.save(base + '.avif', quality=52, speed=4); sm.save(base + '.jpg', quality=78, optimize=True, progressive=True)
         tiles.append((100 * a / H, 100 * (b - a) / H, mean_hex(t)))
     return tiles, H / W
 home_tiles, home_aspect = home_m_build()
@@ -299,7 +303,7 @@ for k, media in (('m', '(max-width: %spx)' % BP), ('d', '(min-width: 769px)')):
     for p in OWN:
         c, sl = own_col[p, k], own_slug[p, k]; w = SIZES[k][1]; b = '../sky/o-%s-%s-%d' % (k, sl[0], w)
         css.append('  .sky--%s .sky__in { background: linear-gradient(%s); }' % (p, ', '.join(c)))
-        css.append('  .sky--%s .sky__p0 { background-color: %s; background-image: url("%s.jpg"); background-image: image-set(url("%s.avif") type("image/avif"), url("%s.webp") type("image/webp"), url("%s.jpg") type("image/jpeg")); }' % (p, c[0], b, b, b, b))
+        css.append('  .sky--%s .sky__p0 { background-color: %s; background-image: url("%s.jpg"); background-image: image-set(url("%s.avif") type("image/avif"), url("%s.jpg") type("image/jpeg")); }' % (p, c[0], b, b, b))
         for q, (a0, a1) in enumerate(AT.get(p, [])):
             css.append('  .sky.sky--%s .s%d { top: calc(var(--sky-scr) + (100%% - var(--sky-scr)) * %.4f); height: calc((100%% - var(--sky-scr)) * %.4f); }' % (p, q + 1, a0, a1 - a0))
     css.append('}')
@@ -376,12 +380,12 @@ def pic(k, i, lazy=False):
     a, b = SIZES[k]; src = lambda ext: 'assets/sky/%s%d-%d.%s %dw, assets/sky/%s%d-%d.%s %dw' % (k, i, a, ext, a, k, i, b, ext, b)
     sizes = '(max-width: 768.98px) 150vw, 120vw'
     if lazy:   # Home's m pieces are never shown (the phone has its own painting): lazy + hidden = never fetched
-        return ('<picture class="%s %s%d"><source type="image/avif" srcset="%s" sizes="%s"><source type="image/webp" srcset="%s" sizes="%s">'
+        return ('<picture class="%s %s%d"><source type="image/avif" srcset="%s" sizes="%s">'
                 '<img src="assets/sky/%s%d-%d.jpg" srcset="%s" sizes="%s" alt="" loading="lazy" decoding="async"></picture>'
-                % (k, k, i, src('avif'), sizes, src('webp'), sizes, k, i, a, src('jpg'), sizes))
-    return ('<picture class="%s %s%d">%s<source type="image/avif" srcset="%s" sizes="%s"><source type="image/webp" srcset="%s" sizes="%s">'
+                % (k, k, i, src('avif'), sizes, k, i, a, src('jpg'), sizes))
+    return ('<picture class="%s %s%d">%s<source type="image/avif" srcset="%s" sizes="%s">'
             '<img src="assets/sky/%s%d-%d.jpg" srcset="%s" sizes="%s" alt="" %s></picture>'
-            % (k, k, i, BLANK[k], src('avif'), sizes, src('webp'), sizes, k, i, a, src('jpg'), sizes, EAGER))
+            % (k, k, i, BLANK[k], src('avif'), sizes, k, i, a, src('jpg'), sizes, EAGER))
 parts = ['<div class="sky__p0"></div>'] + [pic(k, i) for k in ('m', 'd') for i in range(1, len(FLOW[k]))] + ['<div class="sky__veil"></div>']
 def sky_block(parts):
     return ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:-1;pointer-events:none">'
@@ -394,8 +398,8 @@ BLOCK = ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="t
 HM_LOAD = 'decoding="async"'
 def hm_pic(i, col):
     a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/sky/hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b)
-    return ('<picture class="hm hm%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="100vw"><source type="image/webp" srcset="%s" sizes="100vw">'
-            '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), src('webp'), i, a, src('jpg'), HM_LOAD))
+    return ('<picture class="hm hm%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="100vw">'
+            '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), i, a, src('jpg'), HM_LOAD))
 # phones without scroll-driven animation (Safari before 26): the same drift, set by hand. Never for visitors who ask for less motion.
 HOME_JS = ("<script>(function(){var h=document.documentElement,w=window;try{if((w.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'))||!w.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
            "var s=document.querySelector('.sky'),e=s&&s.querySelector('.sky__in'),m=matchMedia('(max-width: %spx)');if(!e)return;h.classList.add('sky-js');"
@@ -411,9 +415,9 @@ def own_block(p):
         a_, b_ = SIZES[k]; sizes = '(max-width: 768.98px) 150vw, 120vw'
         for j, sl in enumerate(own_slug[p, k][1:]):
             src = lambda ext: 'assets/sky/o-%s-%s-%d.%s %dw, assets/sky/o-%s-%s-%d.%s %dw' % (k, sl, a_, ext, a_, k, sl, b_, ext, b_)
-            out.append('<picture class="%s s%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="%s"><source type="image/webp" srcset="%s" sizes="%s">'
+            out.append('<picture class="%s s%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="%s">'
                        '<img src="assets/sky/o-%s-%s-%d.jpg" srcset="%s" sizes="%s" alt="" %s></picture>'
-                       % (k, j + 1, own_col[p, k][j + 1], BLANK[k], src('avif'), sizes, src('webp'), sizes, k, sl, a_, src('jpg'), sizes, EAGER))
+                       % (k, j + 1, own_col[p, k][j + 1], BLANK[k], src('avif'), sizes, k, sl, a_, src('jpg'), sizes, EAGER))
     out.append('<div class="sky__veil"></div>')
     return ('<!-- sky:start (tools/sky_build.py) --><div class="sky sky--own sky--%s sky--n%d" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%%;height:100%%;overflow:hidden;z-index:-1;pointer-events:none">'
             '<div class="sky__in">' % (p, len(OWN[p]) - 1) + ''.join(out) + '</div></div><!-- sky:end -->')

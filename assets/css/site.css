@@ -1111,7 +1111,6 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
 .bg-1, .bg-2, .bg-3, .bg-4 {
   --th: clamp(96px, 9vw, 140px);                 /* visible transition depth */
   --th2: calc(var(--th) / 2);
-  --tar: .21875;                                 /* transition art: 420 / 1920 */
   position: relative; isolation: isolate; container-type: inline-size;
   background-color: var(--base);
   background-image: var(--veil), var(--img);
@@ -1130,13 +1129,9 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
 
 .bg-4 { --base: #04182F; --veil: linear-gradient(90deg, rgba(8,22,44,.08), rgba(8,22,44,.46) calc(50% - 620px), rgba(8,22,44,.46) calc(50% + 620px), rgba(8,22,44,.08)); --img: url("../vinay-brand-assets/bg-light-secondary-desktop.webp"); --accent: #7FCBF6; --cover-rgb: 6, 23, 45; }
 
-/* Each family's repeating tile: its texture with a vertical mirror beneath,
-   so copies meet seamlessly (used by .bg-tile, below). */
-.bg-1 { --tile: url("../vinay-brand-assets/bg-01-dark-primary-desktop-tile.webp"); }
-.bg-2 { --tile: url("../vinay-brand-assets/bg-light-primary-desktop-tile.webp"); }
-.bg-3 { --tile: url("../vinay-brand-assets/bg-03-dark-secondary-desktop-tile.webp"); }
-.bg-4 { --tile: url("../vinay-brand-assets/bg-light-secondary-desktop-tile.webp"); }
-
+/* SITE-OPT-3 (13 Dec 2026): the painted transitions between fields and the repeating tiles were moved off the site
+   (the sky draws every page but 404, which has one dark field and no join). What is left below places the soft dark
+   foot of a dark field above the footer (404). */
 :is(.bg-1, .bg-2, .bg-3, .bg-4)::after,
 :is(.bg-1, .bg-2, .bg-3, .bg-4) + :is(.bg-1, .bg-2, .bg-3, .bg-4)::before {
   position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none;
@@ -1144,49 +1139,6 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
   background-repeat: no-repeat;
   background-size: 100% auto;
 }
-
-/* upper half, inside the outgoing field */
-.bg-1:has(+ .bg-2)::after, .bg-2:has(+ .bg-3)::after, .bg-3:has(+ .bg-4)::after, .bg-4:has(+ .bg-1)::after {
-  content: ""; bottom: 0; background-image: var(--t-out);
-  background-position: 50% calc(var(--th2) - 100cqw * var(--tar) / 2);
-  -webkit-mask: linear-gradient(to bottom, transparent, #000 75%); mask: linear-gradient(to bottom, transparent, #000 75%);
-}
-
-/* lower half, inside the incoming field */
-.bg-1 + .bg-2::before, .bg-2 + .bg-3::before, .bg-3 + .bg-4::before, .bg-4 + .bg-1::before {
-  content: ""; top: 0; background-image: var(--t-in);
-  background-position: 50% calc(-100cqw * var(--tar) / 2);
-  -webkit-mask: linear-gradient(to bottom, #000 25%, transparent); mask: linear-gradient(to bottom, #000 25%, transparent);
-}
-
-.bg-1:has(+ .bg-2) { --t-out: url("../vinay-brand-assets/transition-dark-primary-to-light-primary-desktop.webp"); }
-
-.bg-1 + .bg-2 { --t-in: url("../vinay-brand-assets/transition-dark-primary-to-light-primary-desktop.webp"); }
-
-.bg-2:has(+ .bg-3) { --t-out: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-desktop.webp"); }
-
-.bg-2 + .bg-3 { --t-in: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-desktop.webp"); }
-
-.bg-3:has(+ .bg-4) { --t-out: url("../vinay-brand-assets/transition-dark-secondary-to-light-secondary-desktop.webp"); }
-
-.bg-3 + .bg-4 { --t-in: url("../vinay-brand-assets/transition-dark-secondary-to-light-secondary-desktop.webp"); }
-
-.bg-4:has(+ .bg-1) { --t-out: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-desktop.webp"); }
-
-.bg-4 + .bg-1 { --t-in: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-desktop.webp"); }
-
-/* Into the footer (Dark Primary): a light field closes with the dark end of
-   its transition, inside the field, meeting the footer's top edge; a dark
-   field simply settles into the footer's ground. */
-main > :is(.bg-2, .bg-4):last-child::after {
-  content: ""; bottom: 0; height: var(--th); background-image: var(--t-out);
-  background-position: 50% calc(var(--th) - 100cqw * var(--tar));
-  -webkit-mask: linear-gradient(to bottom, transparent, #000 60%); mask: linear-gradient(to bottom, transparent, #000 60%);
-}
-
-main > .bg-2:last-child { --t-out: url("../vinay-brand-assets/transition-light-primary-to-dark-secondary-desktop.webp"); }
-
-main > .bg-4:last-child { --t-out: url("../vinay-brand-assets/transition-light-secondary-to-dark-primary-desktop.webp"); }
 
 main > :is(.bg-1, .bg-3):last-child::after {
   content: ""; bottom: 0; height: var(--th2); background: linear-gradient(transparent, #070E1C);
@@ -1224,124 +1176,25 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
   /* Mobile fields: each family framed a little differently, and a veil that
      is firmer down the reading column and lighter at the edges, so the
      mineral texture shows around the copy. */
-  .bg-1, .bg-2, .bg-3, .bg-4 { background-size: 100% 100%, cover; --tar: .5185; --th: 60px; /* 560 / 1080 */ }
+  .bg-1, .bg-2, .bg-3, .bg-4 { background-size: 100% 100%, cover; --th: 60px; }
   .bg-1 { --img: url("../vinay-brand-assets/bg-01-dark-primary-mobile-q55.webp"); background-position: 0 0, center 42%; --veil: linear-gradient(90deg, rgba(10,16,32,.36), rgba(10,16,32,.66) 24%, rgba(10,16,32,.66) 76%, rgba(10,16,32,.36)); }
   .bg-2 { --img: url("../vinay-brand-assets/bg-light-primary-mobile-q55.webp"); background-position: 0 0, center 48%; --veil: linear-gradient(90deg, rgba(8,22,44,.42), rgba(8,22,44,.72) 24%, rgba(8,22,44,.72) 76%, rgba(8,22,44,.42)); }
   .bg-3 { --img: url("../vinay-brand-assets/bg-03-dark-secondary-mobile-q55.webp"); background-position: 0 0, center 36%; --veil: linear-gradient(90deg, rgba(10,16,32,.24), rgba(10,16,32,.52) 24%, rgba(10,16,32,.52) 76%, rgba(10,16,32,.24)); }
   .bg-4 { --img: url("../vinay-brand-assets/bg-light-secondary-mobile-q55.webp"); background-position: 0 0, center 44%; --veil: linear-gradient(90deg, rgba(8,22,44,.26), rgba(8,22,44,.52) 24%, rgba(8,22,44,.52) 76%, rgba(8,22,44,.26)); }
-  .bg-1 { --tile: url("../vinay-brand-assets/bg-01-dark-primary-mobile-tile-q55.webp"); }
-  .bg-2 { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile-q55.webp"); }
-  .bg-3 { --tile: url("../vinay-brand-assets/bg-03-dark-secondary-mobile-tile.webp"); }
-  .bg-4 { --tile: url("../vinay-brand-assets/bg-light-secondary-mobile-tile.webp"); }
-  main > .bg-2:last-child {
-    /* Into the footer (01 dark primary). */
-    --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2");
-  }
-  main > .bg-4:last-child {
-    --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-01-dark-primary-mobile-compact.webp?v=2");
-  }
-  .m-d2 { --tile: url("../vinay-brand-assets/bg-02-dark-secondary-mobile-tile.webp"); }
   .m-d2 { --img: url("../vinay-brand-assets/bg-02-dark-secondary-mobile.webp"); --veil: linear-gradient(rgba(10,16,32,.5), rgba(10,16,32,.5)); }
   /* A field whose texture sits low (calm above, texture toward the foot). */
   .bg-pos-lower { background-position: 0 0, 50% 88%; }
   :is(.bg-1, .bg-2, .bg-3, .bg-4) { --band-compact: 30px; --band-v2: 52px; }
   :is(.bg-1, .bg-2, .bg-3, .bg-4)::after,
-  :is(.bg-1, .bg-2, .bg-3, .bg-4) + :is(.bg-1, .bg-2, .bg-3, .bg-4)::before { --tar: .2963; --th2: var(--band-compact); }   /* compact, centre band: 320 / 1080 */
-  :is(.bg-1, .bg-2, .bg-3, .bg-4):has(+ .t-v2)::after, :is(.bg-1, .bg-2, .bg-3, .bg-4) + .t-v2::before { --tar: .4444; --th2: var(--band-v2); }   /* V2, centre band: 480 / 1080 */
+  :is(.bg-1, .bg-2, .bg-3, .bg-4) + :is(.bg-1, .bg-2, .bg-3, .bg-4)::before { --th2: var(--band-compact); }   /* compact band */
+  :is(.bg-1, .bg-2, .bg-3, .bg-4):has(+ .t-v2)::after, :is(.bg-1, .bg-2, .bg-3, .bg-4) + .t-v2::before { --th2: var(--band-v2); }   /* V2 band */
   /* The hero's own band, for the first screen (below). */
   .home-hero { --band: var(--band-compact); }
   .home-hero:has(+ .t-v2) { --band: var(--band-v2); }
-  /* Each half eases in across its whole height, so the field's own texture
-     dissolves into the transition rather than meeting it at an edge. */
-  .bg-1:has(+ .bg-2)::after, .bg-2:has(+ .bg-3)::after, .bg-3:has(+ .bg-4)::after, .bg-4:has(+ .bg-1)::after {
-    -webkit-mask: linear-gradient(to bottom, transparent, rgba(0,0,0,.55) 45%, #000); mask: linear-gradient(to bottom, transparent, rgba(0,0,0,.55) 45%, #000);
-  }
-  .bg-1 + .bg-2::before, .bg-2 + .bg-3::before, .bg-3 + .bg-4::before, .bg-4 + .bg-1::before {
-    -webkit-mask: linear-gradient(to bottom, #000, rgba(0,0,0,.55) 55%, transparent); mask: linear-gradient(to bottom, #000, rgba(0,0,0,.55) 55%, transparent);
-  }
-  .bg-1:not(.m-d2):has(+ .bg-2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2):has(+ .bg-2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-2:has(+ .bg-1:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-2 + .bg-1:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-2:has(+ .bg-1:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .bg-2 + .bg-1:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .bg-1:not(.m-d2):has(+ .bg-4) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-4 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2):has(+ .bg-4.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-4.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .bg-4:has(+ .bg-1:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-4 + .bg-1:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-4:has(+ .bg-1:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .bg-4 + .bg-1:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .m-d2:has(+ .bg-2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .m-d2 + .bg-2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .m-d2:has(+ .bg-2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .m-d2 + .bg-2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-2:has(+ .m-d2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-2 + .m-d2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-2:has(+ .m-d2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-2 + .m-d2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .m-d2:has(+ .bg-4) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .m-d2 + .bg-4 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .m-d2:has(+ .bg-4.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .m-d2 + .bg-4.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .bg-4:has(+ .m-d2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4 + .m-d2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4:has(+ .m-d2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-4 + .m-d2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-2:has(+ .bg-3:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-2 + .bg-3:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-2:has(+ .bg-3:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-2 + .bg-3:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-4) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-4 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-secondary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-4.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-4.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-secondary-mobile-tall.webp?v=2"); }
-  .bg-4:has(+ .bg-3:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4 + .bg-3:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-secondary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4:has(+ .bg-3:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-4 + .bg-3:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-secondary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-1.home-hero:not(.m-d2):has(+ .bg-2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-hero-home-mobile-v2-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1.home-hero:not(.m-d2) + .bg-2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-hero-home-mobile-v2-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1.home-hero:not(.m-d2):has(+ .bg-2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-hero-home-mobile-v2-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-1.home-hero:not(.m-d2) + .bg-2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-hero-home-mobile-v2-to-light-primary-mobile-tall.webp?v=2"); }
-  main > :is(.bg-2, .bg-4):last-child::after { --tar: .5926; }   /* full height: 640 / 1080 */
   /* A light-secondary field that wears light primary on phones (.m-lp: Story's
-     Vision). Its transitions are the light-primary ones for each neighbour. */
-  .bg-4.m-lp { --tile: url("../vinay-brand-assets/bg-light-primary-mobile-tile-q55.webp"); }
+     Vision). */
   .bg-4.m-lp { --cover-rgb: 10, 32, 65; --base: #0B3A60; --img: url("../vinay-brand-assets/bg-light-primary-mobile-q55.webp");
   --veil: linear-gradient(90deg, rgba(8,22,44,.42), rgba(8,22,44,.72) 24%, rgba(8,22,44,.72) 76%, rgba(8,22,44,.42)); }
-  .bg-1:not(.m-d2):has(+ .bg-4.m-lp) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-4.m-lp { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-01-dark-primary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-1:not(.m-d2):has(+ .bg-4.m-lp.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-1:not(.m-d2) + .bg-4.m-lp.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-01-dark-primary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp:has(+ .bg-1:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp + .bg-1:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp:has(+ .bg-1:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp + .bg-1:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-01-dark-primary-mobile-tall.webp?v=2"); }
-  .m-d2:has(+ .bg-4.m-lp) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .m-d2 + .bg-4.m-lp { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-02-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .m-d2:has(+ .bg-4.m-lp.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .m-d2 + .bg-4.m-lp.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-02-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp:has(+ .m-d2) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp + .m-d2 { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-02-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp:has(+ .m-d2.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp + .m-d2.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-02-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-4.m-lp) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-4.m-lp { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-03-dark-secondary-to-light-primary-mobile-compact.webp?v=2"); }
-  .bg-3:not(.m-d2):has(+ .bg-4.m-lp.t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-3:not(.m-d2) + .bg-4.m-lp.t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-03-dark-secondary-to-light-primary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp:has(+ .bg-3:not(.m-d2)) { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp + .bg-3:not(.m-d2) { --t-in: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-03-dark-secondary-mobile-compact.webp?v=2"); }
-  .bg-4.m-lp:has(+ .bg-3:not(.m-d2).t-v2) { --t-out: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  .bg-4.m-lp + .bg-3:not(.m-d2).t-v2 { --t-in: url("../vinay-brand-assets/mobile-transitions-v2/transition-light-primary-to-03-dark-secondary-mobile-tall.webp?v=2"); }
-  main > .bg-4.m-lp:last-child { --t-out: url("../vinay-brand-assets/mobile-transitions-compact/transition-light-primary-to-01-dark-primary-mobile-compact.webp?v=2"); }
   /* A short field whose texture lives low (Story's The Real Practice): the
      image is anchored at its foot, so opening Read more uncovers more of it
      upward rather than re-centring the same crop. */
@@ -1355,16 +1208,6 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bgt-on)::after { background-image: 
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.bg-1, .bg-2, .bg-3, .bg-4) { transition-duration: 1ms; }
-}
-
-/* Tall fields (long pages, open Read mores): the texture repeats at its own
-   resolution down the section, each copy meeting its mirror image, instead of
-   one copy stretched to the section's full height (which blurred it). */
-:is(.bg-1, .bg-2, .bg-3, .bg-4).bg-tile {
-  --img: var(--tile);
-  background-size: 100% 100%, 100% auto;
-  background-position: 0 0, 50% 0;
-  background-repeat: no-repeat, repeat-y;
 }
 
 /* ==========================================================================
