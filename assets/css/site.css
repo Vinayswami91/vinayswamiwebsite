@@ -2817,7 +2817,9 @@ html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask { position: relat
 html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-wrap .home-hero__sigil { opacity: calc(var(--bc-fa) * (1 - var(--bc-fm))); transition: none; }
 html.bc.bc-op:not(.bc-opened):not(.bc-nowave) .hero-sigil-mask::after {
   content: ""; position: absolute; inset: var(--pad); pointer-events: none;
-  background: url("../images/sigil-720.png?v=202611292200") center / 100% 100% no-repeat;
+  /* SITE-OPT-2 (13 Dec): the mist is drawn from the picture the hero itself chose (beacon.js writes --bc-deer once that picture is in), not from a fixed
+     second size: a 3x phone used to download the deer twice (180 KB more), and the drawn opening never shows this layer at all. No picture until then. */
+  background: var(--bc-deer, none) center / 100% 100% no-repeat;
   filter: blur(14px) brightness(.45);
   opacity: calc(var(--bc-fa) * var(--bc-fm));
 }

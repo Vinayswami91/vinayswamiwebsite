@@ -33,6 +33,10 @@
   var on = false, T0 = 0, moved = false, running = false, last = 0, lastMove = 0, startAt = 0;
   var blocks = [], rects = [], lineRects = [], lines = [], golds = [], vh = 0, gone = 72, sb = 56, end = 0;
   var deer = document.querySelector('.hero-sigil-wrap .home-hero__sigil');
+  // SITE-OPT-2 (13 Dec): the opening's mist (site.css, .hero-sigil-mask::after) is a soft copy of the deer. It is drawn from the picture the hero chose
+  // from its srcset, so no phone downloads the deer in a second size for it; it follows the hero if a wider window makes it choose again.
+  var mistPic = function () { var m = deer.closest ? deer.closest('.hero-sigil-mask') : null, s = deer.currentSrc || deer.src; if (m && s && deer.complete && deer.naturalWidth) m.style.setProperty('--bc-deer', 'url("' + s + '")'); };
+  if (deer) { mistPic(); deer.addEventListener('load', mistPic); }
   var brandImg = document.querySelector('.site-head .brand img');
   var wave = !!(window.CSS && window.CSS.registerProperty);
 
@@ -390,7 +394,7 @@
     window.setTimeout(function () { if (on) cls.add('bc-opened'); }, WAVE + 100);
     wake();
   };
-  var deerReady = function () { if (on) cls.add('bc-ready'); openNow(); };
+  var deerReady = function () { if (deer) mistPic(); if (on) cls.add('bc-ready'); openNow(); };   // the mist's picture is set here too: the poll below can reach this without a load event
 
   // Stillness: every hidden or moved state is cleared, nothing runs.
   var clear = function () {

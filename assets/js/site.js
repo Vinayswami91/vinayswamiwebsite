@@ -321,7 +321,11 @@
     var makeFly = function (withPool) {
       var d = document.createElement('div'); d.className = 'deer-flight'; d.setAttribute('aria-hidden', 'true');
       if (withPool) { var pl = document.createElement('i'); pl.className = 'deer-flight__pool'; d.appendChild(pl); }
-      var im = document.createElement('img'); im.alt = ''; im.src = heroSig.currentSrc || heroSig.src; d.appendChild(im);
+      var im = document.createElement('img'); im.alt = ''; d.appendChild(im);
+      // SITE-OPT-2 (13 Dec): the copy takes the picture the hero chose from its srcset. Chrome names that choice only once the picture's first bytes are in;
+      // asked earlier, this line used to fall back to the largest file (353 KB) and drop it again a moment later. Now it waits for the hero's own picture to settle.
+      var pick = function () { var s = heroSig.currentSrc || heroSig.src; if (s && im.src !== s) im.src = s; };
+      if (heroSig.currentSrc || heroSig.complete) pick(); else { heroSig.addEventListener('load', pick, { once: true }); heroSig.addEventListener('error', pick, { once: true }); }
       document.body.appendChild(d); flyers.push(d);
       return d;
     };
@@ -1903,22 +1907,27 @@
         for (var i = 3; i < px.length; i += 4) px[i] = 255;
         var P = EAR.map(function (q) { return [q[0] * W, q[1] * H]; });
         var bx0 = W, by0 = H, by1 = 0; P.forEach(function (q) { bx0 = Math.min(bx0, q[0]); by0 = Math.min(by0, q[1]); by1 = Math.max(by1, q[1]); });
-        EARS.forEach(function (E, side) {   // worked in the left ear's frame; the right ear is its mirror
-          var sg = side ? -1 : 1, cx = (side ? 1 - E.c[0] : E.c[0]) * W, cy = E.c[1] * H, b0 = E.B[0], b1 = sg * E.B[1], b2 = sg * E.B[2], b3 = E.B[3], tx = sg * E.t[0] * W, ty = E.t[1] * W, pad = Math.ceil(.15 * W);
-          for (var y = Math.max(0, Math.floor(by0 - pad)); y < Math.min(H, by1 + pad); y++) for (var x = Math.max(0, Math.floor(bx0 - pad)); x < Math.min(W, XB * W + 1); x++) {
-            var qx = x + .5, qy = y + .5, best = 1e9, nx = 0, ny = 0, ins = false;
-            for (var a = 0, b = n - 1; a < n; b = a++) { var ax = P[a][0], ay = P[a][1], ex = P[b][0] - ax, ey = P[b][1] - ay;
-              if ((ay > qy) !== (P[b][1] > qy) && qx < ex * (qy - ay) / ey + ax) ins = !ins;
-              var t = ((qx - ax) * ex + (qy - ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; var ux = qx - ax - t * ex, uy = qy - ay - t * ey, dd = ux * ux + uy * uy; if (dd < best) { best = dd; nx = ux; ny = uy; } }
-            var d = Math.sqrt(best), ko = 1;
-            if (!ins && d > M) { var hx = qx - nx - cx, hy = qy - ny - cy, dx = b0 * hx + b1 * hy + tx, dy = b2 * hx + b3 * hy + ty;   // how far the nearest bit of the ear's edge travels
+        // SITE-OPT-2 (13 Dec): the same numbers with less work at the opening's first frame. The nearest-edge search does not depend on the ear, so it runs once
+        // per spot and serves both ears; and a spot above the ceiling (h = 0) stays 0 for both, as the blank picture already is, so it is skipped before the search.
+        var pad = Math.ceil(.15 * W), SD = EARS.map(function (E, side) {   // worked in the left ear's frame; the right ear is its mirror
+          var sg = side ? -1 : 1; return { cx: (side ? 1 - E.c[0] : E.c[0]) * W, cy: E.c[1] * H, b0: E.B[0], b1: sg * E.B[1], b2: sg * E.B[2], b3: E.B[3], tx: sg * E.t[0] * W, ty: E.t[1] * W }; });
+        for (var y = Math.max(0, Math.floor(by0 - pad)); y < Math.min(H, by1 + pad); y++) for (var x = Math.max(0, Math.floor(bx0 - pad)); x < Math.min(W, XB * W + 1); x++) {
+          var qx = x + .5, qy = y + .5, best = 1e9, nx = 0, ny = 0, ins = false;
+          var yc = P[0][1] + Math.max(0, P[0][0] - qx) * 1.2; for (var g = 0; g < NT; g++) if (qx >= P[g][0] && qx < P[g + 1][0]) yc = P[g][1] + (P[g + 1][1] - P[g][1]) * (qx - P[g][0]) / (P[g + 1][0] - P[g][0]);   // the ceiling: nothing above the ear's top edge may move (the antler's glow is 5 px away); left of the tip it slopes down, so the shape's edge stays in the dark
+          var h = (qy - (yc - M - RC)) / RC; h = h < 0 ? 0 : h > 1 ? 1 : h; if (!h) continue;
+          var hk = h * h * (3 - 2 * h);
+          for (var a = 0, b = n - 1; a < n; b = a++) { var ax = P[a][0], ay = P[a][1], ex = P[b][0] - ax, ey = P[b][1] - ay;
+            if ((ay > qy) !== (P[b][1] > qy) && qx < ex * (qy - ay) / ey + ax) ins = !ins;
+            var t = ((qx - ax) * ex + (qy - ay) * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; var ux = qx - ax - t * ex, uy = qy - ay - t * ey, dd = ux * ux + uy * uy; if (dd < best) { best = dd; nx = ux; ny = uy; } }
+          var d = Math.sqrt(best), r = (qx / W - XA) / (XB - XA); r = r < 0 ? 0 : r > 1 ? 1 : r;
+          var kr = 1 - r * r * (3 - 2 * r);
+          for (var side = 0; side < SD.length; side++) { var S = SD[side], ko = 1;
+            if (!ins && d > M) { var hx = qx - nx - S.cx, hy = qy - ny - S.cy, dx = S.b0 * hx + S.b1 * hy + S.tx, dy = S.b2 * hx + S.b3 * hy + S.ty;   // how far the nearest bit of the ear's edge travels
               var dl = Math.sqrt(dx * dx + dy * dy), c = dl ? ((nx * dx + ny * dy) / d / dl + .4) : 0; c = c < 0 ? 0 : c > 1 ? 1 : c; var R = RT + Math.max(0, FF * dl - RT) * c * c * (3 - 2 * c), u = (d - M) / R; ko = u >= 1 ? 0 : 1 - u * u * (3 - 2 * u); }
-            var yc = P[0][1] + Math.max(0, P[0][0] - qx) * 1.2; for (var g = 0; g < NT; g++) if (qx >= P[g][0] && qx < P[g + 1][0]) yc = P[g][1] + (P[g + 1][1] - P[g][1]) * (qx - P[g][0]) / (P[g + 1][0] - P[g][0]);   // the ceiling: nothing above the ear's top edge may move (the antler's glow is 5 px away); left of the tip it slopes down, so the shape's edge stays in the dark
-            var h = (qy - (yc - M - RC)) / RC; h = h < 0 ? 0 : h > 1 ? 1 : h; ko *= h * h * (3 - 2 * h);
-            var r = (qx / W - XA) / (XB - XA); r = r < 0 ? 0 : r > 1 ? 1 : r;
-            var kr = 1 - r * r * (3 - 2 * r), o = (y * W + (side ? W - 1 - x : x)) * 4, fd = Math.min(1, 12 * (1 - ko)) * Math.max(0, Math.min(1, 10 * (ko - .005))) * kr;
+            ko *= hk;
+            var o = (y * W + (side ? W - 1 - x : x)) * 4, fd = Math.min(1, 12 * (1 - ko)) * Math.max(0, Math.min(1, 10 * (ko - .005))) * kr;
             px[o + side] = Math.round(255 * ko * kr); px[o + 2] = Math.round(255 * (fd < 0 ? 0 : fd > 1 ? 1 : fd)); }   // blue: the eased-off band itself is drawn dark while the ear is away (what lies in it would show stretched)
-        });
+        }
         x2.putImageData(im, 0, 0);
       };
       // the shader lines that turn v (where we draw) into w (where to read the deer), for e = 1 (at the clip's place) to 0 (home). A = height / width.
