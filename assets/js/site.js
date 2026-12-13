@@ -1339,6 +1339,17 @@
     });
     bar.addEventListener('scroll', function () { window.requestAnimationFrame(markBar); }, { passive: true });
     onResize(markBar);
+    // The chips can widen after this first check (web fonts arriving late
+    // on a slow line), with no resize or scroll to re-check: look again
+    // whenever the strip or a chip changes size, when the fonts are in and at load.
+    // (Phone Groups bar overflowed with its arrow hidden, 14 Dec 2026.)
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(function () { window.requestAnimationFrame(markBar); });
+      ro.observe(bar);
+      Array.prototype.forEach.call(bar.children, function (li) { ro.observe(li); });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markBar);
+    window.addEventListener('load', markBar);
     markBar();
   }
 
