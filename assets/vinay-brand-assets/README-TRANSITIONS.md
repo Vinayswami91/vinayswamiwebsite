@@ -1,5 +1,7 @@
 # Vinay Swaminathan — Section Transition Assets
 
+> Moved out on 13 Dec 2026: `transition-dark-primary-to-light-primary-mobile.webp`, `transition-dark-secondary-to-light-secondary-mobile.webp`, `transition-light-primary-to-dark-secondary-mobile.webp`, `transition-light-secondary-to-dark-primary-mobile.webp`. No page, stylesheet, script or tool used them, so they are no longer in this folder. Where each one is kept is listed in `MOVED.md` (in Vinay's workspace, outside this repo: `websites/vinayswaminathan/assets/Site files moved out 2026-12-13/MOVED.md`); each also stays in this repo's history at commit 9587024. The lines below are left as the record of the old asset pack.
+
 Designed for this repeating section order:
 
 1. Dark Primary

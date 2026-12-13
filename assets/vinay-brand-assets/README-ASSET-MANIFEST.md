@@ -1,5 +1,7 @@
 # Vinay Swaminathan production brand assets
 
+> Moved out on 13 Dec 2026: `button-hover.svg`, `button-outline.svg`, `circle-accent.svg`, `overlay-arcs.svg`, `overlay-particles.svg`, `section-rule-node.svg`. No page, stylesheet, script or tool used them, so they are no longer in this folder. Where each one is kept is listed in `MOVED.md` (in Vinay's workspace, outside this repo: `websites/vinayswaminathan/assets/Site files moved out 2026-12-13/MOVED.md`); each also stays in this repo's history at commit 9587024. The lines below are left as the record of the old asset pack.
+
 ## Core backgrounds (cycle these across pages)
 1. `bg-01-dark-primary-desktop.webp` / `bg-01-dark-primary-mobile.webp`
    - Primary conceptual dark field.

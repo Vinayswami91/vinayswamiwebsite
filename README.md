@@ -2,10 +2,17 @@
 
 Static site. No framework, no bundler, no npm, no database.
 
-- **GitHub Pages (review/testing):** push this folder to a repo, enable Pages.
-  `.nojekyll` keeps `assets/` untouched; `CNAME` points the site at
-  `vinayswaminathan.com` (harmless until the DNS is set).
-- **Final host (cPanel):** upload the contents of this folder to `public_html/`.
+- **Live host: Hostinger (LiteSpeed).** It publishes the whole of branch `main`
+  of this repo into the web root about 20 seconds after a push, so every
+  tracked file is public at `vinayswaminathan.com/<path>`.
+- **GitHub Pages** is still switched on for this repo from the early days, but
+  the domain points at Hostinger, so it serves nobody. `CNAME` and `.nojekyll`
+  are left as they are.
+- **Moved out, 13 Dec 2026:** 43 unused files (leftover sky pictures, old
+  brand-asset art, icon originals) no longer sit in this repo. Where each one
+  is kept is listed in `MOVED.md`, in Vinay's workspace outside this repo
+  (`websites/vinayswaminathan/assets/Site files moved out 2026-12-13/`); each
+  also stays in this repo's history at commit 9587024.
 
     Thirteen pages. Eight are in the sitemap:
     index.html          Arrival, Why welcome?, 1:1 Offerings, Group Offerings,
@@ -170,8 +177,8 @@ items, the Upcoming Sessions section and its index link stay hidden.
 
 ## Cache-busting
 
-Pages link `assets/css/site.css?v=…`, `assets/js/site.js?v=…` and `assets/js/beacon.js?v=…`. GitHub
-Pages caches assets for 10 minutes, so bump the `v` value in every page
+Pages link `assets/css/site.css?v=…`, `assets/js/site.js?v=…` and `assets/js/beacon.js?v=…`. The live
+host (Hostinger, LiteSpeed) lets browsers keep assets for 7 days, so bump the `v` value in every page
 whenever CSS or JS changes, or visitors may keep the old file:
 
     V=$(date +%Y%m%d%H%M); sed -i '' -E "s#(site\.(css|js)|beacon\.js)(\?v=[0-9]+)?\"#\1?v=$V\"#" *.html

@@ -1,5 +1,7 @@
 # Header / Footer Background Assets
 
+> Moved out on 13 Dec 2026: `footer-dark-primary-desktop.webp`, `footer-dark-primary-mobile.webp`, `header-dark-primary-desktop.webp`, `header-dark-primary-mobile.webp`. No page, stylesheet, script or tool used them, so they are no longer in this folder. Where each one is kept is listed in `MOVED.md` (in Vinay's workspace, outside this repo: `websites/vinayswaminathan/assets/Site files moved out 2026-12-13/MOVED.md`); each also stays in this repo's history at commit 9587024. The lines below are left as the record of the old asset pack.
+
 These are intentionally free of decorative lines, dots, icons, logos and text.
 
 ## Header
