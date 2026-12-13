@@ -3,3 +3,8 @@ ErrorDocument 404 /404.html
 
 # Sky pictures (.avif) are named as pictures, so the host keeps them for 7 days like every other picture (SITE-OPT-2, 13 Dec 2026)
 AddType image/avif .avif
+<IfModule mod_headers.c>
+<FilesMatch "\.avif$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+</IfModule>
