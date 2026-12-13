@@ -30,6 +30,7 @@ Static site. No framework, no bundler, no npm, no database.
     collaborate.html    Collaboration enquiry (form)
     group-interest.html Group Experience interest (form)
     404.html            Page not found (absolute /assets paths)
+    .htaccess           One line for the host: a wrong address shows 404.html with a real 404 status
 
     assets/css/site.css  One stylesheet
     assets/js/site.js    One script

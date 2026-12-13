@@ -1,0 +1,2 @@
+# Wrong addresses show the site's own page-not-found page, with a real 404 status (SITE-OPT-2, 13 Dec 2026)
+ErrorDocument 404 /404.html
