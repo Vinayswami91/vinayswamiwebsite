@@ -5,9 +5,9 @@ Static site. No framework, no bundler, no npm, no database.
 - **Live host: Hostinger (LiteSpeed).** It publishes the whole of branch `main`
   of this repo into the web root about 20 seconds after a push, so every
   tracked file is public at `vinayswaminathan.com/<path>`.
-- **GitHub Pages** is still switched on for this repo from the early days, but
-  the domain points at Hostinger, so it serves nobody. `CNAME` and `.nojekyll`
-  are left as they are.
+- **GitHub Pages** was switched off for this repo on 13 Dec 2026 (the domain
+  points at Hostinger, so it served nobody). `CNAME` and `.nojekyll` are left
+  as they are.
 - **Moved out, 13 Dec 2026:** 43 unused files (leftover sky pictures, old
   brand-asset art, icon originals) no longer sit in this repo. Where each one
   is kept is listed in `MOVED.md`, in Vinay's workspace outside this repo
