@@ -35,7 +35,7 @@
   var deer = document.querySelector('.hero-sigil-wrap .home-hero__sigil');
   // SITE-OPT-2 (13 Dec): the opening's mist (site.css, .hero-sigil-mask::after) is a soft copy of the deer. It is drawn from the picture the hero chose
   // from its srcset, so no phone downloads the deer in a second size for it; it follows the hero if a wider window makes it choose again.
-  var mistPic = function () { var m = deer.closest ? deer.closest('.hero-sigil-mask') : null, s = deer.currentSrc || deer.src; if (m && s && deer.complete && deer.naturalWidth) m.style.setProperty('--bc-deer', 'url("' + s + '")'); };
+  var mistPic = function () { var m = deer.closest ? deer.closest('.hero-sigil-mask') : null, s = deer.currentSrc || deer.src; if (m && s && deer.complete && deer.naturalWidth) { var u = 'url("' + s + '")', w = document.querySelectorAll('.watermark'), i; m.style.setProperty('--bc-deer', u); for (i = 0; i < w.length; i++) w[i].style.setProperty('--bc-deer', u); } };   // SITE-OPT-3: the closing watermark draws the same file (site.css .watermark), so no second deer download
   if (deer) { mistPic(); deer.addEventListener('load', mistPic); }
   var brandImg = document.querySelector('.site-head .brand img');
   var wave = !!(window.CSS && window.CSS.registerProperty);

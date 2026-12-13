@@ -1091,14 +1091,23 @@ body:not(:has(.sessions li)) .subnav__upcoming { display: none; }
    and width both capped, aspect ratio kept) so the artwork is never cropped. */
 .watermark { overflow: hidden; }
 
-.watermark > :first-child::before {
+/* SITE-OPT-3 (13 Dec 2026): the watermark is drawn in the block's ::after. It used to be the ::before, which the phone
+   Home sky also uses for the soft dark clearing behind each block of words (sky.css), so on phone Home the clearing
+   replaced the deer and none was drawn. Its picture is the one the Home hero already chose (--bc-deer, written on the
+   .watermark section by beacon.js), so a sharp-screen phone fetches no second deer file; pages without the hero, or
+   without scripts, use the 720 file as before. */
+.watermark > :first-child::after {
   content: ""; position: absolute; left: 50%; top: 50%; z-index: -1;
   height: min(560px, 100%); width: auto; max-width: calc(100vw - 32px);   /* never larger than its block, so never cut */
   aspect-ratio: 1100 / 1132;
   transform: translate(-50%, -50%);
-  background: url("../images/sigil-720.png?v=202611292200") center / contain no-repeat;
+  background: var(--bc-deer, url("../images/sigil-720.png?v=202611292200")) center / contain no-repeat;
   opacity: .07; pointer-events: none;
 }
+/* The phone Home sky's clearing behind this block (the ::before, sky.css) has always been drawn at a tenth of its strength
+   here, because the watermark's own opacity sat on it. Kept exactly so: at full strength the section's clip (overflow
+   above) would cut the clearing's soft edge in a straight line. Only the deer is new on the phone. */
+html.sky-home .watermark > :first-child::before { opacity: .1; }
 
 /* Design & Curation container diagram: concentric SVG on wider screens,
    nested text fields on narrow mobile (readability over a literal circle). */
@@ -1983,7 +1992,7 @@ html.js :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.bg-on) .areas::before { background-
 
 /* The watermark sigil belongs to its field: fetched only when that field's
    texture is (it is far down the page and nearly transparent). */
-html.js .watermark:not(.bg-on) > :first-child::before { background-image: none; }
+html.js .watermark:not(.bg-on) > :first-child::after { background-image: none; }
 
 html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 0; }
 
@@ -2395,7 +2404,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
      like every other section, and the sigil reaches into that gap (never past the section), as Welcome's does. */
   align-content: start;
 }
-.vision.watermark > .vision__inner::before { height: min(560px, calc(100% + 2 * var(--section-y) - 16px)); }
+.vision.watermark > .vision__inner::after { height: min(560px, calc(100% + 2 * var(--section-y) - 16px)); }
 
 .vision__questions { line-height: 1.75; padding-left: 16px; border-left: 1px solid var(--warm-soft); }
 
@@ -2892,13 +2901,13 @@ html.hz .evo-v3 :is(.site-head, .site-foot).hz-lit :is(.site-head__inner, .foot_
   display: grid; justify-items: center; align-content: center; gap: var(--s-3);
 }
 .welcome > .welcome__inner { min-height: clamp(240px, 26vw, 340px); }   /* overrides the old 400/300 */
-.welcome__inner::before { height: min(430px, calc(100% + 90px)) !important; opacity: .1 !important; }   /* WELCOME-SIGIL 2 (12 Dec, his note): a little bigger and a little clearer; may reach into the section padding, never past it */
+.welcome__inner::after { height: min(430px, calc(100% + 90px)) !important; opacity: .1 !important; }   /* WELCOME-SIGIL 2 (12 Dec, his note): a little bigger and a little clearer; may reach into the section padding, never past it */
 .welcome__statement { font-family: var(--serif); font-weight: 400; font-size: clamp(2.15rem, 3.4vw, 3.25rem); line-height: 1.08; text-wrap: balance; margin: 0; }
 .welcome .quiet-links { justify-content: center; gap: 12px 28px; }
 .welcome.section { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(48px, 7vw, 88px); }
 @media (max-width: 768.98px) {
   .welcome > .welcome__inner { min-height: 220px; }
-  .welcome__inner::before { height: min(290px, calc(100% + 70px)) !important; }
+  .welcome__inner::after { height: min(290px, calc(100% + 70px)) !important; }
 }
 
 /* ==========================================================================
