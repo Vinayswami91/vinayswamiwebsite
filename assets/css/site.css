@@ -881,13 +881,11 @@ html:not(.js) .nav-toggle { display: none !important; }
 .lf-spray, .lf-sm { position: fixed; left: 0; top: 0; z-index: 62; margin: 0; pointer-events: none; opacity: 0; }
 .lf-spray { width: 64px; height: 64px; border-radius: 50%; will-change: transform, opacity; }
 .lf-cv { position: fixed; z-index: 62; display: none; pointer-events: none; }   /* p16: the light and its tail (site.js draws them) */
-/* The flight and its light sit above the header (61, 62) so the deer can fly into the brand; while the menu or the contact
-   sheet is open they step out of sight (they kept flying over the open menu: Vinay 14 Dec 2026, PHONE-SESSIONS-1). */
-:is(.nav-is-open, .contact-open) :is(.deer-flight, .lf-spray, .lf-sm, .lf-cv, .deer-flight *, .lf-sm *) { visibility: hidden !important; }
-/* The menu is always above the opening's light (Vinay 14 Dec 2026): iPhone Safari still painted the hero's own point of light
-   and drawing (.bc-sun, the drawing canvases, all inside .hero-sigil-wrap) over the open menu, so while the menu is open
-   they are out of sight too. The menu covers that spot anyway; closing it brings them back where they are. */
-.nav-is-open :is(.hero-sigil-wrap, .hero-sigil-wrap *) { visibility: hidden !important; }
+/* The menu is always above the opening's light (Vinay 14 Dec 2026, PHONE-SESSIONS-1): the flight and its light sit above the
+   header (61, 62; the ball .lf-pg sets 62 itself) so the deer can fly into the brand, so while the menu is open the header
+   and its menu rise above them all. The contact sheet has no layer of its own, so there they step out of sight instead. */
+.nav-is-open .site-head { z-index: 70; }
+.contact-open :is(.deer-flight, .lf-spray, .lf-sm, .lf-cv, .lf-pg, .deer-flight *, .lf-sm *) { visibility: hidden !important; }
 .lf-spray { background: radial-gradient(circle, rgba(226,244,255,.8) 0%, rgba(140,198,255,.34) 22%, rgba(84,150,240,.12) 46%, rgba(0,0,0,0) 70%); }
 .lf-sm { will-change: transform, opacity; }
 .lf-sm img { display: block; width: 100%; height: 100%; }
