@@ -884,6 +884,10 @@ html:not(.js) .nav-toggle { display: none !important; }
 /* The flight and its light sit above the header (61, 62) so the deer can fly into the brand; while the menu or the contact
    sheet is open they step out of sight (they kept flying over the open menu: Vinay 14 Dec 2026, PHONE-SESSIONS-1). */
 :is(.nav-is-open, .contact-open) :is(.deer-flight, .lf-spray, .lf-sm, .lf-cv, .deer-flight *, .lf-sm *) { visibility: hidden !important; }
+/* The menu is always above the opening's light (Vinay 14 Dec 2026): iPhone Safari still painted the hero's own point of light
+   and drawing (.bc-sun, the drawing canvases, all inside .hero-sigil-wrap) over the open menu, so while the menu is open
+   they are out of sight too. The menu covers that spot anyway; closing it brings them back where they are. */
+.nav-is-open :is(.hero-sigil-wrap, .hero-sigil-wrap *) { visibility: hidden !important; }
 .lf-spray { background: radial-gradient(circle, rgba(226,244,255,.8) 0%, rgba(140,198,255,.34) 22%, rgba(84,150,240,.12) 46%, rgba(0,0,0,0) 70%); }
 .lf-sm { will-change: transform, opacity; }
 .lf-sm img { display: block; width: 100%; height: 100%; }
@@ -1906,7 +1910,7 @@ textarea.finput { min-height: 112px; resize: vertical; }
 }
 
 /* Why now: two short columns, changing and calling, each with the triad's gold rule. */
-#why-now { padding-top: calc(var(--section-y) / 2); }   /* Why now a tad higher under the hero (Vinay 14 Dec 2026, PHONE-SESSIONS-1): 70 to 35 px on phones, 96 to 48 wide */
+#why-now { padding-top: 0; margin-top: calc(-1 * clamp(48px, 4vw, 56px)); }   /* Why now higher under the hero (Vinay 14 Dec 2026, asked twice, PHONE-SESSIONS-1): about 120 px higher on phones, 150 wide, than before 14 Dec. It rises into the hero's empty lower band (Why now has no ground of its own), so the hero and its opening are untouched */
 .why-now__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) clamp(24px, 5vw, 64px); width: 100%; margin-top: var(--s-1); }
 .why-now__split > div { display: grid; gap: 10px; align-content: start; }
 @media (max-width: 599.98px) { .why-now__split { grid-template-columns: 1fr; } }
