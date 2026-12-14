@@ -71,6 +71,7 @@
   if (panels && window.ResizeObserver) new ResizeObserver(fit).observe(panels.querySelector('.wp-panel--whole'));
   window.addEventListener('resize', fit);
 
+  var narrow = window.matchMedia('(max-width: 899.98px)');
   var active = 'whole';
   function show(k) {
     root.setAttribute('data-show', k);
@@ -85,7 +86,11 @@
       if (on) { t.removeAttribute('tabindex'); if (focus) t.focus(); } else t.setAttribute('tabindex', '-1');
       var p = document.getElementById(t.getAttribute('aria-controls')); if (p) p.classList.toggle('is-on', on);
     });
+    // On phones the words sit above the wheel: when they grow or shrink, the page moves with them, so the
+    // wheel stays still under the finger (PHONE-SESSIONS-1, 14 Dec 2026).
+    var fig = narrow.matches && root.querySelector('.wp-a__fig'), y0 = fig ? fig.getBoundingClientRect().top : 0;
     show(k); fit();
+    if (fig) { var dy = fig.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); }
   }
   tabs.forEach(function (t) {
     var k = t.getAttribute('data-area');

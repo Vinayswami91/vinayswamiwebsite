@@ -86,3 +86,22 @@ html:not(.js) .wp-panel { grid-area: auto; margin-bottom: var(--s-3); }
   html.js .wp-panel, html.js .wp-panel.is-on, html.js .wp-panels { transition: none; }
   .wp-node.is-src .wp-node__icon { transform: none; }
 }
+
+/* Phones (PHONE-SESSIONS-1, Vinay 14 Dec 2026): "Five types of sessions" and its line come before the wheel;
+   no rule above them; the lines wear the same two colours as on desktop. Safari paints a two-colour
+   (gradient) line in one colour when its stroke is non-scaling, so on phones the lines scale with the
+   wheel instead, with widths set so they look as thick as before at phone sizes. */
+@media (max-width: 899.98px) {
+  html.js .wp-panels { transition: none; }   /* no glide: whole.js keeps the wheel still as the words change */
+  .wp-panels { order: -1; }
+  .wp-panel { border-top: 0; padding-top: 0; }
+  html:not(.js) .wp-panel { margin-bottom: var(--s-2); }
+  .wp-web line { vector-effect: none; }
+  .wp-base line { stroke-width: 1.5; }
+  .wp-lit line { stroke-width: 2; }
+}
+/* Wide screens (Vinay 14 Dec 2026): the whole section reads left, under "One to one", not in the column beside it. */
+@media (min-width: 900px) {
+  #focus .marked > * { grid-column: 1 / -1; }
+  #focus .marked > .eyebrow { grid-row: auto; padding-top: 0; }
+}
