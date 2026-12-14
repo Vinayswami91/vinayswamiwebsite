@@ -7,7 +7,8 @@
 .wp-wheel { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; --ic: 56px; }
 @supports (width: 1cqw) { .wp-wheel { --ic: 14.5cqw; } }
 .wp-web { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.wp-web line, .wp-rim { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.wp-web line, .wp-rim { fill: none; stroke-linecap: round; }
+.wp-rim { vector-effect: non-scaling-stroke; }   /* the lines scale with the wheel: see the Safari note further down */
 .wp-rim { stroke: rgba(var(--brass-rgb), .2); stroke-width: 1; }
 /* The resting web wears the same colours as the lit lines (whole.js), only quieter. */
 .wp-base line { stroke-opacity: .5; stroke-width: 1.25; transition: stroke-opacity var(--motion-base) var(--ease); }
@@ -87,18 +88,21 @@ html:not(.js) .wp-panel { grid-area: auto; margin-bottom: var(--s-3); }
   .wp-node.is-src .wp-node__icon { transform: none; }
 }
 
+/* Safari (iPhone and Mac) paints a two-colour (gradient) line in one colour when its stroke is non-scaling, so the
+   web's lines scale with the wheel instead, with widths set per wheel size so they look as thick as before
+   (1.25 px resting, 1.7 px lit). PHONE-SESSIONS-1, Vinay 14 Dec 2026: phones first, then computers. */
+.wp-base line { stroke-width: 1.136; }                     /* wheel 440 px wide: 400 units = 440 px */
+.wp-lit line { stroke-width: 1.545; }
+@media (max-width: 479.98px) { .wp-base line { stroke-width: 1.5; } .wp-lit line { stroke-width: 2; } }   /* wheel about 300 to 440 px */
+@media (min-width: 900px) and (max-width: 1180px) { .wp-base line { stroke-width: 1.351; } .wp-lit line { stroke-width: 1.838; } }   /* wheel 370 px */
+
 /* Phones (PHONE-SESSIONS-1, Vinay 14 Dec 2026): "Five types of sessions" and its line come before the wheel;
-   no rule above them; the lines wear the same two colours as on desktop. Safari paints a two-colour
-   (gradient) line in one colour when its stroke is non-scaling, so on phones the lines scale with the
-   wheel instead, with widths set so they look as thick as before at phone sizes. */
+   no rule above them. */
 @media (max-width: 899.98px) {
   html.js .wp-panels { transition: none; }   /* no glide: whole.js keeps the wheel still as the words change */
   .wp-panels { order: -1; }
   .wp-panel { border-top: 0; padding-top: 0; }
   html:not(.js) .wp-panel { margin-bottom: var(--s-2); }
-  .wp-web line { vector-effect: none; }
-  .wp-base line { stroke-width: 1.5; }
-  .wp-lit line { stroke-width: 2; }
 }
 /* Wide screens (Vinay 14 Dec 2026): the whole section reads left, under "One to one", not in the column beside it. */
 @media (min-width: 900px) {
