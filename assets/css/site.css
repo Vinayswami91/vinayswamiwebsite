@@ -2072,6 +2072,13 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   .hero-sigil-wrap { margin: 34px 0; }
 }
 
+/* Home hero order (Vinay, 20 Dec 2026): the deer first, "Welcoming all of life." under it, then the line.
+   The heading stays first in the page's code for readers; only the order on screen moves. No font, style or size changed. */
+.home-hero__inner > .hero-sigil-wrap { order: 1; margin: 0 0 30px; }
+.home-hero__inner > #hero-title { order: 2; }
+.home-hero__inner > .home-hero__trio { order: 3; margin-top: 14px; }
+@media (max-width: 599.98px) { .home-hero__inner > .hero-sigil-wrap { margin: 0 0 22px; } }
+
 /* Five-area overview (homepage + 1:1 "What is the work?"): icon, label, one
    word, all on one connected movement. */
 @media (max-width: 599.98px) {

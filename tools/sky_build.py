@@ -369,6 +369,17 @@ css += ['@supports (animation-timeline: scroll()) {',
         '    @keyframes sky-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(25% - 25vh), 0); } }',
         '  }',
         '}',
+        '/* Home: the sky holds still while the first screen leaves (the hero carries its own copy of the same picture, so the two move as one piece), then eases into the same drift and ends where it always did (Vinay, 20 Dec 2026) */',
+        '@supports (animation-timeline: scroll()) {',
+        '  @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {',
+        '    html.sky-home .sky__in { animation-name: sky-drift-held; animation-range-start: var(--sky-scr); }',
+        '    @keyframes sky-drift-held { 0% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.33, 0, .67, .33); } 15% { transform: translate3d(0, calc((25% - 25vh) * .0811), 0); animation-timing-function: linear; } 100% { transform: translate3d(0, calc(25% - 25vh), 0); } }',
+        '  }',
+        '  @media (max-width: %spx) and (prefers-reduced-motion: no-preference) {' % BP,
+        '    html.sky-home :is(.sky__p0, .sky__hm > picture) { animation-name: sky-hm-drift-held; animation-range-start: var(--sky-scr); }',
+        '    @keyframes sky-hm-drift-held { 0% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(.33, 0, .67, .33); } 15% { transform: translate3d(0, calc((100cqh - var(--sky-scr) * var(--hm-top) - 100cqw * var(--hm-a)) * .0811), 0); animation-timing-function: linear; } 100% { transform: translate3d(0, calc(100cqh - var(--sky-scr) * var(--hm-top) - 100cqw * var(--hm-a)), 0); } }',
+        '  }',
+        '}',
         '@media print { .sky { display: none; } }']
 open(os.path.join(SITE, 'assets/css/sky.css'), 'w').write('\n'.join(css) + '\n')
 
@@ -400,10 +411,10 @@ def hm_pic(i, col):
     a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/sky/hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b)
     return ('<picture class="hm hm%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="100vw">'
             '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), i, a, src('jpg'), HM_LOAD))
-# phones without scroll-driven animation (Safari before 26): the same drift, set by hand. Never for visitors who ask for less motion.
+# phones without scroll-driven animation (Safari before 26): the same drift, set by hand (held through the first screen, as in the CSS). Never for visitors who ask for less motion.
 HOME_JS = ("<script>(function(){var h=document.documentElement,w=window;try{if((w.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()'))||!w.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
            "var s=document.querySelector('.sky'),e=s&&s.querySelector('.sky__in'),m=matchMedia('(max-width: %spx)');if(!e)return;h.classList.add('sky-js');"
-           "var hm=s.querySelector('.sky__hm'),q=0,f=function(){q=0;if(!m.matches){s.style.removeProperty('--hm-y');return;}var d=h.scrollHeight-w.innerHeight,t=d>0?Math.min(1,Math.max(0,w.pageYOffset/d)):0;"
+           "var hm=s.querySelector('.sky__hm'),q=0,f=function(){q=0;if(!m.matches){s.style.removeProperty('--hm-y');return;}var v=w.innerHeight,d=h.scrollHeight-v,t=d>v?Math.min(1,Math.max(0,(w.pageYOffset-v)/(d-v))):0;t=t<.15?t*t*3.6044:Math.min(1,.0811+(t-.15)*1.08106);"
            "s.style.setProperty('--hm-y',((s.offsetHeight-hm.offsetTop-hm.offsetHeight)*t).toFixed(1)+'px');},g=function(){if(!q)q=requestAnimationFrame(f);};"
            "w.addEventListener('scroll',g,{passive:true});w.addEventListener('resize',g);w.addEventListener('load',g);f();}catch(x){}})();</script>" % BP)
 HOME_BLOCK = sky_block(home_parts).replace('<div class="sky__veil"></div>', '<div class="sky__hm">' + ''.join(hm_pic(i, c) for i, (a, h, c) in enumerate(home_tiles)) + '</div><div class="sky__veil"></div>').replace('<!-- sky:end -->', HOME_JS + '<!-- sky:end -->')
