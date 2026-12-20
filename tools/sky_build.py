@@ -407,11 +407,8 @@ BLOCK = ('<!-- sky:start (tools/sky_build.py) --><div class="sky" aria-hidden="t
 # SITE-SWEEP-B part 2: the Home phone painting's six tiles are fetched at normal priority (they are small, ~40 KB each), so they
 # are in hand before a quick scroll reaches them. ('sync' decoding was tried: it stalled the page on a quick scroll.)
 HM_LOAD = 'decoding="async"'
-HD_1620 = (0, 1, 2, 5)
 def hm_pic(i, col):
-    # Phone sky, sharper (Vinay, 20 Dec 2026): the 1080 and 1620 files in assets/hd/ are saved again from the originals
-    # (rounds/site-evolution-2026-12-19/aesthetic-1/hd); hm3 and hm4 stay at 1080. This script does not make them.
-    a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/hd/hd-hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b) + (', assets/hd/hd-hm%d-1620.%s 1620w' % (i, ext) if i in HD_1620 else '')
+    a, b = SIZES['m']; src = lambda ext: 'assets/sky/hm%d-%d.%s %dw, assets/sky/hm%d-%d.%s %dw' % (i, a, ext, a, i, b, ext, b)
     return ('<picture class="hm hm%d" style="background-color:%s">%s<source type="image/avif" srcset="%s" sizes="100vw">'
             '<img src="assets/sky/hm%d-%d.jpg" srcset="%s" sizes="100vw" alt="" %s></picture>' % (i, col, BLANK['m'], src('avif'), i, a, src('jpg'), HM_LOAD))
 # phones without scroll-driven animation (Safari before 26): the same drift, set by hand (held through the first screen, as in the CSS). Never for visitors who ask for less motion.
