@@ -53,7 +53,10 @@
   };
   var measure = function () {
     vh = window.innerHeight;
-    end = root.scrollHeight - vh;
+    // 21 Dec 2026 (Vinay's recording, Groups page on a phone): the phone's toolbar changes the screen height without
+    // telling us, so the true end could sit short of this number and the last button stayed dim. The end is reached a
+    // little early instead: the last screen is whole from 120 px (at most) before the bottom.
+    end = root.scrollHeight - vh - Math.min(120, vh * .14);
     sb = stickyBottom();
     gone = Math.max(56, sb) + 16;                      // a line is gone before it slides under the header
     var y = window.scrollY;

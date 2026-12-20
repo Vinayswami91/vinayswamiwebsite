@@ -37,13 +37,13 @@
 <link rel="preload" href="assets/fonts/EBGaramond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/images/sigil.png?v=202611292200" imagesrcset="assets/images/sigil-720.png?v=202611292200 720w, assets/images/sigil-900.png?v=202611292200 900w, assets/images/sigil.png?v=202611292200 1100w" imagesizes="(max-width: 768px) 72vw, 360px" fetchpriority="high"><!-- slow-line fix, 12 Dec: the deer's own picture is asked for first; no opening can be drawn without it (keep srcset and sizes the same as the img in the hero) -->
-<link rel="preload" as="script" href="assets/js/beacon.js?v=202612140900dl" fetchpriority="high"><link rel="preload" as="script" href="assets/js/site.js?v=202612140930sm" fetchpriority="high"><!-- slow-line fix, 12 Dec: the opening's two scripts are asked for first (they came after the clip, the sky and the pictures); keep these ?v= the same as the script tags at the bottom -->
+<link rel="preload" as="script" href="assets/js/beacon.js?v=202612211500hb1" fetchpriority="high"><link rel="preload" as="script" href="assets/js/site.js?v=202612211900hb3" fetchpriority="high"><!-- slow-line fix, 12 Dec: the opening's two scripts are asked for first (they came after the clip, the sky and the pictures); keep these ?v= the same as the script tags at the bottom -->
 <link rel="preload" as="image" href="assets/images/sigil-flow.png?v=202612092200p22e">
 <link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-desktop-v3.webp" media="(min-width: 769px)">
 <link rel="preload" as="image" href="assets/vinay-brand-assets/hero-home-mobile-v2.webp" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202612201400sm1">
+<link rel="stylesheet" href="assets/css/site.css?v=202612212200hb5">
 <link rel="stylesheet" href="assets/css/sky.css?v=598e3268">
-<link rel="stylesheet" href="assets/css/whole.css?v=202612141530ps2">
+<link rel="stylesheet" href="assets/css/whole.css?v=202612211500hb1">
 <link rel="stylesheet" href="assets/css/face-compact.css?v=202612131610sp2">
 <script type="application/ld+json">
 {
@@ -172,16 +172,16 @@
   </div>
 </section>
 
-<section id="why-now" data-scroll-section class="section bg-2 t-v2" data-field aria-labelledby="why-now-title">
-  <div data-reveal class="wrap why marked">
-    <h2 id="why-now-title" class="marker">Why now</h2>
-    <p class="statement">Something is <em class="gold-accent">changing</em>, or something is <em class="gold-accent">calling</em>.</p>
+<section id="why-now" data-scroll-section class="section bg-2 t-v2" data-field aria-label="For you">
+  <div data-reveal class="wrap why why--pair">
     <div class="why-now__split">
       <div>
-        <p class="why__triad">A relationship ends.<br>Work stops making sense.<br>A move, a loss, a beginning.</p>
+        <p class="statement">Others <em class="gold-accent">turn to</em> you.</p>
+        <p class="why__triad">You feel deeply.<br>You see what others may miss.<br>You want your life to serve something larger.</p>
       </div>
       <div>
-        <p class="why__triad">Ready to lead.<br>Ready to create.<br>Ready to change the world around you.</p>
+        <p class="statement">Who do you <em class="gold-accent">lean on</em>?</p>
+        <p class="why__triad">To speak freely.<br>To be met in all your complexity.<br>To see your own blind spots.</p>
       </div>
     </div>
   </div>
@@ -197,8 +197,7 @@
         <div class="prose">
           <p class="lede lede--wide">I&rsquo;m a Healer &amp; Coach in the Auroville bioregion.</p>
           <p class="lede lede--wide">Together, we untangle what can be hard to make sense of alone.</p>
-          <p class="lede lede--wide">And as things become clearer, we explore what needs to change.</p>
-          <p class="lede lede--wide why__triad">In our choices.<br>In our relationships.<br>In the way we walk through life.</p>
+          <p class="lede lede--wide">And as things become clearer, we explore what needs to change in our choices and relationships.</p>
         </div>
         <dl class="evidence evidence--strong">
           <div><dt>1,000+</dt><dd>People supported</dd></div>
@@ -217,48 +216,94 @@
   </div>
 </section>
 
-<section id="the-work" data-scroll-section class="section bg-4 t-v2" data-field aria-labelledby="work-title">
-  <div data-reveal class="wrap stack stack--lg">
-    <h2 id="work-title" class="marker">The Work</h2>
-    <p class="statement">The work takes <em class="gold-accent">effort</em> and consistency.</p>
-    <p class="lede lede--wide">You bring both. I walk beside you. There are three doorways in.</p>
-    <ul data-stagger class="pathways" aria-label="Three doorways in">
-      <li><a class="pathways__item" href="offerings.html#bodywork">
-        <img class="pathways__icon" src="assets/vinay-icons/bodywork-icon.webp?v=202612022030" alt="" width="288" height="288" loading="lazy" decoding="async">
-        <h3 class="pathways__name">Body Work</h3>
-        <p class="pathways__line"><span>Rhythm in the Body.</span> <span><em class="gold-accent">Flow</em> in life.</span></p>
-        <span class="pathways__arrow" aria-hidden="true">&rarr;</span>
-      </a></li>
-      <li><a class="pathways__item pathways__item--blue" href="offerings.html#breathwork">
-        <img class="pathways__icon" src="assets/vinay-icons/breathwork-icon.webp?v=202612022030" alt="" width="288" height="288" loading="lazy" decoding="async">
-        <h3 class="pathways__name">Breath Work</h3>
-        <p class="pathways__line"><span>Ease in the Breath.</span> <span><em class="inline-accent is-blue">Space</em> in life.</span></p>
-        <span class="pathways__arrow" aria-hidden="true">&rarr;</span>
-      </a></li>
-      <li><a class="pathways__item" href="offerings.html#shadow-work">
-        <span class="pathways__icon pw-split" aria-hidden="true"><img class="pw-split__blue" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"><img class="pw-split__gold" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-        <h3 class="pathways__name"><span class="pathways__gold">Shadow</span> <span class="pathways__blue">Work</span></h3>
-        <p class="pathways__line"><!--shared:shadow-tagline--><span>Awareness in the Shadow.</span> <span><span class="split-word"><span aria-hidden="true"><em class="gold-accent">Cho</em><em class="inline-accent is-blue">ice</em></span><span class="visually-hidden">Choice</span></span> in life.</span><!--/shared:shadow-tagline--></p>
-        <span class="pathways__arrow" aria-hidden="true">&rarr;</span>
-      </a></li>
-    </ul>
-  </div>
-</section>
-
-<section id="why" data-scroll-section class="section bg-1 m-d2" data-field aria-labelledby="why-title">
+<section id="why" data-scroll-section class="section bg-4 t-v2" data-field aria-labelledby="why-title">
   <div data-reveal class="wrap why marked">
     <h2 id="why-title" class="marker">Why welcome life?</h2>
     <p class="lede lede--wide">When we feel welcome, we feel wanted. We know we <em class="inline-accent">belong</em>.</p>
     <p class="lede lede--wide why__triad">We relax.<br>We open.<br>We connect.</p>
     <p class="distilled display-statement"><span class="strong">What if we offered life</span> <em class="gold-accent">the same welcome</em>?</p>
-    <nav class="quiet-links" aria-label="The approach">
-      <a class="text-cta" href="approach.html">Explore the approach <span aria-hidden="true">&rarr;</span></a>
-    </nav>
   </div>
 </section>
 
+<section id="the-work" data-scroll-section class="section bg-1 m-d2" data-field aria-labelledby="work-title">
+  <div data-reveal class="wrap stack stack--lg">
+    <h2 id="work-title" class="marker">The Work</h2>
+    <p class="statement">The work takes <em class="gold-accent">effort</em> and consistency.</p>
+    <p class="lede lede--wide">You bring both. I walk beside you. There are three doorways in.</p>
+    <div class="pathway-group" data-pathways>
+    <ul data-stagger class="pathways" aria-label="Three ways of working">
+      <li id="bodywork"><button type="button" class="pathways__item" id="bodywork-t" data-pathway aria-expanded="false" aria-controls="bodywork-more">
+        <img class="pathways__icon" src="assets/vinay-icons/bodywork-icon.webp?v=202612022030" alt="" width="288" height="288" loading="lazy" decoding="async">
+        <span class="pathways__name">Body Work</span>
+        <span class="pathways__line"><span>Rhythm in the Body.</span> <span><em class="gold-accent">Flow</em> in life.</span></span>
+        <span class="pathways__arrow pathways__arrow--down" aria-hidden="true">&rarr;</span>
+      </button></li>
+      <li id="breathwork"><button type="button" class="pathways__item pathways__item--blue" id="breathwork-t" data-pathway aria-expanded="false" aria-controls="breathwork-more">
+        <img class="pathways__icon" src="assets/vinay-icons/breathwork-icon.webp?v=202612022030" alt="" width="288" height="288" loading="lazy" decoding="async">
+        <span class="pathways__name">Breath Work</span>
+        <span class="pathways__line"><span>Ease in the Breath.</span> <span><em class="inline-accent is-blue">Space</em> in life.</span></span>
+        <span class="pathways__arrow pathways__arrow--down" aria-hidden="true">&rarr;</span>
+      </button></li>
+      <li id="shadow-work"><button type="button" class="pathways__item" id="shadow-work-t" data-pathway aria-expanded="false" aria-controls="shadow-work-more">
+        <span class="pathways__icon pw-split" aria-hidden="true"><img class="pw-split__blue" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"><img class="pw-split__gold" src="assets/vinay-icons/shadow-work-icon.webp?v=202611271200" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
+        <span class="pathways__name"><span class="pathways__gold">Shadow</span> <span class="pathways__blue">Work</span></span>
+        <span class="pathways__line"><!--shared:shadow-tagline--><span>Awareness in the Shadow.</span> <span><span class="split-word"><span aria-hidden="true"><em class="gold-accent">Cho</em><em class="inline-accent is-blue">ice</em></span><span class="visually-hidden">Choice</span></span> in life.</span><!--/shared:shadow-tagline--></span>
+        <span class="pathways__arrow pathways__arrow--down" aria-hidden="true">&rarr;</span>
+      </button></li>
+    </ul>
+    <div class="pathway-panels">
+      <div id="bodywork-more" class="pathway-panel pathway-panel--pair" role="region" aria-label="Body Work">
+        <p class="pathway__lead">Like a river, the body is always <em class="gold-accent">receiving, carrying and letting go</em>.</p>
+        <div class="pathway__bodies">
+        <p class="pathway__body">Body Work develops our relationship with all three.</p>
+        <p class="pathway__body">How we take things in: the way we eat, breathe, watch, listen and feel.<br>How the body carries and digests what it takes in.<br>How it lets go, in whatever way it needs to.</p>
+        </div>
+      </div>
+      <div id="breathwork-more" class="pathway-panel pathway-panel--pair" role="region" aria-label="Breath Work">
+        <p class="pathway__lead">We live in the air the way a fish lives in water.<br>Relationship with breath is <em class="inline-accent is-blue">relationship with life</em>.</p>
+        <div class="pathway__bodies">
+        <p class="pathway__body">Sometimes the work is letting our everyday breathing soften and deepen.</p>
+        <p class="pathway__body">Sometimes it is catching up on the breaths we held back when we froze.</p>
+        <p class="pathway__body">Sometimes it is building our capacity for life, turning the intensity up or bringing it down.</p>
+        <p class="pathway__body">And sometimes the breath opens the way to let feelings out and begin again.</p>
+        </div>
+      </div>
+      <div id="shadow-work-more" class="pathway-panel pathway-panel--pair" role="region" aria-label="Shadow Work">
+<!--shared:shadow-panel-->
+        <p class="pathway__lead">What we avoid seeing <em class="gold-accent">still runs</em> <em class="inline-accent is-blue">our lives</em>.</p>
+        <div class="pathway__bodies">
+        <p class="pathway__body">Most of our reactions happen before we notice them. We snap, withdraw, go blank, or say a yes we did not mean.</p>
+        <p class="pathway__body">Shadow Work begins with catching these moments as they happen, without blame.</p>
+        <p class="pathway__body">Then we look further, at the places where we have been immature, the unhealthy behaviours we learned, the impact we have caused.</p>
+        <p class="pathway__body">Once we can see it, we can choose what to do next.</p>
+        </div>
+<!--/shared:shadow-panel-->
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
 
-<section id="begin" data-scroll-section class="section bg-2 t-v2 bg-pos-lower" aria-labelledby="begin-title">
+<section id="face" data-scroll-section class="section bg-3" aria-labelledby="face-title">
+<!--shared:face-section-->
+  <div data-reveal class="wrap stack stack--lg">
+    <h2 id="face-title" class="marker">The practice</h2>
+    <p class="statement">A way through what keeps us <em class="gold-accent">stuck</em>.</p>
+    <div class="face face--word" data-face><p class="face__hint" hidden>Choose a letter</p><div class="face__layout">
+    <div class="face__rail" role="group" aria-label="The four steps of FACE" hidden><button type="button" class="face__btn face__btn--gold" id="face-btn-f" aria-expanded="false" aria-controls="face-f"><span aria-hidden="true">F</span><span class="visually-hidden">Focus</span><span class="face__tip" aria-hidden="true">Focus</span></button><button type="button" class="face__btn face__btn--blue" id="face-btn-a" aria-expanded="false" aria-controls="face-a"><span aria-hidden="true">A</span><span class="visually-hidden">Admit</span><span class="face__tip" aria-hidden="true">Admit</span></button><button type="button" class="face__btn face__btn--gold" id="face-btn-c" aria-expanded="false" aria-controls="face-c"><span aria-hidden="true">C</span><span class="visually-hidden">Connect</span><span class="face__tip" aria-hidden="true">Connect</span></button><button type="button" class="face__btn face__btn--blue" id="face-btn-e" aria-expanded="false" aria-controls="face-e"><span aria-hidden="true">E</span><span class="visually-hidden">Embody</span><span class="face__tip" aria-hidden="true">Embody</span></button></div>
+    <div class="face__panels">
+<div class="face__panel" id="face-f"><h3><span class="gold-accent gold-accent--roman">Focus</span> on what keeps repeating.</h3><p>When did this last happen?</p><p>&ldquo;Yesterday, I said yes again when I wanted to say no.&rdquo;</p></div>
+<div class="face__panel" id="face-a"><h3><span class="display-accent">Admit</span> where we are not yet free.</h3><p>Where do you lose the freedom to choose?</p><p>&ldquo;As soon as I sense someone&rsquo;s disappointment, I give in.&rdquo;</p></div>
+<div class="face__panel" id="face-c"><h3><span class="gold-accent gold-accent--roman">Connect</span> with the pattern from a different place.</h3><p>What would help you feel safe enough to stay with that feeling?</p><p>&ldquo;As a friend listens, I can finally feel how scared I am of letting people down.&rdquo;</p></div>
+<div class="face__panel" id="face-e"><h3><span class="display-accent">Embody</span> a different response.</h3><p>What could you do differently next time?</p><p>&ldquo;Next time, I pause and say, &lsquo;I can&rsquo;t help today.&rsquo;&rdquo;</p></div>
+    </div></div></div>
+    <nav class="quiet-links" aria-label="FACE">
+      <a class="text-cta" href="approach.html#face">See the full approach <span aria-hidden="true">&rarr;</span></a>
+    </nav>
+  </div><!--/shared:face-section-->
+</section>
+
+<section id="begin" data-scroll-section class="section bg-4 t-v2 bg-pos-lower" aria-labelledby="begin-title">
   <div data-reveal class="wrap begin">
     <h2 id="begin-title" class="marker">The Shift</h2>
     <div class="begin__statements">
@@ -268,29 +313,9 @@
   </div>
 </section>
 
-<section id="face" data-scroll-section class="section bg-3" aria-labelledby="face-title">
-<!--shared:face-section-->
-  <div data-reveal class="wrap stack stack--lg">
-    <h2 id="face-title" class="marker">FACE</h2>
-    <p class="statement">A way through what keeps us <em class="gold-accent">stuck</em>.</p>
-    <p class="lede lede--wide">FACE is a simple practice in four steps. Open each letter to see it.</p>
-    <div class="face face--word" data-face><p class="face__hint" hidden>Choose a letter</p><div class="face__layout">
-    <div class="face__rail" role="group" aria-label="The four steps of FACE" hidden><button type="button" class="face__btn face__btn--gold" id="face-btn-f" aria-expanded="false" aria-controls="face-f"><span aria-hidden="true">F</span><span class="visually-hidden">Focus</span><span class="face__tip" aria-hidden="true">Focus</span></button><button type="button" class="face__btn face__btn--blue" id="face-btn-a" aria-expanded="false" aria-controls="face-a"><span aria-hidden="true">A</span><span class="visually-hidden">Admit</span><span class="face__tip" aria-hidden="true">Admit</span></button><button type="button" class="face__btn face__btn--gold" id="face-btn-c" aria-expanded="false" aria-controls="face-c"><span aria-hidden="true">C</span><span class="visually-hidden">Connect</span><span class="face__tip" aria-hidden="true">Connect</span></button><button type="button" class="face__btn face__btn--blue" id="face-btn-e" aria-expanded="false" aria-controls="face-e"><span aria-hidden="true">E</span><span class="visually-hidden">Embody</span><span class="face__tip" aria-hidden="true">Embody</span></button></div>
-    <div class="face__panels">
-<div class="face__panel" id="face-f"><h3><span class="gold-accent gold-accent--roman">Focus</span> on what keeps repeating.</h3><p>Notice the thought, reaction or tension that keeps returning.</p></div>
-<div class="face__panel" id="face-a"><h3><span class="display-accent">Admit</span> where we are not free yet.</h3><p>Name where the old pattern still wins, or still costs us.</p></div>
-<div class="face__panel" id="face-c"><h3><span class="gold-accent gold-accent--roman">Connect</span> with the pattern from a different place.</h3><p>Return to it with more calm, support or space.</p></div>
-<div class="face__panel" id="face-e"><h3><span class="display-accent">Embody</span> a different response.</h3><p>Practise what was not available before: pause, speak, choose.</p></div>
-    </div></div></div>
-    <nav class="quiet-links" aria-label="FACE">
-      <a class="text-cta" href="approach.html#face">See the full approach <span aria-hidden="true">&rarr;</span></a>
-    </nav>
-  </div><!--/shared:face-section-->
-</section>
-
-<section id="focus" data-scroll-section class="section bg-4 t-v2" aria-labelledby="focus-title">
+<section id="focus" data-scroll-section class="section bg-1 m-d2" aria-labelledby="focus-title">
   <div data-reveal class="wrap marked stack stack--lg">
-    <p class="eyebrow">One to one</p>
+    <p class="eyebrow">The sessions</p>
     <h2 id="focus-title"><span class="strong">Working with the</span> <span class="gold-accent gold-accent--roman">whole person</span></h2>
     <div class="wp-a" data-wp-wheel data-active="whole">
       <div class="wp-a__fig">
@@ -328,7 +353,7 @@
         </div>
         <div role="tabpanel" class="wp-panel wp-panel--body" id="wp-panel-body" aria-labelledby="wp-tab-body">
           <p class="wp-panel__label">Body session <span>&middot; Rest &amp; Reconnection</span></p>
-          <p class="wp-panel__line">When your body needs time to settle, unwind and reconnect.</p>
+          <p class="wp-panel__line">When your body needs time to rest, soften and receive.</p>
           <a class="text-cta" href="offerings.html#body">Session details<span class="visually-hidden"> for Body</span> <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div role="tabpanel" class="wp-panel wp-panel--breath" id="wp-panel-breath" aria-labelledby="wp-tab-breath">
@@ -338,7 +363,7 @@
         </div>
         <div role="tabpanel" class="wp-panel wp-panel--emotion" id="wp-panel-emotion" aria-labelledby="wp-tab-emotion">
           <p class="wp-panel__label">Emotion session <span>&middot; Peace &amp; Freedom</span></p>
-          <p class="wp-panel__line">When something from the past continues to shape the present.</p>
+          <p class="wp-panel__line">When something from the past still haunts the present.</p>
           <a class="text-cta" href="offerings.html#emotion">Session details<span class="visually-hidden"> for Emotion</span> <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div role="tabpanel" class="wp-panel wp-panel--mind" id="wp-panel-mind" aria-labelledby="wp-tab-mind">
@@ -360,7 +385,7 @@
   </div>
 </section>
 
-<section id="group-offerings" data-scroll-section class="section bg-1 m-d2" aria-labelledby="group-title">
+<section id="group-offerings" data-scroll-section class="section bg-2 t-v2" aria-labelledby="group-title">
   <div data-reveal="right" class="wrap stack stack--lg">
     <h2 id="group-title" class="marker">Group Offerings</h2>
     <ul data-stagger="soft" class="summary-list">
@@ -374,7 +399,7 @@
   </div>
 </section>
 
-<section id="welcome" data-scroll-section class="section welcome watermark bg-2 t-v2" aria-labelledby="welcome-title">
+<section id="welcome" data-scroll-section class="section welcome watermark bg-3" aria-labelledby="welcome-title">
   <div data-reveal="soft" class="wrap--narrow welcome__inner">
     <h2 id="welcome-title" class="welcome__statement">Here you are welcome.</h2>
     <nav class="quiet-links" aria-label="Stay in touch">
@@ -399,8 +424,8 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=202612140930sm" defer></script>
+<script src="assets/js/site.js?v=202612211900hb3" defer></script>
 <script src="assets/js/whole.js?v=202612141500ps1" defer></script>
-<script src="assets/js/beacon.js?v=202612140900dl" defer onerror="window.__bcFail&&__bcFail(true)"></script>
+<script src="assets/js/beacon.js?v=202612211500hb1" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>

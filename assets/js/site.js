@@ -1035,13 +1035,29 @@
   // homepage cards) opens that one. Without JS every panel stays visible.
   Array.prototype.forEach.call(document.querySelectorAll('[data-pathways]'), function (group) {
     var cards = Array.prototype.slice.call(group.querySelectorAll('[data-pathway]'));
+    // 21 Dec 2026 (Vinay: "not feeling seamless"): the room under the cards grows to the open
+    // description and closes again in one glide; the words fade across. Height follows the words.
+    var room = group.querySelector('.pathway-panels');
+    var panelOf = function (c) { return document.getElementById(c.getAttribute('aria-controls')); };
+    var smooth = !!room && cards.every(function (c) { var p = panelOf(c); return p && p.parentNode === room; });
+    var openCard = null;
+    var fit = function () { if (smooth) room.style.height = (openCard ? panelOf(openCard).offsetHeight : 0) + 'px'; };
     var show = function (card) {
+      openCard = card;
       cards.forEach(function (c) {
-        var on = c === card;
+        var on = c === card, p = panelOf(c);
         c.setAttribute('aria-expanded', on ? 'true' : 'false');
-        document.getElementById(c.getAttribute('aria-controls')).hidden = !on;
+        if (smooth) { p.hidden = false; p.classList.toggle('is-on', on); p.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+        else p.hidden = !on;
       });
+      fit();
     };
+    if (smooth) {
+      group.classList.add('is-smooth');
+      window.addEventListener('resize', fit);
+      if ('ResizeObserver' in window) { var pro = new ResizeObserver(fit); cards.forEach(function (c) { pro.observe(panelOf(c)); }); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    }
     var fromHash = function () {
       var t = hashTarget();
       var card = t && t.querySelector && t.querySelector('[data-pathway]');
@@ -1377,8 +1393,24 @@
       });
       face.dispatchEvent(new Event('toggle'));   // round 13: beacon.js sets the shine up again for the panel now shown
     };
+    // 21 Dec 2026 (Vinay, second look: "when I click, it's rigid until I hover again"): one rule with a mouse.
+    // The letter the pointer rests on is the step that shows, and it stays when the pointer leaves. A click does
+    // the same thing at once. There is no second "chosen" state to fall back to, so nothing snaps or locks.
+    // A short rest (110 ms) is needed, so crossing letters on the way to the words does not flick through them.
+    // Touch keeps tap to open, tap again to close.
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var faceRest = 0;
     btns.forEach(function (b, i) {
-      b.addEventListener('click', function () { open(current === i ? -1 : i); });
+      b.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse' || !canHover.matches) return;
+        clearTimeout(faceRest); faceRest = setTimeout(function () { if (current !== i) open(i); }, 110);
+      });
+      b.addEventListener('pointerleave', function () { clearTimeout(faceRest); });
+      b.addEventListener('click', function () {
+        clearTimeout(faceRest);
+        if (canHover.matches) { if (current !== i) open(i); }
+        else open(current === i ? -1 : i);
+      });
       b.addEventListener('keydown', function (e) {   // arrows move between letters
         var n = btns.length, k = null;
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') k = (i + 1) % n;

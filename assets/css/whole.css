@@ -100,7 +100,7 @@ html:not(.js) .wp-panel { grid-area: auto; margin-bottom: var(--s-3); }
    no rule above them. */
 @media (max-width: 899.98px) {
   html.js .wp-panels { transition: none; }   /* no glide: whole.js keeps the wheel still as the words change */
-  .wp-panels { order: -1; }
+  .wp-panels { margin-top: var(--s-3); }   /* 21 Dec 2026 (Vinay): the session details sit below the wheel, not above it */
   .wp-panel { border-top: 0; padding-top: 0; }
   html:not(.js) .wp-panel { margin-bottom: var(--s-2); }
 }
