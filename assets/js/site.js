@@ -1655,14 +1655,14 @@
          control that opened it. Without JS the links simply go to the
          Alignment Call form.
      --------------------------------------------------------------------- */
-  var CHOICES = [['1:1 work', 'alignment.html'], ['Group experiences', 'group-interest.html'], ['Collaboration', 'collaborate.html'], ['Something else', 'connect.html']];
+  var CHOICES = [['One to one', 'alignment.html'], ['Groups', 'group-interest.html'], ['Collaboration', 'collaborate.html'], ['Say hello', 'connect.html']];
   var sheet = document.createElement('dialog');
   if (typeof sheet.showModal === 'function') {
     sheet.className = 'contact-sheet';
     sheet.setAttribute('aria-labelledby', 'contact-q');
     sheet.innerHTML = '<div class="contact-sheet__panel">' +
       '<button type="button" class="contact-sheet__close" aria-label="Close"><span aria-hidden="true">&times;</span></button>' +
-      '<h2 class="contact-sheet__q" id="contact-q">What are you reaching out about?</h2>' +
+      '<h2 class="contact-sheet__q" id="contact-q">What brings you here?</h2>' +
       '<ul class="contact-sheet__choices">' + CHOICES.map(function (c) {
         return '<li><a href="' + new URL('../../' + c[1], cssBase).href + '">' + c[0] + ' <span aria-hidden="true">&rarr;</span></a></li>';
       }).join('') + '</ul></div>';

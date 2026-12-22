@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Express Interest | Vinay Swaminathan</title>
-<meta name="description" content="Register interest in Breath of Becoming, Conscious Dance Journeys or Listening Temples.">
+<meta name="description" content="Register interest in Breath of Becoming, Conscious Dance Journeys, Listening Temples or Men&rsquo;s Work.">
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#070D1A">
 <link rel="canonical" href="https://www.vinayswaminathan.com/group-interest.html">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vinay Swaminathan">
 <meta property="og:title" content="Express Interest | Vinay Swaminathan">
-<meta property="og:description" content="Register interest in Breath of Becoming, Conscious Dance Journeys or Listening Temples.">
+<meta property="og:description" content="Register interest in Breath of Becoming, Conscious Dance Journeys, Listening Temples or Men&rsquo;s Work.">
 <meta property="og:url" content="https://www.vinayswaminathan.com/group-interest.html">
 <meta property="og:image" content="https://www.vinayswaminathan.com/assets/images/vinay-facilitator.jpg">
 <meta property="og:image:alt" content="Vinay Swaminathan">
@@ -84,7 +84,7 @@
   <div class="wrap stack stack--lg">
     <p data-seq class="eyebrow">Group Experiences</p>
     <h1 data-seq id="gi1">Express interest</h1>
-    <p data-seq class="prose">Tell me which experience interests you, and I&rsquo;ll be in touch.</p>
+    <p data-seq class="prose">Tell me which experience interests you, and I&rsquo;ll write when dates are set.</p>
     <p id="g-event-note" class="muted" hidden>Session: <span></span></p>
   </div>
 </section>
@@ -106,6 +106,16 @@
         <input type="hidden" name="subject" value="New Group Experience Interest - vinayswaminathan.com">
         <input type="hidden" name="event" id="g-event" value="" disabled>
         <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <fieldset data-join="Experiences" aria-describedby="g-exp-hint">
+          <legend class="flabel">Which experiences interest you?</legend>
+          <span id="g-exp-hint" class="fhint">Select all that apply.</span>
+          <div class="choices">
+            <label class="choice"><input type="checkbox" name="experience" value="Breath of Becoming" data-key="breath-of-becoming">Breath of Becoming</label>
+            <label class="choice"><input type="checkbox" name="experience" value="Conscious Dance Journeys" data-key="conscious-dance-journeys">Conscious Dance Journeys</label>
+            <label class="choice"><input type="checkbox" name="experience" value="Listening Temples" data-key="listening-temples">Listening Temples</label>
+            <label class="choice"><input type="checkbox" name="experience" value="Men&rsquo;s Work" data-key="mens-work">Men&rsquo;s Work</label>
+          </div>
+        </fieldset>
         <div class="ffield">
           <label class="flabel" for="g-name">What&rsquo;s your name?</label>
           <input class="finput" id="g-name" name="name" required maxlength="120" autocomplete="name">
@@ -116,14 +126,22 @@
           <span id="g-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
         </div>
         <div class="ffield">
-          <label class="flabel" for="g-msg">What brings you here?</label>
-          <textarea class="finput" id="g-msg" name="message" required rows="5" maxlength="4000" aria-describedby="g-msg-hint"></textarea>
-          <span id="g-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
+          <label class="flabel" for="g-msg">Anything you&rsquo;d like me to know?</label>
+          <textarea class="finput" id="g-msg" name="message" rows="5" maxlength="4000" aria-describedby="g-msg-hint"></textarea>
+          <span id="g-msg-hint" class="fhint">Optional</span>
         </div>
         <button class="btn btn--solid" type="submit">Express interest <span aria-hidden="true">&rarr;</span></button>
       </form>
-      <p class="fhint" style="margin-top:var(--s-3)">This form asks only for what helps me reply: how to reach you, and which experience draws you.</p>
-      <p class="fhint">What you send reaches my email through a small form service (Web3Forms). I alone read it, and I use it only to reply to you. It is never sold, shared for marketing or added to a mailing list. <a href="privacy.html">Privacy Policy</a></p>
+      <div class="accordion-group">
+        <details class="accordion">
+          <summary><span class="accordion__title">How will my information be used?</span></summary>
+          <div class="accordion__body prose">
+            <p>This form asks only for what helps me reply to you.</p>
+            <p>What you share reaches my email through a form service (Web3Forms). <span class="inline-accent">I alone read it</span>, and use it only to reply to you. It is <span class="inline-accent">never sold, shared for marketing or added to a mailing list</span>.</p>
+            <p><a href="privacy.html">Read the full Privacy Policy <span aria-hidden="true">&rarr;</span></a></p>
+          </div>
+        </details>
+      </div>
     </div>
   </div>
 </section>
@@ -143,7 +161,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=202612230110pd6" defer></script>
+<script src="assets/js/site.js?v=202612230200gt" defer></script>
 <script src="assets/js/beacon.js?v=202612211500hb1" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>
