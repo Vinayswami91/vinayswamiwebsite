@@ -31,16 +31,12 @@
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" href="assets/sky/o-d-lightsm-t-f2-1920.avif" media="(min-width: 769px)">
 <link rel="preload" as="image" type="image/avif" href="assets/sky/o-m-lightsm-f2-1080.avif" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=202612230105pd5">
+<link rel="stylesheet" href="assets/css/site.css?v=202612231545e17">
 <link rel="stylesheet" href="assets/css/sky.css?v=598e3268">
-<style>/* this page: three steps in one row on desktop, clear space between the parts, short lines kept together */
+<style>/* this page: clear space between the parts, short lines kept together (the two columns are in site.css, .call--beside) */
 .call--page { gap: var(--s-5); }
 .call__talk .prose, .times { display: grid; gap: var(--s-1); }
-.call__talk .prose > p, .times > p { margin: 0; }
-@media (min-width: 900px) {
-  .call--page .call__intro .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .call--page .call__intro .steps li { border-bottom: 0; padding-bottom: 0; }
-}</style>
+.call__talk .prose > p, .times > p { margin: 0; }</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,7 +121,7 @@
 <div class="field bg-2 t-v2 bg-tile">
 
 <section id="request" class="section" aria-labelledby="call-title">
-  <div data-reveal class="call call--page">
+  <div data-reveal class="call call--page call--beside">
     <div class="call__intro">
       <h2 id="call-title">How to start</h2>
       <ol class="steps">
@@ -133,6 +129,50 @@
         <li><span><strong>I write back</strong><span>Within 48 hours, to set up a time.</span></span></li>
         <li><span><strong>We talk</strong><span>A free 30-minute conversation, by phone, WhatsApp or video.</span></span></li>
       </ol>
+    </div>
+
+    <!-- The form and the call times stand together: beside the words on wide screens, right after "How to start" on a phone. -->
+    <div class="call__form">
+      <div role="status" tabindex="-1" id="call-sent" class="form-sent" hidden>
+        <h3>Thank you, <span data-sent-name></span>.</h3>
+        <p>I&rsquo;ve received your request. I read every one myself and will come back to you <strong>within 48 hours</strong>.</p>
+      </div>
+
+      <div id="call-errors" class="form-errors" role="alert" tabindex="-1" hidden></div>
+
+      <!-- Delivery: Web3Forms. The recipient address is bound to the access
+           key inside the Web3Forms dashboard and never appears here. -->
+      <form id="alignment-form" class="form" method="post" action="https://api.web3forms.com/submit" data-web3 data-sent="call-sent" data-errors="call-errors">
+        <input type="hidden" name="access_key" value="ec323d61-7be3-4555-b763-50858652113c">
+        <input type="hidden" name="from_name" value="vinayswaminathan.com">
+        <input type="hidden" name="subject" value="New Alignment Call Request - vinayswaminathan.com">
+        <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="ffield">
+          <label class="flabel" for="f-name">What&rsquo;s your name?</label>
+          <input class="finput" id="f-name" name="name" required maxlength="120" autocomplete="name">
+        </div>
+        <div class="ffield">
+          <label class="flabel" for="f-reach">What&rsquo;s the best way to reach you?</label>
+          <input class="finput" id="f-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="Email or WhatsApp number" aria-describedby="f-reach-hint">
+          <span id="f-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
+        </div>
+        <div class="ffield">
+          <label class="flabel" for="f-msg">What brings you here?</label>
+          <textarea class="finput" id="f-msg" name="message" required rows="5" maxlength="4000" aria-describedby="f-msg-hint"></textarea>
+          <span id="f-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
+        </div>
+        <p class="fhint">I read every request personally and respond within 48 hours to arrange a call.</p>
+        <button class="btn btn--solid" type="submit">Request an Alignment Call <span aria-hidden="true">&rarr;</span></button>
+      </form>
+
+      <div id="availability" class="call__times">
+        <h2 id="a2">Availability</h2>
+        <div class="prose times">
+          <p>Monday to Saturday<br>3:00 PM or 3:45 PM India time</p>
+          <p>If these times are difficult where you live, tell me in the form and we will find another.</p>
+        </div>
+      </div>
     </div>
 
     <div class="call__intro call__talk">
@@ -167,51 +207,6 @@
         </details>
       </div>
     </div>
-
-    <div>
-      <div role="status" tabindex="-1" id="call-sent" class="form-sent" hidden>
-        <h3>Thank you, <span data-sent-name></span>.</h3>
-        <p>I&rsquo;ve received your request. I read every one myself and will come back to you <strong>within 48 hours</strong>.</p>
-      </div>
-
-      <div id="call-errors" class="form-errors" role="alert" tabindex="-1" hidden></div>
-
-      <!-- Delivery: Web3Forms. The recipient address is bound to the access
-           key inside the Web3Forms dashboard and never appears here. -->
-      <form id="alignment-form" class="form" method="post" action="https://api.web3forms.com/submit" data-web3 data-sent="call-sent" data-errors="call-errors">
-        <input type="hidden" name="access_key" value="ec323d61-7be3-4555-b763-50858652113c">
-        <input type="hidden" name="from_name" value="vinayswaminathan.com">
-        <input type="hidden" name="subject" value="New Alignment Call Request - vinayswaminathan.com">
-        <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <div class="ffield">
-          <label class="flabel" for="f-name">What&rsquo;s your name?</label>
-          <input class="finput" id="f-name" name="name" required maxlength="120" autocomplete="name">
-        </div>
-        <div class="ffield">
-          <label class="flabel" for="f-reach">What&rsquo;s the best way to reach you?</label>
-          <input class="finput" id="f-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="Email or WhatsApp number" aria-describedby="f-reach-hint">
-          <span id="f-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
-        </div>
-        <div class="ffield">
-          <label class="flabel" for="f-msg">What brings you here?</label>
-          <textarea class="finput" id="f-msg" name="message" required rows="5" maxlength="4000" aria-describedby="f-msg-hint"></textarea>
-          <span id="f-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
-        </div>
-        <p class="fhint">I read every request personally and respond within 48 hours to arrange a call.</p>
-        <button class="btn btn--solid" type="submit">Request an Alignment Call <span aria-hidden="true">&rarr;</span></button>
-      </form>
-    </div>
-  </div>
-</section>
-
-<section id="availability" class="section" aria-labelledby="a2">
-  <div data-reveal class="wrap stack stack--lg">
-    <h2 id="a2">Availability</h2>
-    <div class="prose times">
-      <p>Monday to Saturday<br>3:00 PM or 3:45 PM India time</p>
-      <p>If these times are difficult where you live, tell me in the form and we will find another.</p>
-    </div>
   </div>
 </section>
 
@@ -232,7 +227,7 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=202612230200gt" defer></script>
+<script src="assets/js/site.js?v=202612231545e17" defer></script>
 <script src="assets/js/beacon.js?v=202612211500hb1" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 </body>
 </html>

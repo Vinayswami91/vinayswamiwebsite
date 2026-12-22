@@ -929,7 +929,7 @@
       if (d._acc) d._acc(wide.matches, false); else d.open = wide.matches;
     });
   };
-  var ACC_MS = 444, ACC_EASE = 'cubic-bezier(.3,.7,.3,1)';   // calm, same speed open and close
+  var ACC_MS = 444, ACC_OUT = 333, ACC_EASE = 'cubic-bezier(.3,.7,.3,1)';   // calm to open; closing takes three quarters of that
   // Lists of parallel options (marked data-one-open: the 1:1 sessions and
   // immersions, the Path qualification lists) and the whole Approach
   // page keep one item open at a time. Story's "Read more" sections and the
@@ -994,7 +994,7 @@
         anim = body.animate(
           [{ height: from + 'px', paddingBottom: pad, opacity: 1, transform: 'none' },
            { height: '0px', paddingBottom: '0px', opacity: 0, transform: 'translateY(-4px)' }],
-          { duration: ACC_MS, easing: ACC_EASE });
+          { duration: ACC_OUT, easing: ACC_EASE });
         anim.onfinish = function () { finish(false); };
       } else {
         d.classList.remove('is-closing');
@@ -1256,6 +1256,24 @@
     whenReady(img, function () { img.classList.add('is-loaded'); });
   });
 
+  // Drawings that show how something works are drawn when the reader reaches
+  // them (site.css, "What is drawn"), once, not while still below the screen.
+  if (root.classList.contains('motion-ready')) {
+    var drawn = document.querySelectorAll('.wheel, .quad, .net, .mv, .face, .metrics--row');
+    var draw = function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        reach.unobserve(e.target); whole.unobserve(e.target);
+        if (e.target.classList.contains('is-drawn')) return;
+        e.target.classList.add('is-drawn');
+        setTimeout(function () { e.target.classList.add('is-rest'); }, 3200);
+      });
+    };
+    var reach = new IntersectionObserver(draw, { rootMargin: '0px 0px -30% 0px' });
+    var whole = new IntersectionObserver(draw, { threshold: .98 });
+    drawn.forEach(function (el) { el.classList.add('is-drawing'); reach.observe(el); whole.observe(el); });
+  }
+
   // Approach graphics run only while on screen (CSS animations pause; the
   // Movement field's SMIL morph pauses too). Reduced motion: they rest.
   var graphics = document.querySelectorAll('.motion-graphic');
@@ -1326,9 +1344,19 @@
         if (a.getAttribute('aria-current') !== cur) a.setAttribute('aria-current', cur);
       });
     };
-    onScroll(setActive);
-    onResize(setActive);
-    setActive();
+    // Wide screens: one brass mark for the whole index. It travels to the
+    // section being read, so the reader sees which way they moved.
+    var markList = subnav.querySelector('ul'), marked = false;
+    var moveMark = function () {
+      var a = subnav.querySelector('a[aria-current="location"]');
+      if (!a || !a.offsetHeight) return;
+      markList.style.setProperty('--mark-y', (a.parentNode.offsetTop + (a.offsetHeight - 18) / 2) + 'px');
+      if (!marked) { marked = true; subnav.classList.add('has-mark'); afterTwoFrames(function () { subnav.classList.add('mark-moves'); }); }
+    };
+    var follow = function () { setActive(); moveMark(); };
+    onScroll(follow);
+    onResize(follow);
+    follow();
 
     // Phones / tablets: show when more sections sit off-screen (edge fade and
     // a brass arrow that slides the bar along); otherwise keep it plain.
@@ -1362,6 +1390,7 @@
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(function () { window.requestAnimationFrame(markBar); });
       ro.observe(bar);
+      new ResizeObserver(moveMark).observe(bar);
       Array.prototype.forEach.call(bar.children, function (li) { ro.observe(li); });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(markBar);
@@ -1385,12 +1414,27 @@
     var panels = btns.map(function (b) { return document.getElementById(b.getAttribute('aria-controls')); });
     panels.forEach(function (p, i) { p.setAttribute('role', 'region'); p.setAttribute('aria-labelledby', btns[i].id); });
     var current = -1;
+    // One light for the four letters: it travels along the thread to the one chosen.
+    var light = document.createElement('i');
+    light.className = 'face__light'; light.setAttribute('aria-hidden', 'true');
+    rail.insertBefore(light, rail.firstChild);
+    var moveLight = function (i) {
+      light.classList.toggle('is-out', i < 0);
+      if (i < 0) return;
+      light.classList.toggle('is-gold', btns[i].classList.contains('face__btn--gold'));
+      light.style.transform = 'translate3d(' + btns[i].offsetLeft + 'px,' + btns[i].offsetTop + 'px,0)';
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(function () { moveLight(current); }).observe(rail);   // letters move when the words change height
+    else onResize(function () { moveLight(current); });
     var open = function (i) {
+      // the words arrive from the side the chosen letter lies on (site.css: face-word)
+      face.style.setProperty('--face-from', i < 0 || current < 0 ? '0' : i > current ? '1' : '-1');
       current = i;
       btns.forEach(function (b, k) {
         b.setAttribute('aria-expanded', k === i ? 'true' : 'false');
         panels[k].hidden = k !== i;
       });
+      if (!rail.hidden) moveLight(i);
       face.dispatchEvent(new Event('toggle'));   // round 13: beacon.js sets the shine up again for the panel now shown
     };
     // 21 Dec 2026 (Vinay, second look: "when I click, it's rigid until I hover again"): one rule with a mouse.
@@ -1422,6 +1466,7 @@
     if (hint) hint.hidden = false;
     face.classList.add('is-js');
     open(0);   // F is open on arrival, on every screen size
+    afterTwoFrames(function () { light.classList.add('is-ready'); });   // set in place first, travels after
   }
 
   /* ---------------------------------------------------------------------
@@ -1501,17 +1546,18 @@
     form.classList.add('form--steps');
     var head = document.createElement('div');
     head.className = 'steps-head';
-    head.innerHTML = '<p class="steps-count" aria-live="polite"></p><div class="steps-bar" aria-hidden="true"><i></i></div>';
+    head.innerHTML = '<div class="steps-top"><p class="steps-count" aria-live="polite"></p><button type="button" class="text-cta steps-back"><span aria-hidden="true">&larr;</span> Back</button></div><div class="steps-bar" aria-hidden="true"><i></i></div>';
     form.insertBefore(head, form.firstChild);
     var nav = document.createElement('div');
     nav.className = 'steps-nav';
-    nav.innerHTML = '<button type="button" class="btn btn--outline steps-back">&larr; Back</button><button type="button" class="btn btn--solid steps-next">Next &rarr;</button>';
+    nav.innerHTML = '<button type="button" class="btn btn--solid steps-next">Next <span aria-hidden="true">&rarr;</span></button>';
     form.appendChild(nav);
-    var back = nav.querySelector('.steps-back'), next = nav.querySelector('.steps-next');
+    var back = head.querySelector('.steps-back'), next = nav.querySelector('.steps-next');
     var count = head.querySelector('.steps-count'), bar = head.querySelector('.steps-bar i');
     var at = 0;
     function fields(step) { return step.querySelectorAll('input:not([type="hidden"]), textarea, select'); }
     function show(n, focus) {
+      var was = at;
       at = Math.max(0, Math.min(n, steps.length - 1));
       var last = at === steps.length - 1;
       steps.forEach(function (s, k) { s.hidden = k !== at; });
@@ -1519,8 +1565,10 @@
       back.hidden = at === 0;
       next.hidden = last;
       count.textContent = 'Question ' + (at + 1) + ' of ' + steps.length;
-      bar.style.width = (100 * at / steps.length) + '%';
+      bar.style.width = (100 * (at + 1) / steps.length) + '%';
+      steps.forEach(function (s) { s.classList.remove('steps-in'); });
       if (focus) {
+        if (at !== was) { steps[at].style.setProperty('--dir', at > was ? 1 : -1); steps[at].classList.add('steps-in'); }
         var f = fields(steps[at])[0];
         if (f) f.focus({ preventScroll: true });
         head.scrollIntoView({ block: 'nearest' });
@@ -1575,6 +1623,46 @@
       inp.setCustomValidity(msg);
     };
     inp.addEventListener('input', check); check();
+  });
+
+  /* ---------------------------------------------------------------------
+     7c. The controls, one family (22 Dec 2026). Where the pointer meets a
+         button is where its light starts. An answered field keeps its gold
+         line. A field that needs another look says so under itself, in the
+         browser's own words or the page's, instead of in a floating bubble.
+     --------------------------------------------------------------------- */
+  ['pointerover', 'pointerdown'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var b = e.target.closest && e.target.closest('.btn');
+      if (!b || (ev === 'pointerover' && e.relatedTarget && b.contains(e.relatedTarget))) return;
+      var r = b.getBoundingClientRect();
+      b.style.setProperty('--px', (e.clientX - r.left) + 'px');
+      b.style.setProperty('--py', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  });
+  document.querySelectorAll('.form .finput').forEach(function (f, i) {
+    var note = null, described = f.getAttribute('aria-describedby') || '';
+    var clear = function () {
+      if (!note) return;
+      note.remove(); note = null; f.removeAttribute('aria-invalid');
+      if (described) f.setAttribute('aria-describedby', described); else f.removeAttribute('aria-describedby');
+    };
+    var mark = function () { f.classList.toggle('is-answered', !!f.value.trim() && f.validity.valid); };
+    f.addEventListener('input', function () { mark(); if (f.validity.valid) clear(); });
+    f.addEventListener('change', mark);
+    f.addEventListener('invalid', function (e) {
+      e.preventDefault();
+      if (!note) {
+        note = document.createElement('span'); note.className = 'ferror'; note.id = 'ferror-' + i; note.setAttribute('role', 'alert');
+        f.insertAdjacentElement('afterend', note);
+      }
+      note.textContent = f.validationMessage;
+      f.setAttribute('aria-invalid', 'true');
+      f.setAttribute('aria-describedby', (note.id + ' ' + described).trim());
+      var first = Array.prototype.find.call(f.form.elements, function (el) { return el.willValidate && !el.validity.valid; });
+      if (first === f) window.setTimeout(function () { f.focus(); }, 0);   // after the steps have shown the right question
+    });
+    mark();
   });
 
   var FAIL_MSG = 'Your message did not go through. Please try again in a moment.';
