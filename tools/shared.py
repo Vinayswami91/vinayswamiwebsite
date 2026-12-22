@@ -7,8 +7,8 @@ Usage (from the site root):
 
 Edit shared/content.json, run --fix. Spots are marked in the pages:
     <!--shared:NAME--> ... <!--/shared:NAME-->
-Names: face-full (approach.html), face-section (index.html), shadow-panel (offerings.html),
-       shadow-tagline (index.html, offerings.html), llms-shadow (llms.txt: the "Shadow Work (...)" words in brackets, no marker).
+Names: face-full (approach.html), face-section (index.html), shadow-panel (no page since 22 Dec 2026),
+       shadow-tagline (index.html), llms-shadow (llms.txt: the "Shadow Work (...)" words in brackets, no marker).
 Nothing outside a marker is touched. Fails if the Shadow Work wording says "you"."""
 import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -63,8 +63,8 @@ def llms():
     return f'Shadow Work ({S["llms"]})'
 
 SPOTS = [('face-full', 'approach.html', face_full), ('face-section', 'index.html', face_section),
-         ('shadow-panel', 'offerings.html', shadow_panel), ('shadow-tagline', 'index.html', shadow_tagline),
-         ('shadow-tagline', 'offerings.html', shadow_tagline), ('llms-shadow', 'llms.txt', llms)]
+         ('shadow-tagline', 'index.html', shadow_tagline),
+         ('llms-shadow', 'llms.txt', llms)]
 
 WAITING = set()
 
