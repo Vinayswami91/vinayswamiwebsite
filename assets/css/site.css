@@ -2517,17 +2517,15 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 }
 @media (max-width: 1099.98px) {
   @container (max-width: 799.98px) {
-    /* One to one (opening photo, phone order B: title, lines, photo): two columns once its content is 800px wide. */
-    #healing .editorial--hero {
-      display: grid; grid-template-rows: auto minmax(110px, 1fr); align-content: start; gap: 28px;
-      height: calc(100svh - var(--opening-y) - var(--hdr-offset) - 18px); min-height: 0;
-    }
-    #healing .editorial--hero .editorial__media--person { position: static; height: 100%; max-height: 380px; min-height: 0; margin: 0; width: 100%; justify-self: stretch; }
-    #healing .editorial--hero .editorial__media--person img { position: static; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 0%; }
-    /* Tablets: the photograph fills the rest of the first screen (phones keep the 380px cap). */
-    @media (min-width: 600px) {
-      #healing .editorial--hero .editorial__media--person { max-height: none; }
-    }
+    /* One to one, phones and tablets (Vinay, 22 Dec 2026): title, "A space to be met", the whole photograph
+       uncut, then the rest of the words. */
+    #healing .editorial--hero { display: flex; flex-direction: column; gap: clamp(.9rem, 2.6vw, 1.6rem); }
+    #healing .editorial--hero > .stack, #healing .editorial--hero .begin__statements { display: contents; }
+    #healing .editorial--hero h1 { margin-bottom: 8px; }
+    #healing .editorial--hero .editorial__media--person { order: 1; margin: 8px 0 12px; max-width: 520px; }
+    #healing .editorial--hero .begin__aside { order: 2; }
+    #healing .editorial--hero .quiet-links { order: 3; margin-top: 8px; }
+    #healing .editorial--hero .editorial__media--person img { position: static; width: 100%; height: auto; aspect-ratio: 4 / 5; }
   }
 }
 @media (max-width: 599.98px) {
@@ -3746,3 +3744,31 @@ html.bc-soft:not(.d4c) body.page-home .brand__name { opacity: 1; }
 .pathway-group.is-smooth .pathway-panel { position: absolute; top: 0; left: 0; right: 0; margin-top: 0; animation: none; opacity: 0; visibility: hidden; transition: opacity var(--motion-base) var(--ease), visibility 0s linear var(--motion-base); }
 .pathway-group.is-smooth .pathway-panel.is-on { opacity: 1; visibility: visible; transition: opacity var(--motion-image) var(--ease-calm) 140ms, visibility 0s; }
 @media (prefers-reduced-motion: reduce) { .pathway-group.is-smooth .pathway-panels, .pathway-group.is-smooth .pathway-panel, .pathway-group.is-smooth .pathway-panel.is-on { transition: none; } }
+
+/* ==== 22 Dec 2026 (Vinay: "different underlying standards across all pages") ==== */
+/* One rule for lines: none at a heading, none around a list. A thin line only between the items of a list,
+   and above and below a door (accordion). */
+.pair__item { border-top: 0; padding-top: 0; }
+body .chapters .chapter { border-top: 0; }
+body .chapters .chapter::before { content: none; }
+.pair__item::before, .doorway-list::before, .summary-list::before { content: none; }
+:is(.doorway-list, .summary-list, .steps, .offering-list, .ruled, .word-list, .flow-list, .sessions),
+#availability .ruled, #availability .availability__list { border-top: 0; }
+.word-list { border-bottom: 0; padding: 0; }
+:is(.summary-list, .steps, .flow-list, .sessions) > li:last-child, .doorway-list > li:last-child a,
+.ruled > :last-child, .offering-list > .offering:last-child { border-bottom: 0; }
+/* Doors that follow a heading directly: the heading stays clear of a line there too. */
+:is(h2, h3, .marker, .eyebrow) + .accordion-group { border-top: 0; }
+
+/* ==== 22 Dec 2026 (Vinay: on the tablet the text under the picture "is way too small in comparison") ==== */
+/* Tablets: the display titles had grown to near desktop size while the reading text stayed at phone size.
+   Same steps as desktop (title : intro 2.3, intro : body 1.1), on every page. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root { --t-small: 1rem; --t-body: 1.25rem; --t-lede: 1.4rem; --t-heading: 2rem; }
+  .accordion__label, .page-approach .accordion[open]:not(.is-closing) .accordion__label, .face__panel p, .training-lead, .face-note { font-size: 1.125rem; }
+  .face__hint, .areas__label, .foot__copy.foot__copy { font-size: 1rem; }
+  .areas__word { font-size: 1.15rem; }
+  .face__panel h3, .face__panel .face__line.face__line { font-size: var(--t-lede); }
+  body .wp-node .wp-node__name { font-size: .95rem; letter-spacing: .1em; }
+  body .wp-panel .wp-panel__label { font-size: .95rem; }
+}
