@@ -20,6 +20,7 @@ def face_full():
     pan = ''.join(f'''            <div class="face__panel" id="face-{s["k"]}">
               <h3>{s["h3"]}</h3>
               <p>{s["long"]}</p>
+              <p>{s["ask"]}</p>
               <p class="face__line insight insight--sm">{s["line"]}</p>
             </div>
 ''' for s in F)
@@ -37,11 +38,10 @@ def face_full():
 def face_section():
     X = C["face_section"]
     btn = ''.join(f'<button type="button" class="face__btn face__btn--{s["c"]}" id="face-btn-{s["k"]}" aria-expanded="false" aria-controls="face-{s["k"]}"><span aria-hidden="true">{s["w"][0]}</span><span class="visually-hidden">{s["w"]}</span><span class="face__tip" aria-hidden="true">{s["w"]}</span></button>' for s in F)
-    pan = '\n'.join(f'<div class="face__panel" id="face-{s["k"]}"><h3>{s["h3"]}</h3><p>{s["short"]}</p></div>' for s in F)
+    pan = '\n'.join(f'<div class="face__panel" id="face-{s["k"]}"><h3>{s["h3"]}</h3><p>{s["home_ask"]}</p><p>{s["home_say"]}</p></div>' for s in F)
     return f'''  <div data-reveal class="wrap stack stack--lg">
     <h2 id="face-title" class="marker">{X["title"]}</h2>
     <p class="statement">{X["statement"]}</p>
-    <p class="lede lede--wide">{X["lede"]}</p>
     <div class="face face--word" data-face><p class="face__hint" hidden>Choose a letter</p><div class="face__layout">
     <div class="face__rail" role="group" aria-label="The four steps of FACE" hidden>{btn}</div>
     <div class="face__panels">

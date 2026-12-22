@@ -7,35 +7,43 @@
    "c": "gold",
    "h3": "<span class=\"gold-accent gold-accent--roman\">Focus</span> on what keeps repeating.",
    "long": "Notice the thought, reaction, tension or behaviour that keeps returning.",
-   "short": "Notice the thought, reaction or tension that keeps returning.",
-   "line": "We cannot <em class=\"display-accent\">change</em> what we cannot <em class=\"gold-accent\">see</em>."
+   "line": "We cannot <em class=\"display-accent\">change</em> what we cannot <em class=\"gold-accent\">see</em>.",
+   "ask": "What keeps happening despite our best intentions?",
+   "home_ask": "When did this last happen?",
+   "home_say": "&ldquo;Yesterday, I said yes again when I wanted to say no.&rdquo;"
   },
   {
    "k": "a",
    "w": "Admit",
    "c": "blue",
-   "h3": "<span class=\"display-accent\">Admit</span> where we are not free yet.",
-   "long": "Name where the old pattern still wins, or still costs us.",
-   "short": "Name where the old pattern still wins, or still costs us.",
-   "line": "<em class=\"gold-accent\">Freedom</em> begins with admitting where we are <em class=\"display-accent\">not free</em>."
+   "h3": "<span class=\"display-accent\">Admit</span> where we are not yet free.",
+   "long": "Acknowledge where the pattern still has power over us, and what it costs us.",
+   "line": "<em class=\"gold-accent\">Freedom</em> begins with admitting where we are <em class=\"display-accent\">trapped</em>.",
+   "ask": "Where do we find ourselves unable to choose?",
+   "home_ask": "Where do you lose the freedom to choose?",
+   "home_say": "&ldquo;As soon as I sense someone&rsquo;s disappointment, I give in.&rdquo;"
   },
   {
    "k": "c",
    "w": "Connect",
    "c": "gold",
    "h3": "<span class=\"gold-accent gold-accent--roman\">Connect</span> with the pattern from a different place.",
-   "long": "Return to the feeling, trigger or situation with more calm, support or space.",
-   "short": "Return to it with more calm, support or space.",
-   "line": "What is <em class=\"display-accent\">met</em> can begin to <em class=\"gold-accent\">move</em>."
+   "long": "Return to the feeling, trigger or situation with more calm, safety and support.",
+   "line": "What is <em class=\"display-accent\">met</em> can begin to <em class=\"gold-accent\">move</em>.",
+   "ask": "What would help us meet what we&rsquo;ve been avoiding?",
+   "home_ask": "What would help you feel safe enough to stay with that feeling?",
+   "home_say": "&ldquo;As a friend listens, I can finally feel how scared I am of letting people down.&rdquo;"
   },
   {
    "k": "e",
    "w": "Embody",
    "c": "blue",
    "h3": "<span class=\"display-accent\">Embody</span> a different response.",
-   "long": "Practise what was not available before: pause, speak, choose or act differently.",
-   "short": "Practise what was not available before: pause, speak, choose.",
-   "line": "Practice turns <em class=\"gold-accent\">insight</em> into <em class=\"display-accent\">instinct</em>."
+   "long": "Practise what was not available before. Pause, speak or act differently.",
+   "line": "Practice turns <em class=\"gold-accent\">insight</em> into <em class=\"display-accent\">instinct</em>.",
+   "ask": "What would that look like in our everyday life?",
+   "home_ask": "What could you do differently next time?",
+   "home_say": "&ldquo;Next time, I pause and say, &lsquo;I can&rsquo;t help today.&rsquo;&rdquo;"
   }
  ],
  "shadow_work": {
@@ -45,9 +53,8 @@
   "tagline": "<span>Awareness in the Shadow.</span> <span><span class=\"split-word\"><span aria-hidden=\"true\"><em class=\"gold-accent\">Cho</em><em class=\"inline-accent is-blue\">ice</em></span><span class=\"visually-hidden\">Choice</span></span> in life.</span>"
  },
  "face_section": {
-  "title": "FACE",
+  "title": "The practice",
   "statement": "A way through what keeps us <em class=\"gold-accent\">stuck</em>.",
-  "lede": "FACE is a simple practice in four steps. Open each letter to see it.",
   "link": "See the full approach"
  }
 }
