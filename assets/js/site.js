@@ -1414,15 +1414,19 @@
     var panels = btns.map(function (b) { return document.getElementById(b.getAttribute('aria-controls')); });
     panels.forEach(function (p, i) { p.setAttribute('role', 'region'); p.setAttribute('aria-labelledby', btns[i].id); });
     var current = -1;
-    // One light for the four letters: it travels along the thread to the one chosen.
-    var light = document.createElement('i');
-    light.className = 'face__light'; light.setAttribute('aria-hidden', 'true');
-    rail.insertBefore(light, rail.firstChild);
+    // One light for the four letters (Approach): it travels along the thread to the one chosen.
+    // Home's big letters (.face--word) carry their own underline, counted by the letters' places in the rail
+    // (face-compact.css), so nothing is added there: the light sat beside the letter and moved the underline
+    // on by one (his bug, 23 Dec 2026).
+    // Its own name: every var here shares one function, and `light` is the deer's flying light on Home.
+    var faceLight = face.classList.contains('face--word') ? null : document.createElement('i');
+    if (faceLight) { faceLight.className = 'face__light'; faceLight.setAttribute('aria-hidden', 'true'); rail.insertBefore(faceLight, rail.firstChild); }
     var moveLight = function (i) {
-      light.classList.toggle('is-out', i < 0);
+      if (!faceLight) return;
+      faceLight.classList.toggle('is-out', i < 0);
       if (i < 0) return;
-      light.classList.toggle('is-gold', btns[i].classList.contains('face__btn--gold'));
-      light.style.transform = 'translate3d(' + btns[i].offsetLeft + 'px,' + btns[i].offsetTop + 'px,0)';
+      faceLight.classList.toggle('is-gold', btns[i].classList.contains('face__btn--gold'));
+      faceLight.style.transform = 'translate3d(' + btns[i].offsetLeft + 'px,' + btns[i].offsetTop + 'px,0)';
     };
     if ('ResizeObserver' in window) new ResizeObserver(function () { moveLight(current); }).observe(rail);   // letters move when the words change height
     else onResize(function () { moveLight(current); });
@@ -1466,7 +1470,7 @@
     if (hint) hint.hidden = false;
     face.classList.add('is-js');
     open(0);   // F is open on arrival, on every screen size
-    afterTwoFrames(function () { light.classList.add('is-ready'); });   // set in place first, travels after
+    if (faceLight) afterTwoFrames(function () { faceLight.classList.add('is-ready'); });   // set in place first, travels after
   }
 
   /* ---------------------------------------------------------------------
