@@ -33,6 +33,8 @@
 <link rel="preload" as="image" type="image/avif" href="assets/sky/o-m-hero-homed-v3-t-1080.avif" media="(max-width: 768.98px)" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css?v=202612230105pd5">
 <link rel="stylesheet" href="assets/css/sky.css?v=598e3268">
+<style>/* this page: the Scope door reads left, like the others (One to one's #scope centres its own) */
+#scope .accordion-group .accordion > .accordion__body { margin-inline: 0; text-align: left; justify-items: start; }</style>
 </head>
 <body class="evo evo-v3">
 <!-- sky:start (tools/sky_build.py) --><div class="sky sky--own sky--privacy sky--n1" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:-1;pointer-events:none"><div class="sky__in"><div class="sky__p0"></div><picture class="m s1" style="background-color:#091a23"><source media="(min-width: 769px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source type="image/avif" srcset="assets/sky/o-m-03-darksm-f1-720.avif 720w, assets/sky/o-m-03-darksm-f1-1080.avif 1080w" sizes="(max-width: 768.98px) 150vw, 120vw"><img src="assets/sky/o-m-03-darksm-f1-720.jpg" srcset="assets/sky/o-m-03-darksm-f1-720.jpg 720w, assets/sky/o-m-03-darksm-f1-1080.jpg 1080w" sizes="(max-width: 768.98px) 150vw, 120vw" alt="" fetchpriority="low" decoding="async"></picture><picture class="d s1" style="background-color:#091a23"><source media="(max-width: 768.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source type="image/avif" srcset="assets/sky/o-d-03-darksm-t-f1-1280.avif 1280w, assets/sky/o-d-03-darksm-t-f1-1920.avif 1920w" sizes="(max-width: 768.98px) 150vw, 120vw"><img src="assets/sky/o-d-03-darksm-t-f1-1280.jpg" srcset="assets/sky/o-d-03-darksm-t-f1-1280.jpg 1280w, assets/sky/o-d-03-darksm-t-f1-1920.jpg 1920w" sizes="(max-width: 768.98px) 150vw, 120vw" alt="" fetchpriority="low" decoding="async"></picture><div class="sky__veil"></div></div></div><!-- sky:end -->
@@ -83,13 +85,41 @@
 <section id="privacy" class="page-hero bg-1" aria-labelledby="p1">
   <div class="wrap--narrow stack stack--lg">
     <p data-seq class="eyebrow">Privacy &amp; Scope</p>
-    <h1 data-seq id="p1">What happens to what you share.</h1>
-    <div data-seq class="prose">
-      <p class="lede lede--wide">The forms on this site ask only for what helps a first conversation go well: how to reach you, and a first sketch of what brought you here.</p>
-      <p>What you send reaches my email through a small form service (Web3Forms). <strong>I alone read it</strong>, and I use it only to reply to you. It is <strong>never sold, shared for marketing or added to a mailing list</strong>.</p>
-      <p>The one exception is the Pattern Map beta. If you join it, I keep your name and email on a private list so I can invite you to take the assessment early and hear how it went. I use that list for nothing else. To leave it, reply &ldquo;remove&rdquo; to any email from me.</p>
-      <p>If you would like what you sent to be deleted, just ask.</p>
-      <p>We can talk about your history in more detail later, after we both sign a consent and privacy form.</p>
+    <h1 data-seq id="p1">What you can expect from me</h1>
+    <p data-seq class="lede lede--wide">How I look after what you share, and what this work can and can&rsquo;t do.</p>
+    <div data-seq class="stack stack--lg">
+      <div class="accordion-group">
+        <details class="accordion">
+          <summary><span class="accordion__title">What happens to what I send?</span></summary>
+          <div class="accordion__body prose">
+            <p>The forms on this site ask only for what helps me reply to you.</p>
+            <p>What you share reaches my email through a form service (Web3Forms). <span class="inline-accent">I alone read it</span>, and use it only to reply to you. It is <span class="inline-accent">never sold, shared for marketing or added to a mailing list</span>.</p>
+            <p>If you would like it deleted, just ask.</p>
+          </div>
+        </details>
+      </div>
+      <div class="prose">
+        <p>This site sets no cookies and does not track your visit.</p>
+        <p>If you would like what you sent to be deleted, just ask.</p>
+        <p>We can talk about your history in more detail later, after we both sign a consent and privacy form.</p>
+      </div>
+      <div class="accordion-group">
+        <details class="accordion">
+          <summary><span class="accordion__title">How does consent work?</span></summary>
+          <div class="accordion__body prose">
+            <p>Consent is an ongoing conversation.</p>
+            <p>Before introducing a practice, I explain what it involves and invite your questions. Any form of physical touch requires your consent.</p>
+            <p>You are free to pause or stop at any point, even after you have agreed.</p>
+          </div>
+        </details>
+        <details class="accordion">
+          <summary><span class="accordion__title">Is our work confidential?</span></summary>
+          <div class="accordion__body prose">
+            <p>What you share in our sessions is treated with care and confidentiality. Before one to one work begins, we both sign a consent and privacy agreement that sets out the terms and limits of that.</p>
+            <p>In groups, everyone is asked to respect each other&rsquo;s privacy and share only their own experience. I can&rsquo;t guarantee what others will do.</p>
+          </div>
+        </details>
+      </div>
     </div>
   </div>
 </section>
@@ -99,6 +129,22 @@
     <h2 id="p2" class="visually-hidden">Scope</h2>
     <p class="statement" style="max-width:22ch">This work does not replace medical care, psychiatric treatment, or psychotherapy.</p>
     <p class="prose">If you are in crisis or need clinical care, please reach a qualified medical professional or local emergency services first.</p>
+    <div class="accordion-group">
+        <details class="accordion">
+          <summary><span class="accordion__title">What if something doesn&rsquo;t feel right?</span></summary>
+          <div class="accordion__body prose">
+            <p>You are welcome to question what I suggest, and to tell me when something feels uncomfortable. I take responsibility for listening, and for making amends where I have made a mistake.</p>
+            <p>You remain free to decide whether and how we continue working together.</p>
+          </div>
+        </details>
+    </div>
+  </div>
+</section>
+
+<section class="section section--center cta-end bg-3" aria-labelledby="p3">
+  <div data-reveal="soft" class="wrap stack">
+    <h2 id="p3" class="cta-end__statement">Trust is something we build together.</h2>
+    <p><a class="text-cta" href="connect.html">Write to me <span aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 
