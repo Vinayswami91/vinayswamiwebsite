@@ -3772,3 +3772,28 @@ body .chapters .chapter::before { content: none; }
   body .wp-node .wp-node__name { font-size: .95rem; letter-spacing: .1em; }
   body .wp-panel .wp-panel__label { font-size: .95rem; }
 }
+
+/* ==== 22 Dec 2026 (Vinay: tablet sides look unbalanced, "a little more left padding") ==== */
+/* The side margin was 20px from the smallest phone up to a small laptop: 5% of a phone, 2% of a tablet,
+   then 11% on desktop. It now grows with the screen and meets the desktop margin (80px) at 1280px. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root { --gutter: clamp(48px, 9vw, 80px); }
+  .site-head__inner { padding-inline: var(--gutter); }
+  .chapters { margin-left: 0; }                                   /* same left edge as every other section */
+  .call { margin-left: 0; }
+  .subnav ul, .subnav.has-lane ul { scroll-padding-left: var(--gutter); }
+  #healing .editorial--hero .editorial__media--person { max-width: none; }   /* photo fills the column, as on Home and Story */
+  .why--pair .why-now__split { column-gap: 24px; }
+  body.evo-v3 .foot__cols, .evo-v3 .foot__cols.foot__cols { padding-inline: var(--gutter); }
+  .evo-v3 .foot__nav.foot__nav { column-gap: 16px; flex-wrap: nowrap; white-space: nowrap; }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  main, footer { --gutter: 80px; }
+}
+@media (min-width: 769px) and (max-width: 1099.98px) {
+  .pathways { gap: 12px; }
+  .pathways__item { padding-inline: 8px; }   /* "Shadow Work" stays on one line */
+}
+@media (min-width: 860px) and (max-width: 1099.98px) {
+  #group-offerings .summary-list li > a { grid-template-columns: var(--icon-box) 11.25rem minmax(0, 1fr); column-gap: 20px; padding-right: 32px; }
+}

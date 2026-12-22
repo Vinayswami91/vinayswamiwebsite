@@ -1312,9 +1312,9 @@
           var bar = a.closest('ul');
           if (bar && bar.scrollWidth > bar.clientWidth) {
             // Move only as far as needed to bring the active item into view.
-            var pad = 20, itemL = a.parentNode.offsetLeft - bar.offsetLeft, itemR = itemL + a.offsetWidth;
+            var pad = 20, padL = parseFloat(getComputedStyle(bar).paddingLeft) || pad, itemL = a.parentNode.offsetLeft - bar.offsetLeft, itemR = itemL + a.offsetWidth;
             var target = null;
-            if (itemL - pad < bar.scrollLeft) target = itemL - pad;
+            if (itemL - padL < bar.scrollLeft) target = itemL - padL;   // rest on the page's own left edge
             else if (itemR + pad + 36 > bar.scrollLeft + bar.clientWidth) target = itemR + pad + 36 - bar.clientWidth;   // clear the more-arrow
             if (target !== null) {
               if (bar.scrollTo) bar.scrollTo({ left: Math.max(0, target), behavior: reduce.matches ? 'auto' : 'smooth' });
