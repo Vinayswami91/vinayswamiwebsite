@@ -111,13 +111,14 @@
           <input class="finput" id="c-name" name="name" required maxlength="120" autocomplete="name">
         </div>
         <div class="ffield">
-          <label class="flabel" for="c-reach">What is the best way to reach you?</label>
-          <input class="finput" id="c-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="you@example.com  or  +91 …" aria-describedby="c-reach-hint">
-          <span id="c-reach-hint" class="fhint">Your email or your WhatsApp or phone number, whichever you prefer. For a number, include your country code.</span>
+          <label class="flabel" for="c-reach">What&rsquo;s the best way to reach you?</label>
+          <input class="finput" id="c-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="Email or WhatsApp number" aria-describedby="c-reach-hint">
+          <span id="c-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
         </div>
         <div class="ffield">
-          <label class="flabel" for="c-msg">What are you coming with, and why are you reaching out?</label>
-          <textarea class="finput" id="c-msg" name="message" required rows="5" maxlength="4000"></textarea>
+          <label class="flabel" for="c-msg">What brings you here?</label>
+          <textarea class="finput" id="c-msg" name="message" required rows="5" maxlength="4000" aria-describedby="c-msg-hint"></textarea>
+          <span id="c-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
         </div>
         <button class="btn btn--solid" type="submit">Send <span aria-hidden="true">&rarr;</span></button>
       </form>

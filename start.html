@@ -115,13 +115,14 @@
           <input class="finput" id="b-name" name="name" required maxlength="120" autocomplete="name">
         </div>
         <div class="ffield">
-          <label class="flabel" for="b-reach">What is the best way to reach you?</label>
-          <input class="finput" id="b-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="you@example.com  or  +91 …" aria-describedby="b-reach-hint">
-          <span id="b-reach-hint" class="fhint">Your email or your WhatsApp or phone number, whichever you prefer. For a number, include your country code.</span>
+          <label class="flabel" for="b-reach">What&rsquo;s the best way to reach you?</label>
+          <input class="finput" id="b-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="Email or WhatsApp number" aria-describedby="b-reach-hint">
+          <span id="b-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
         </div>
         <div class="ffield">
-          <label class="flabel" for="b-msg">What are you coming with, and why are you reaching out?</label>
-          <textarea class="finput" id="b-msg" name="message" required rows="5" maxlength="4000"></textarea>
+          <label class="flabel" for="b-msg">What brings you here?</label>
+          <textarea class="finput" id="b-msg" name="message" required rows="5" maxlength="4000" aria-describedby="b-msg-hint"></textarea>
+          <span id="b-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
         </div>
         <label class="choice"><input type="checkbox" name="consent" value="Email me about the Pattern Map beta" required>Email me about the Pattern Map beta. Nothing else.</label>
         <button class="btn btn--solid" type="submit">Join the beta <span aria-hidden="true">&rarr;</span></button>

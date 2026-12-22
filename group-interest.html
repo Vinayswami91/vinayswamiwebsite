@@ -111,13 +111,14 @@
           <input class="finput" id="g-name" name="name" required maxlength="120" autocomplete="name">
         </div>
         <div class="ffield">
-          <label class="flabel" for="g-reach">What is the best way to reach you?</label>
-          <input class="finput" id="g-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="you@example.com  or  +91 …" aria-describedby="g-reach-hint">
-          <span id="g-reach-hint" class="fhint">Your email or your WhatsApp or phone number, whichever you prefer. For a number, include your country code.</span>
+          <label class="flabel" for="g-reach">What&rsquo;s the best way to reach you?</label>
+          <input class="finput" id="g-reach" name="reach" data-reach-one required maxlength="200" inputmode="email" autocomplete="email" placeholder="Email or WhatsApp number" aria-describedby="g-reach-hint">
+          <span id="g-reach-hint" class="fhint">Please include your country code if sharing a phone number.</span>
         </div>
         <div class="ffield">
-          <label class="flabel" for="g-msg">What are you coming with, and why are you reaching out?</label>
-          <textarea class="finput" id="g-msg" name="message" required rows="5" maxlength="4000"></textarea>
+          <label class="flabel" for="g-msg">What brings you here?</label>
+          <textarea class="finput" id="g-msg" name="message" required rows="5" maxlength="4000" aria-describedby="g-msg-hint"></textarea>
+          <span id="g-msg-hint" class="fhint">Share as much or as little as feels comfortable.</span>
         </div>
         <button class="btn btn--solid" type="submit">Express interest <span aria-hidden="true">&rarr;</span></button>
       </form>
