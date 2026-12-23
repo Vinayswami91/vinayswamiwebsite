@@ -769,7 +769,8 @@ html:not(.js) .nav-toggle { display: none !important; }
 .deer-flight img { display: block; width: 100%; height: 100%; }
 .deer-flight img.is-glow { filter: drop-shadow(0 0 7px rgba(var(--glow-blue),.40)) drop-shadow(0 0 18px rgba(var(--deep-blue-rgb),.20)); }
 .deer-flight img.deer-flight__lines { position: absolute; inset: 0; opacity: 0; }
-.deer-flight { transform-origin: 50% 92%; -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 40%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to top, transparent 30%, #000 40%); mask-image: linear-gradient(to bottom, transparent 30%, #000 40%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to top, transparent 30%, #000 40%); -webkit-mask-size: 200% 250%, 224% 200%, 200% 250%; mask-size: 200% 250%, 224% 200%, 200% 250%; -webkit-mask-position: 50% 83.33%, 50% 50%, 50% 30%; mask-position: 50% 83.33%, 50% 50%, 50% 30%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.deer-flight { transform-origin: 50% 92%; }
+.deer-flight.is-pics .deer-flight__art { -webkit-mask: linear-gradient(to top, transparent 30%, #000 40%) 50% 30% / 200% 250% no-repeat; mask: linear-gradient(to top, transparent 30%, #000 40%) 50% 30% / 200% 250% no-repeat; }
 .lf-spray, .lf-sm { position: fixed; left: 0; top: 0; z-index: 62; margin: 0; pointer-events: none; opacity: 0; }
 .lf-spray { width: 64px; height: 64px; border-radius: 50%; will-change: transform, opacity; }
 .lf-cv { position: fixed; z-index: 62; display: none; pointer-events: none; }

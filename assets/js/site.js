@@ -254,11 +254,11 @@
       return d;
     };
     var fly = makeFly(true), flyImg = fly.querySelector('img'), fpool = fly.querySelector('.deer-flight__pool');
-    flyImg.className = '';
+    flyImg.className = 'deer-flight__art';
     flyImg.style.position = 'relative'; flyImg.style.zIndex = '2';
-    var flyNb = document.createElement('div'); flyNb.className = 'is-glow'; flyNb.style.cssText = 'position:absolute;inset:-48px;z-index:1;opacity:1'; fly.appendChild(flyNb); var flyNbIn = document.createElement('div'); flyNbIn.style.cssText = 'position:absolute;inset:48px'; flyNb.appendChild(flyNbIn);
-    var flySl = []; for (var si = 1; si <= 5; si++) { var sli = document.createElement('img'); sli.alt = ''; sli.src = 'assets/images/sigil-s' + si + '.webp?v=202612041100'; sli.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; flyNbIn.appendChild(sli); flySl.push(sli); }
-    var flyLines = document.createElement('img'); flyLines.alt = ''; flyLines.className = 'deer-flight__lines'; flyLines.src = 'assets/images/sigil-lines.webp?v=202612041100'; flyLines.style.zIndex = '3'; fly.appendChild(flyLines); var flyLinesR = document.createElement('img'); flyLinesR.alt = ''; flyLinesR.className = 'deer-flight__lines'; flyLinesR.src = 'assets/images/sigil-lines-r.webp?v=202612041100'; flyLinesR.style.zIndex = '3'; fly.appendChild(flyLinesR);
+    var flyNb = document.createElement('div'); flyNb.className = 'is-glow'; flyNb.style.cssText = 'position:absolute;inset:-48px;z-index:1;opacity:1'; fly.appendChild(flyNb); var flyNbIn = document.createElement('div'); flyNbIn.className = 'deer-flight__art'; flyNbIn.style.cssText = 'position:absolute;inset:48px'; flyNb.appendChild(flyNbIn);
+    var flySl = []; for (var si = 1; si <= 5; si++) { var sli = document.createElement('img'); sli.alt = ''; sli.src = 'assets/images/sigil-s' + si + '.webp?v=202612231400'; sli.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; flyNbIn.appendChild(sli); flySl.push(sli); }
+    var flyLines = document.createElement('img'); flyLines.alt = ''; flyLines.className = 'deer-flight__lines'; flyLines.src = 'assets/images/sigil-lines.webp?v=202612041100'; flyLines.style.zIndex = '3'; fly.appendChild(flyLines); var flyLinesR = document.createElement('img'); flyLinesR.alt = ''; flyLinesR.className = 'deer-flight__lines deer-flight__art'; flyLinesR.src = 'assets/images/sigil-lines-r.webp?v=202612041100'; flyLinesR.style.zIndex = '3'; fly.appendChild(flyLinesR);
     var flyRing = document.createElement('img'); flyRing.alt = ''; flyRing.src = 'assets/images/sigil-ring.webp?v=202612041200'; flyRing.style.cssText = 'position:absolute;left:37.5%;top:41.31%;width:25%;height:24.31%;z-index:3'; fly.appendChild(flyRing);
     var ec = null, ecMap = null;
     if (!((window.navigator.connection && window.navigator.connection.saveData) || (window.navigator.deviceMemory && window.navigator.deviceMemory <= 2))) { ecMap = new Image(); ecMap.src = 'assets/images/sigil-flow.webp'; }
@@ -295,19 +295,20 @@
       } catch (err) { return null; }
     };
     var es = null;
+    var flyLayers = function (d) { [flyImg, flyRing, flyLines, flyLinesR].concat(flySl).forEach(function (el) { el.style.display = d; }); };
+    fly.classList.add('is-pics');
     var ecMake = function () {
       if (ec || !ecMap || !ecMap.complete || !ecMap.naturalWidth || !heroSig.complete || !heroSig.naturalWidth || !g) return ec;
       ec = mkEc(heroSig, g.w, g.h, flyNbIn);
       if (!ec) return null;
-      [flyImg, flyRing, flyLines, flyLinesR].concat(flySl).forEach(function (el) { el.style.display = 'none'; });
-      fly.style.webkitMaskImage = 'none'; fly.style.maskImage = 'none';
+      flyLayers('none'); fly.classList.remove('is-pics');
       if (!es && brandImg.complete && brandImg.naturalWidth) { es = mkEc(brandImg, g.sw, g.sh, smIn); if (es) flySm.style.display = 'none'; }
       return ec;
     };
     /* a new size or sharpness: the drawn deer (big and small) are made again */
     var ecDrop = function () {
       [ec, es].forEach(function (o) { if (!o) return; if (o.cv.parentNode) o.cv.parentNode.removeChild(o.cv); var x = o.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
-      ec = es = null; flySm.style.display = '';
+      ec = es = null; flySm.style.display = ''; flyLayers(''); fly.classList.add('is-pics');
     };
     var ecStale = function () { return ec && (ec.w !== g.w || ec.dpr !== (window.devicePixelRatio || 1)); };
     var smR = function (pr) { return .6 * (1 - sm(.72, .95, .055 + .945 * pr)); };
@@ -458,8 +459,8 @@
         var s = i / N, pr = s, pp = ppOf(pr), h = 1 - pr;
         var pd = Math.min(1, pr / .5), rs = pd * 3.1 + .3;
         if (!lite && !ec) {
-          var mo1 = -1.2, mo3 = -.45 - .25 * sm(1.7, 2.3, rs), hw = .85 - .35 * sm(1.7, 2.3, rs);
-          var ms = '200% 250%, ' + (hw * 2 / .76 * 100).toFixed(1) + '% 200%, 200% 250%', mp = '50% ' + (-mo1 / 1.5 * 100).toFixed(2) + '%, 50% 50%, 50% ' + (-mo3 / 1.5 * 100).toFixed(2) + '%';
+          /* the lower edge fades out; on the art, inside its glow: on the box it would cut the glow off square */
+          var ms = '200% 250%', mp = '50% ' + ((.45 + .25 * sm(1.7, 2.3, rs)) / 1.5 * 100).toFixed(2) + '%';
           kT.push({ maskSize: ms, webkitMaskSize: ms, maskPosition: mp, webkitMaskPosition: mp, offset: s }); }
         var fm = lite ? 1 - sm(.24, .78, pd) : 1 - sm(rp(2.2), rp(2.8), pd);
         kB.push({ opacity: hm ? (lite ? fm : 1 - sm(rp(1.2), rp(2.3), pd)) : (lite ? fm : 1) * (1 - sm(rp(.5), rp(1.15), pd)), offset: s });
@@ -482,7 +483,7 @@
       }
       var held = function (el, kf) { var a = el.animate(kf, { duration: 1000, easing: 'linear', fill: 'both' }); a.pause(); a.currentTime = p * 1000; return a; };
       var anims = ec ? [] : [held(flyImg, kB), held(flySl[0], kNb[0]), held(flySl[1], kNb[1]), held(flySl[2], kNb[2]), held(flySl[3], kNb[3]), held(flySl[4], kNb[4]), held(flyLines, kL), held(flyLinesR, kLr), held(flyRing, kR)];
-      if (kT.length) anims.push(held(fly, kT));
+      if (kT.length) [flyNbIn, flyImg, flyLinesR].forEach(function (el) { anims.push(held(el, kT)); });
       anims = anims.concat([held(fpool, kG), held(flyNb, kC), held(smBox, kS), held(smGlow, kSg), held(spray, kY), held(brandName, kN)]);
       if (sO < .99) {
         var kF = []; for (var f = 0; f <= N; f++) kF.push({ opacity: sO + (1 - sO) * sm(0, .12, f / N), offset: f / N });
@@ -1669,7 +1670,7 @@
     if (HY) try { vid = window.__rmVid || null;
       if (!vid) { vid = document.createElement('video'); vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.preload = 'auto';
         if (!vid.canPlayType || !vid.canPlayType('video/mp4; codecs="avc1.64001f"')) throw 0;
-        vid.src = 'assets/video/open-r1.mp4?v=202612111200p23'; vid.load(); window.__rmVid = vid;
+        vid.src = 'assets/video/open-r1.mp4?v=202612231200c2'; vid.load(); window.__rmVid = vid;
         var wp = vid.play(); if (wp && wp.then) wp.then(function () { if (vid && !vid.__go) vid.pause(); }, function (e) {
           if (vid && e && e.name === 'NotAllowedError') { vid.__no = true; try { vid.dispatchEvent(new Event('rmno')); } catch (x) {} } }); }
     } catch (e) { vid = null; window.__rmVid = null; }
