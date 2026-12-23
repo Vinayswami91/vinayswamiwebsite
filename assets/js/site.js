@@ -35,6 +35,22 @@
   /* One resize listener, the same way: every size-driven re-measure runs once per frame, together. */
   var resizeJobs = [], resizeQueued = false;
   var onResize = function (fn) { resizeJobs.push(fn); };
+  /* Zoom. Browser zoom is a resize. A pinch is a magnifying glass over the page: while it is on, positions read wrong (Safari counts them from the glass),
+     so nothing is measured and nothing flies; letting go is announced as a resize, and so is a change of screen sharpness alone. */
+  var vv = window.visualViewport, pinched = window.__pinched = function () { return !!vv && vv.scale > 1.01; };
+  var resized = function () { window.dispatchEvent(new Event('resize')); };
+  if (vv) {
+    var wasPinched = pinched(), unpinchT = 0;
+    vv.addEventListener('resize', function () {
+      var on = pinched(); window.clearTimeout(unpinchT);
+      if (on === wasPinched) return;
+      if (on) { wasPinched = true; resized(); } else unpinchT = window.setTimeout(function () { wasPinched = false; resized(); }, 80);
+    });
+  }
+  (function watchSharpness() {
+    var q = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+    if (q.addEventListener) q.addEventListener('change', function () { resized(); watchSharpness(); }, { once: true });
+  }());
   window.addEventListener('resize', function () {
     if (resizeQueued) return;
     resizeQueued = true;
@@ -273,7 +289,7 @@
         if (gl.getError()) throw new Error('ec gl');
         cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
         host.appendChild(cv);
-        var o = { gl: gl, cv: cv, r: gl.getUniformLocation(pr, 'r'), z: gl.getUniformLocation(pr, 'z'), k: gl.getUniformLocation(pr, 'k'), j: gl.getUniformLocation(pr, 'j'), lr: -1, lz: -1, lk: -1, lj: -1, w: w };
+        var o = { gl: gl, cv: cv, r: gl.getUniformLocation(pr, 'r'), z: gl.getUniformLocation(pr, 'z'), k: gl.getUniformLocation(pr, 'k'), j: gl.getUniformLocation(pr, 'j'), lr: -1, lz: -1, lk: -1, lj: -1, w: w, dpr: window.devicePixelRatio || 1 };
         o.draw = function (r, z, k, j) { k = k || 0; j = j === undefined ? 1 - k : j; if (r === o.lr && z === o.lz && k === o.lk && j === o.lj) return; o.lr = r; o.lz = z; o.lk = k; o.lj = j; gl.uniform1f(o.j, j); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(o.r, r); gl.uniform1f(o.z, z); gl.uniform1f(o.k, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
         return o;
       } catch (err) { return null; }
@@ -288,6 +304,12 @@
       if (!es && brandImg.complete && brandImg.naturalWidth) { es = mkEc(brandImg, g.sw, g.sh, smIn); if (es) flySm.style.display = 'none'; }
       return ec;
     };
+    /* a new size or sharpness: the drawn deer (big and small) are made again */
+    var ecDrop = function () {
+      [ec, es].forEach(function (o) { if (!o) return; if (o.cv.parentNode) o.cv.parentNode.removeChild(o.cv); var x = o.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
+      ec = es = null; flySm.style.display = '';
+    };
+    var ecStale = function () { return ec && (ec.w !== g.w || ec.dpr !== (window.devicePixelRatio || 1)); };
     var smR = function (pr) { return .6 * (1 - sm(.72, .95, .055 + .945 * pr)); };
     var ecDraw = function (rs, st) {
       if (!ec) return;
@@ -328,6 +350,7 @@
     var measure = function () {
       var hw = heroSig.offsetWidth, hh = heroSig.offsetHeight, mw = brandImg.offsetWidth, mh = brandImg.offsetHeight;
       if (!hw || !hh || !mw) return false;
+      if (g && pinched()) return true;
       var h = heroSig.getBoundingClientRect(), m = brandImg.getBoundingClientRect();
       smBox.style.width = mw + 'px'; smBox.style.height = mh + 'px';
       g = { w: hw, h: hh, sw: mw, sh: mh, hx: h.left + h.width / 2, hy: h.top + h.height / 2, mx: m.left + m.width / 2, my: m.top + m.height / 2, hb: siteHead ? siteHead.getBoundingClientRect().bottom : m.bottom + 12, k: mw / hw,
@@ -363,7 +386,7 @@
     var stopFl = function () {
       if (fl) { fl.anims.forEach(kill); fl = null; }
       auto = null; trail.length = 0; motes.length = 0; pv = 0; light.on = 0;
-      if (lc) { lc.cv.style.display = 'none'; lc.pg.style.opacity = '0'; }
+      if (lc) { lc.cv.style.display = 'none'; lc.pg.style.opacity = '0'; lc.pg.style.transform = ''; }
     };
     /* at rest, with nothing moving */
     var rest = function (d) {
@@ -407,14 +430,15 @@
     var lamH = function (h) { return 1 - trv((h - .12) / .48); };
     var ppOf = function (pr) { return ec ? .055 + .945 * pr : lin([[0, 0], [.34, .02], [.46, .075], [1, 1]], pr); };
     /* A flight begins. */
-    var start = function (toDock) {
+    /* keep: a flight already under way, carried on from the same point in a page that has just changed size */
+    var start = function (toDock, keep) {
       if (!measure()) return false;
-      if (ec && ec.w !== g.w) { var oc = ec.cv; if (oc.parentNode) oc.parentNode.removeChild(oc); ec = null; }
-      ecMake();
-      var st = !toDock && ec && !lite ? 1 : 0, hm = st === 1, sO = 1, homeFade = null;
+      if (!keep) { if (ecStale()) ecDrop(); ecMake(); }
+      var st = keep ? keep.st : !toDock && ec && !lite ? 1 : 0, hm = st === 1, sO = 1, homeFade = null;
       if (ec) { ec.lr = -1; ecDraw(p, st); }
       place();
-      if (toDock) {
+      if (keep) { /* the hero and the header are already as they should be */ }
+      else if (toDock) {
         /* Scrolled during the hero's opening. */
         sO = Math.min(+getComputedStyle(sigWrap).opacity, +getComputedStyle(heroSig).opacity);
         sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');
@@ -471,6 +495,7 @@
       }
       fly.style.opacity = '1'; extras.forEach(function (el) { el.style.opacity = '1'; });
       pe = p; fl = { st: st, m: p, hz: toDock ? 0 : -1, anims: anims, homeFade: homeFade, geo: { b: Math.random() * 2 - 1, w: .5 + .5 * Math.random(), ph: Math.random() * 6.2832 } };
+      if (keep) { ['m', 'mv', 'k', 'j', 'dn', 'hz', 'geo'].forEach(function (q) { fl[q] = keep[q]; }); keep.anims.forEach(kill); if (lc) { lc.pg.style.opacity = '0'; lc.pg.style.transform = ''; } }
       trail.length = 0; motes.length = 0;
       if (lcMake()) lc.cv.style.display = 'block';
       return true;
@@ -514,7 +539,7 @@
       if (!lc) return;
       var cx = lc.cx, d = lc.dpr, z = 160 * sc, oP = op * (1 - wf);
       if (oP > .003) { lc.pg.style.transform = 'translate3d(' + (X - 80).toFixed(2) + 'px,' + (Y + sT - 80).toFixed(2) + 'px,0) scale(' + (z / 160).toFixed(4) + ')'; lc.pg.style.opacity = oP.toFixed(3); }
-      else if (lc.pgO !== 0) lc.pg.style.opacity = '0';
+      else if (lc.pgO !== 0) { lc.pg.style.opacity = '0'; lc.pg.style.transform = ''; }
       lc.pgO = oP > .003 ? 1 : 0;
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, lc.cv.width, lc.cv.height);
       if (op < .003 && !motes.length) return;
@@ -593,16 +618,26 @@
     /* page hand-offs (leaving for another page from the top; arriving from one): the same flight, on its own */
     var go = function (toDock, done) {
       doneCb = done || null;
-      if (reduce.matches || document.hidden) { hard(toDock); return; }
+      if (reduce.matches || document.hidden || pinched()) { hard(toDock); return; }
       var tgt = toDock ? 1 : 0;
       if (!fl && (p === tgt || !start(toDock))) { hard(toDock); return; }
       auto = { kind: 'go', to: tgt }; docked = toDock; kick();
     };
     var flying = function () { return !!fl; };
 
+    /* Pinched in: each deer stays in its own place, so the one being looked at never leaves; only the ends of the trip swap them. */
+    var pinchHold = function () {
+      if (leaving) return;
+      var y = window.scrollY, d = !g ? past() : y <= 2 ? false : y >= g.S ? true : fl ? pt >= .5 : docked;
+      if (fl || d !== docked) { docked = d; hard(d); }
+    };
+    var lastR = window.devicePixelRatio, viewNew = function () { return !pinched() && (window.innerWidth !== lastW || window.devicePixelRatio !== lastR); };
     var check = function () {
       var y = window.scrollY, was = y0; y0 = y;
       if (handing) return;
+      /* the page moved because it was zoomed: nobody scrolled */
+      if (viewNew()) { lastScroll = performance.now(); return; }
+      if (pinched()) { pinchHold(); return; }
       if (!touched && !fl) { docked = past(); measure(); hard(docked); return; }
       if (reduce.matches || document.hidden) { docked = past(); if (fl || p !== (docked ? 1 : 0)) hard(docked); return; }
       var tS = performance.now(), dS = tS - lastScroll; lastScroll = tS;
@@ -625,7 +660,7 @@
     var guardT = 0, guard = function () {
       window.clearTimeout(guardT);
       guardT = window.setTimeout(function () {
-        if (fl || handing || leaving || !g) return;
+        if (fl || handing || leaving || !g || pinched()) return;
         if (fingers || performance.now() - lastScroll < 300) { guard(); return; }
         var y = window.scrollY, want = y <= 2 ? 0 : y >= g.S ? 1 : -1;
         if (want < 0 || p === want) return;
@@ -652,10 +687,21 @@
     var onReduce = function () { if (reduce.matches) interrupt(); };
     if (reduce.addEventListener) reduce.addEventListener('change', onReduce); else if (reduce.addListener) reduce.addListener(onReduce);
     onResize(function () {
-      var w = window.innerWidth, same = w === lastW; lastW = w;
-      if (!same) { interrupt(); measure(); place(); return; }
-      if (!fl) { measure(); place(); }
+      if (pinched()) { pinchHold(); return; }
+      var same = !viewNew(); lastW = window.innerWidth; lastR = window.devicePixelRatio;
+      if (same && fl && heroSig.offsetWidth === g.w && brandImg.offsetWidth === g.sw) return;
+      if (same && !fl) { measure(); place(); return; }
+      /* measured first, always: whatever is on screen is then put where the page now has it */
+      if (!measure()) return;
+      y0 = window.scrollY; lastScroll = performance.now();
+      if (leaving || handing) interrupt();
+      else if (fl) { if (!start(pt >= .5, fl)) interrupt(); }
+      else if (!touched) { docked = past(); hard(docked); }
+      else rest(docked);
+      guard();
+      window.clearTimeout(freshT); freshT = window.setTimeout(fresh, 260);
     });
+    var freshT = 0, fresh = function () { if (fl) { freshT = window.setTimeout(fresh, 500); return; } if (ecStale() && !pinched()) { ecDrop(); warmNow(); } };
     var remeasure = function () { if (!fl) { measure(); place(); } };
     window.addEventListener('load', remeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
@@ -2174,6 +2220,9 @@
       mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     }
     var now = function () { if (!done) finish(true); };
+    /* zoomed or turned during the opening: its shapes were cut for the old size, so the page is shown whole, as when scrolling */
+    var openW = window.innerWidth;
+    window.addEventListener('resize', function () { if (started && (pinched() || window.innerWidth !== openW)) now(); });
     var headNow = function () { if (done || headOn) return; headEarly = true; headerIn(true); if (rm) { rm.headDone = true; if (rm.allDone) finish(); } else if (heroDone) finish(); };
     window.addEventListener('scroll', function () { if (window.scrollY > 2) now(); }, { passive: true });
     head.addEventListener('pointerdown', headNow); head.addEventListener('focusin', headNow);

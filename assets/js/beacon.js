@@ -216,7 +216,10 @@
 
   /* the field: where a block stands, 0 (not here) to 1 (here) */
   /* Full strength through the middle of the screen, easing to nothing toward the bottom edge and toward the header. */
+  /* pinched in (a magnifying glass over the page): everything simply stays shown; no edge of the screen to come in from */
+  var pinched = function () { return !!window.__pinched && window.__pinched(); };
   var presence = function (b, r, y) {
+    if (pinched()) { b.dT = 0; return 1; }
     /* read the block where it stands, not where its own drift has put it */
     if (b.off) r = { top: r.top - b.off, bottom: r.bottom - b.off, height: r.height };
     var reach = Math.min(r.height / 2, vh * .15);
@@ -429,7 +432,7 @@
     if (!wave) cls.add('bc-nowave');
 
     window.addEventListener('scroll', function () { for (var i = 0; i < blocks.length; i++) blocks[i].held = false; mark(); wake(); }, { passive: true });
-    var re = function () { if (on) { measure(); oneClock(); wake(); } };
+    var re = function () { if (on) { if (!pinched()) { measure(); oneClock(); } wake(); } };
     window.addEventListener('resize', re);
     window.addEventListener('load', function () { if (on) findAll(); re(); });
     var reQ = false, reSoon = function () { if (reQ) return; reQ = true; window.requestAnimationFrame(function () { reQ = false; re(); }); };
