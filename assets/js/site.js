@@ -1341,7 +1341,7 @@
     var check = function () {
       var v = inp.value.trim(), msg = '';
       if (v) {
-        if (reachKind(v) === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = 'That email does not look complete. Please check it, or give a phone number.'; }
+        if (reachKind(v) === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = 'That email looks incomplete. Please check it, or give a phone number.'; }
         else if (v.replace(/\D/g, '').length < 7 || /[^\d\s().+-]/.test(v)) msg = 'Please give an email, or a phone number with your country code.';
       }
       inp.setCustomValidity(msg);

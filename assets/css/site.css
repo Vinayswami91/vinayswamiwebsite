@@ -351,7 +351,7 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 /* Gold: orientation and conceptual anchors; italic like the blue (the hero's "all of life" is the one roman exception). */
 .gold-accent { font-family: inherit; font-style: italic; font-weight: 400; color: var(--accent-brass); background: none; }
 
-.gold-accent--roman { font-style: normal; }
+.gold-accent--roman, .inline-accent.inline-accent--roman { font-style: normal; }
 
 .inline-accent {
   font-family: inherit; font-style: italic; font-weight: 400; background: none;
@@ -408,6 +408,9 @@ main :is(p, li, dd):not([class]), .prose p:not([class]), .accordion__body p:not(
 /* Section-label headings that use the small brass label style. */
 .marker--wrap { white-space: normal; text-wrap: wrap; }
 
+/* Phones: "The destination · Welcoming all of life" and "The compass · Clear conscience living" each stay on one line. */
+@media (max-width: 599.98px) { .marker--wrap { font-size: min(.95rem, 3.9vw); letter-spacing: .05em; white-space: nowrap; text-wrap: nowrap; } }
+
 /* FACE close: centred. */
 .statement--face {
   max-width: 30ch; margin: 10px auto 0; text-align: center;
@@ -455,8 +458,7 @@ dd > .word-list { margin-top: 10px; color: var(--text); }
 /* Approach principle titles: the gold word keeps the title's regular weight. */
 .page-approach main h3.pair__title .gold-accent { font-weight: 400; }
 
-/* Gillius draws "o" and "e" touching ("dœs"); a hair of space keeps them apart. */
-.oe { margin-left: .035em; }
+/* Gillius joins "o" and "e" into one letter in Safari ("dœs"). <span class="oe"> around the e keeps them apart at the font's own spacing: no rule needed. */
 .statement-lead--sans { font-family: var(--sans); }
 
 /* Five Areas intro lines: the same size as the homepage intro ("I'm a healer and facilitator…"). */
@@ -1948,6 +1950,11 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
     grid-template-rows: repeat(4, auto);
   }
   .pair > .pair__item { grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--s-1); }
+  /* One to one, Healing and Coaching: each question sits right under its own text. A closed question is two text lines tall, so the longer text beside two questions still ends level. */
+  .pair--flow { grid-template-rows: auto; }
+  .pair--flow > .pair__item { grid-row: auto; grid-template-rows: none; }
+  .pair--flow .lede { max-width: none; }
+  .pair--flow .accordion summary { box-sizing: border-box; min-height: calc(var(--t-lede) * 3.1 - 1px); }
 }
 @media (max-width: 768.98px) {
   /* phones and small tablets: the left rail, panel to the right */
