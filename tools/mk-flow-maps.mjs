@@ -1,22 +1,21 @@
-// MOTION-1 part 12 (5 Dec 2026): one "flow map" for both homepage moves, replacing the part-by-part reveal and erase maps.
-// Vinay, 5 Dec: the drawing went "cut, cut, cut" (point-by-point, not the logic of what draws in between), and the scroll
-// break-up was slow, unlit and opened a gap in the forehead. The old maps were lossy WebP (noisy times = flicker) and the
-// tip lights a 25 fps list (steps on a 60 fps screen). Here each spot's moment is its distance ALONG THE INK from one
-// source, so every frame between two moments is the same stroke grown a little further: continuous by construction.
+// One "flow map" for both Home moves of the deer. Each spot's moment is its distance ALONG THE INK from one source, so
+// every frame between two moments is the same stroke grown a little further.
 //   R = the opening: distance along the lines from the chin tip (0 = the chin, 1 = the farthest antler tip)
 //   G = the flight: distance along the lines from the brow centre (0 = the brow, 1 = the farthest tip); site.js erases
 //       from 1 down to 0, so the deer goes from the outside in and the brow is always the last to go (no hole there).
 //   B = the seven lines of jewels (part 21c): 255 inside them, 0 elsewhere; both moves hide and show them by this mark.
-// Written lossless (PNG), so the times carry no compression noise.
+// Written lossless (WebP, needs cwebp), so the times carry no compression noise.
 //   node tools/mk-flow-maps.mjs [preview-dir]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const SRC = path.join(ROOT, 'assets/images/sigil.png'), OUT = path.join(ROOT, 'assets/images/sigil-flow.png');
+const SRC = path.join(ROOT, 'assets/images/sigil.webp'), OUT = path.join(ROOT, 'assets/images/sigil-flow.webp');
+const TMP = path.join(process.env.TMPDIR || '/tmp', 'sigil-flow.png');
 const PREV = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const W = 440, H = Math.round(W * 1132 / 1100), N = W * H;
-const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', SRC, '-vf', `scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+// full_chroma_inp: reads the WebP's colours at full detail, so the map comes out as the live one does (within 3 of 255)
+const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', SRC, '-vf', `scale=${W}:${H}:flags=area+full_chroma_inp`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
 const A = new Float32Array(N), L = new Float32Array(N); for (let i = 0; i < N; i++) { A[i] = raw[i * 4 + 3] / 255; L[i] = A[i] ? (.299 * raw[i * 4] + .587 * raw[i * 4 + 1] + .114 * raw[i * 4 + 2]) / 255 / Math.max(A[i], .01) : 0; }
 const LN = Float32Array.from(L, (l, i) => A[i] > .3 && l > .42 ? 1 : 0);   // the bright line art
 // cost of one pixel step: cheap along the solid ink, dearer through the soft glow, dear across empty space (so a gap is
@@ -76,7 +75,8 @@ for (const ln of JLINES) for (let s = 0; s + 1 < ln.length; s++) { const [x0, y0
     J[y * W + x] = Math.max(J[y * W + x], Math.min(1, Math.max(0, .5 - d / 1.6))); } }
 const rgb = Buffer.alloc(N * 3);
 for (let i = 0; i < N; i++) { rgb[i * 3] = Math.round(R[i] * 255); rgb[i * 3 + 1] = Math.round(G[i] * 255); rgb[i * 3 + 2] = Math.round(J[i] * 255); }
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', '-compression_level', '9', OUT], { input: rgb });
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', '-compression_level', '9', TMP], { input: rgb });
+execFileSync('cwebp', ['-quiet', '-lossless', '-exact', '-z', '9', TMP, '-o', OUT]);
 console.log('flow map', OUT, fs.statSync(OUT).size, 'bytes', `${W}x${H}`, 'chin seeds', chin.length, 'brow seeds', brow.length);
 if (PREV) {   // what each move shows at a few moments: white = drawn / still there
   fs.mkdirSync(PREV, { recursive: true });

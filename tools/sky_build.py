@@ -22,7 +22,8 @@ page are as before.
 
 Change the paintings or the order: edit FLOW below, then run (from the site folder):
     uv run --with pillow python3 -I tools/sky_build.py .
-It rewrites assets/sky/*, assets/css/sky.css and the marked sky block in each page. Safe to re-run."""
+It rewrites assets/sky/*, assets/css/sky.css and the marked sky block in each page. Safe to re-run.
+Then run: node tools/squeeze.mjs"""
 import sys, os, re, json, random
 from PIL import Image
 
@@ -224,13 +225,6 @@ css = ['/* sky.css · the one-flow sky (written by tools/sky_build.py; edit the 
        '.sky__in img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }',
        '.sky__p0 { top: 0; height: calc(var(--sky-scr) + var(--sky-f)); background-repeat: no-repeat; background-size: 100% 100%, cover; background-position: 0 0, 50% 50%; }',
        '.sky__veil { top: var(--sky-scr); height: calc(100% - var(--sky-scr)); -webkit-mask-image: linear-gradient(transparent, #000 var(--sky-f)); mask-image: linear-gradient(transparent, #000 var(--sky-f)); }',
-       # the sections give their own ground to the sky; the Home hero keeps its own (the opening rule)
-       'html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero) { background: none !important; box-shadow: none !important; }',
-       'html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero)::before, html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero)::after { background-image: none !important; opacity: 0 !important; }',
-       'html.has-sky .home-hero::after { background-image: none !important; opacity: 0 !important; }',
-       # and site.js reads these to fetch each section's old painting: empty them so nothing unused is downloaded
-       'html.has-sky main :is(.bg-1, .bg-2, .bg-3, .bg-4):not(.home-hero) { --img: none !important; --t-in: none !important; --t-out: none !important; --tile: none !important; }',
-       'html.has-sky .home-hero { --t-out: none !important; }',
        # the opening fills the whole first screen; its last stretch (below the fold) melts into a copy of its own ground
        'html.has-sky .home-hero { --band: var(--sky-f); min-height: calc(100vh + var(--sky-f)); min-height: calc(var(--sky-scr) + var(--sky-f));',
        '  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--sky-f)), transparent); }',
@@ -419,7 +413,7 @@ HOME_JS = ("<script>(function(){var h=document.documentElement,w=window;try{if((
            "w.addEventListener('scroll',g,{passive:true});w.addEventListener('resize',g);w.addEventListener('load',g);f();}catch(x){}})();</script>" % BP)
 HOME_BLOCK = sky_block(home_parts).replace('<div class="sky__veil"></div>', '<div class="sky__hm">' + ''.join(hm_pic(i, c) for i, (a, h, c) in enumerate(home_tiles)) + '</div><div class="sky__veil"></div>').replace('<!-- sky:end -->', HOME_JS + '<!-- sky:end -->')
 assert 'sky__hm' in HOME_BLOCK and 'sky-js' in HOME_BLOCK
-LINK = '<link rel="stylesheet" href="assets/css/sky.css?v=%s">'
+LINK = '<link rel="stylesheet" href="assets/min/sky.css?v=%s">'
 def own_block(p):
     out = ['<div class="sky__p0"></div>']
     for k in ('m', 'd'):
@@ -444,7 +438,7 @@ for p in PAGES:
     s = re.sub(r'(<link rel="preload" as="image" href="assets/vinay-brand-assets/)bg-01-dark-primary-(desktop|mobile)(?:-tile)?(?:-q55)?\.webp"',
                lambda m: m.group(1) + ((FLOW['d'] if m.group(2) == 'desktop' else FLOW['m'])[0][0] + '"'), s)
     s = re.sub(r'<link rel="stylesheet" href="assets/css/sky\.css[^"]*">\n?', '', s)
-    s = re.sub(r'(<link rel="stylesheet" href="assets/css/site\.css[^"]*">)', lambda m: m.group(1) + '\n' + LINK % ver, s, count=1)
+    s = re.sub(r'(<link rel="stylesheet" href="assets/min/site\.css[^"]*">)', lambda m: m.group(1) + '\n' + LINK % ver, s, count=1)
     s = re.sub(r'<html([^>]*)>', lambda m: m.group(0) if 'has-sky' in m.group(0) else (
         re.sub(r'class="', 'class="has-sky ', m.group(0), count=1) if 'class="' in m.group(0) else '<html class="has-sky"' + m.group(1) + '>'), s, count=1)
     name = p[:-5]

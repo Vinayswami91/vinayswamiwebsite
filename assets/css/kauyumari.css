@@ -1,10 +1,4 @@
-/* Moved out of site.css 2026-11-27, rules unchanged. Loaded by site.js only
-   when its KAUYUMARI switch is on (paused by Vinay 2026-10-15). */
-
-/* ==========================================================================
-   Kauyumari (kauyumari.js): a hidden doorway in the hero sigil.
-   Only the drawn sigil responds; hovering wakes its glow a little.
-   ========================================================================== */
+/* Kauyumari (kauyumari.js). */
 .home-hero__sigil { transition: filter var(--motion-text) var(--ease); }
 .hero-sigil-wrap.is-awake .home-hero__sigil {
   filter: brightness(1.12) drop-shadow(0 0 9px rgba(93,184,240,.56)) drop-shadow(0 0 24px rgba(42,145,220,.30));
@@ -24,8 +18,7 @@ html.kauyumari-open, html.kauyumari-open body { overflow: hidden; }
 .kauyumari__veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #0a1430 0%, #050a1a 60%, #02040c 100%); opacity: 0; }
 .kauyumari__art { position: absolute; inset: 0; opacity: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform, opacity; cursor: pointer; }
 .kauyumari__img { display: block; width: 100%; height: 100%; }
-/* The artwork is never stretched: cover where the screen's shape is close to
-   the image's (cropping away from the stag), contain where it is not. */
+/* The artwork is never stretched. */
 .kauyumari__img { object-fit: cover; object-position: 72% 35%; user-select: none; -webkit-user-drag: none; }
 .kauyumari__img { transition: opacity var(--motion-image) var(--ease-image); }
 .kauyumari__img.is-waiting { opacity: 0; }

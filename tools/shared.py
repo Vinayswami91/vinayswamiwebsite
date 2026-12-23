@@ -7,8 +7,7 @@ Usage (from the site root):
 
 Edit shared/content.json, run --fix. Spots are marked in the pages:
     <!--shared:NAME--> ... <!--/shared:NAME-->
-Names: face-full (approach.html), face-section (index.html), shadow-panel (no page since 22 Dec 2026),
-       shadow-tagline (index.html), llms-shadow (llms.txt: the "Shadow Work (...)" words in brackets, no marker).
+Names: face-full (approach.html), face-section (index.html), shadow-tagline (index.html).
 Nothing outside a marker is touched. Fails if the Shadow Work wording says "you"."""
 import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -52,36 +51,19 @@ def face_section():
     </nav>
   </div>'''
 
-def shadow_panel():
-    return f'''        <p class="pathway__lead">{S["lead"]}</p>
-        <p class="pathway__body">{S["body"]}</p>'''
-
 def shadow_tagline():
     return S["tagline"]
 
-def llms():
-    return f'Shadow Work ({S["llms"]})'
-
 SPOTS = [('face-full', 'approach.html', face_full), ('face-section', 'index.html', face_section),
-         ('shadow-tagline', 'index.html', shadow_tagline),
-         ('llms-shadow', 'llms.txt', llms)]
-
-WAITING = set()
+         ('shadow-tagline', 'index.html', shadow_tagline)]
 
 def run(fix):
     bad = []
     for name, page, fn in SPOTS:
         p = ROOT / page; t = p.read_text(encoding='utf-8')
-        if page == 'llms.txt':
-            rx = re.compile(r'Shadow Work \([^)]*\)')
-            if not rx.search(t): bad.append(f'{page}: shadow line not found'); continue
-            new = rx.sub(lambda m: fn(), t, 1)
-        else:
-            rx = re.compile(r'(<!--shared:%s-->\n?)(.*?)(\n?<!--/shared:%s-->)' % (name, name), re.S)
-            if not rx.search(t):
-                if name not in WAITING: bad.append(f'{page}: no marker {name}')
-                continue
-            new = rx.sub(lambda m: m.group(1) + fn() + m.group(3), t, 1)
+        rx = re.compile(r'(<!--shared:%s-->\n?)(.*?)(\n?<!--/shared:%s-->)' % (name, name), re.S)
+        if not rx.search(t): bad.append(f'{page}: no marker {name}'); continue
+        new = rx.sub(lambda m: m.group(1) + fn() + m.group(3), t, 1)
         if new != t:
             if fix: p.write_text(new, encoding='utf-8'); print('rewrote', name, 'in', page)
             else: bad.append(f'{page}: {name} differs from shared/content.json')

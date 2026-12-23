@@ -1,29 +1,14 @@
-/* =========================================================================
-   Vinay Swaminathan: the Kauyumari doorway (moved out of site.js 2026-11-27,
-   code unchanged). PAUSED by Vinay 2026-10-15. This file and kauyumari.css
-   load only when KAUYUMARI is set to true in site.js (section 2, after the
-   sigil flight); while it is false no visitor downloads either file.
-
-   A hidden doorway. While the sigil rests in the hero, its drawn shape (not
-   the box around it: an alpha map of the image) wakes on hover and opens a
-   full-screen artwork of Kauyumari on click or tap. Opening blooms the
-   sigil's glow over the page and lets the artwork surface through it;
-   closing gathers it back into the sigil and leaves the page exactly as it
-   was. Music starts silent: only the visitor's own move of the volume
-   control lets it be heard.
-   ========================================================================= */
 (function () {
   'use strict';
-  var k = window.__kauyumari;                      // handed over by site.js
+  var k = window.__kauyumari;
   if (!k) return;
   var root = k.root, reduce = k.reduce, heroSig = k.heroSig, sigWrap = k.sigWrap,
       onScroll = k.onScroll, onResize = k.onResize;
   var ART = 'assets/kauyumari/';
-  // Music: put the licensed track at assets/audio/ and set its path here,
-  // e.g. 'assets/audio/kauyumari.mp3'. While empty, no volume control shows.
+  /* Music. */
   var AUDIO_SRC = '';
   var mapW = 180, mapH = 0, alpha = null;
-  (function () {                                   // alpha map of the sigil, for an exact hit area
+  (function () {
     var im = new Image();
     im.onload = function () {
       try {
@@ -34,13 +19,13 @@
         for (var i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3];
       } catch (err) { alpha = null; }
     };
-    im.src = 'assets/images/sigil-720.png?v=202611292200';
+    im.src = 'assets/images/sigil-720.webp';
   })();
   var onSigil = function (cx, cy, touch) {
     var r = heroSig.getBoundingClientRect();
     var fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
     if (fx < 0 || fy < 0 || fx > 1 || fy > 1) return false;
-    if (!alpha) return Math.pow(fx - .5, 2) + Math.pow(fy - .5, 2) < .1;   // map not ready: the core of the sigil
+    if (!alpha) return Math.pow(fx - .5, 2) + Math.pow(fy - .5, 2) < .1;
     var px = Math.round(fx * (mapW - 1)), py = Math.round(fy * (mapH - 1)), rad = touch ? 6 : 2;
     for (var dy = -rad; dy <= rad; dy++) for (var dx = -rad; dx <= rad; dx++) {
       if (dx * dx + dy * dy > rad * rad) continue;
@@ -50,16 +35,15 @@
     return false;
   };
   var navToggle = document.getElementById('nav-toggle');
-  var resting = function () {                      // the sigil is in the hero, settled and visible
+  var resting = function () {
     return !k.busy() && window.scrollY <= 2 &&
       +window.getComputedStyle(sigWrap).opacity > .9 && heroSig.style.opacity !== '0' &&
       !root.classList.contains('contact-open') && !(navToggle && navToggle.getAttribute('aria-expanded') === 'true');
   };
 
-  // The overlay, built once on first use.
+  /* The overlay, built once on first use. */
   var box = null, art, img, veil, bloom, closeBtn, volWrap, range, audio, state = 'closed', closeAsked = false, pushed = false, scrollY0 = 0, opener = null, live = [], prevRestore = null;
-  // The Back-button entry must never move the page: browsers restore the scroll they
-  // last saved for an entry, which can lag behind a recent scroll back to the top.
+  /* The Back-button entry must never move the page. */
   var holdScroll = function () { if (window.scrollY !== scrollY0) window.scrollTo(0, scrollY0); };
   var manualRestore = function (on) {
     try {
@@ -67,11 +51,7 @@
       else if (prevRestore !== null) { history.scrollRestoration = prevRestore; prevRestore = null; }
     } catch (err) {}
   };
-  // One artwork file per visitor: portrait or landscape by the screen's shape;
-  // WebP where the browser decodes it (JPEG otherwise); a smaller 'lite' WebP
-  // on slow connections or with data saver on; the 2880px landscape only for
-  // wide high-density screens. The artwork loads only on intent (hover, focus,
-  // touch on the sigil), never with the page.
+  /* One artwork file per visitor. */
   var portrait = function () { return window.matchMedia('(max-aspect-ratio: 1/1)').matches; };
   var webp = false;
   (function () { var t = new Image(); t.onload = function () { webp = t.width > 0; }; t.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'; })();
@@ -89,7 +69,7 @@
   var preload = function () { var u = artSrc(); if (preloaded[u]) return preloaded[u]; var im = new Image(); im.decoding = 'async'; im.src = u; preloaded[u] = im.decode ? im.decode().catch(function () {}) : new Promise(function (ok) { im.onload = im.onerror = ok; }); return preloaded[u]; };
   var showArt = function () {
     var u = artSrc(); if (img.getAttribute('src') === u) return;
-    img.classList.add('is-waiting');                 // a late artwork fades in rather than popping
+    img.classList.add('is-waiting');
     img.onload = img.onerror = function () { img.classList.remove('is-waiting'); };
     img.src = u;
     if (img.complete && img.naturalWidth) img.classList.remove('is-waiting');
@@ -110,7 +90,7 @@
     veil = box.querySelector('.kauyumari__veil'); art = box.querySelector('.kauyumari__art'); img = box.querySelector('.kauyumari__img');
     bloom = box.querySelector('.kauyumari__bloom'); closeBtn = box.querySelector('.kauyumari__close');
     volWrap = box.querySelector('.kauyumari__volume'); range = box.querySelector('.kauyumari__range'); audio = box.querySelector('audio');
-    // Any tap on the artwork returns; the controls never do.
+    /* Any tap on the artwork returns; the controls never do. */
     box.addEventListener('click', function (e) { if (e.target.closest('.kauyumari__volume')) return; close(); });
     box.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
@@ -122,13 +102,12 @@
     });
     box.addEventListener('touchmove', function (e) { if (!e.target.closest('.kauyumari__volume')) e.preventDefault(); }, { passive: false });
     box.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
-    // Turning a phone or resizing across portrait/landscape swaps to the matching artwork.
+    /* Turning a phone or resizing across portrait/landscape swaps to the matching artwork. */
     onResize(function () { if (state !== 'closed') showArt(); });
     wireAudio();
   };
 
-  // Audio: native <audio> through a Web Audio gain (iOS ignores element volume),
-  // silent until the visitor raises the control.
+  /* Audio. */
   var ctx = null, gain = null, wired = false, audioChecked = false, pauseTimer = null;
   var wireAudio = function () {
     var unlock = function () {
@@ -146,7 +125,7 @@
       range.style.setProperty('--fill', range.value + '%');
       unlock();
       if (v > 0) { clearTimeout(pauseTimer); if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } }
-      level(v * v, 260);                         // a gentle curve: low settings stay quiet
+      level(v * v, 260);
       if (v === 0) { clearTimeout(pauseTimer); pauseTimer = setTimeout(function () { if (+range.value === 0) audio.pause(); }, 320); }
     });
   };
@@ -174,13 +153,13 @@
     var r = heroSig.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height * .52, size: r.width };
   };
-  var reach = function (o) {                        // scale that lets the bloom cover the farthest corner
+  var reach = function (o) {
     var w = window.innerWidth, h = window.innerHeight;
     var far = Math.max(Math.hypot(o.x, o.y), Math.hypot(w - o.x, o.y), Math.hypot(o.x, h - o.y), Math.hypot(w - o.x, h - o.y));
     return far * 2.6 / 240;
   };
   var stop = function () { live.forEach(function (a) { a.cancel(); }); live = []; };
-  var hold = function () {                         // keep what is on screen while animations are swapped
+  var hold = function () {
     [art, veil, bloom].forEach(function (el) { var cs = window.getComputedStyle(el); el.style.opacity = cs.opacity; el.style.transform = cs.transform === 'none' ? '' : cs.transform; });
     stop();
   };
@@ -237,7 +216,6 @@
       ], { duration: 1500, easing: 'cubic-bezier(.25, .46, .45, .94)', fill: 'forwards' });
       live.push(a); a.onfinish = done;
     };
-    // The artwork is decoded before it is shown; never wait more than a beat.
     Promise.race([preload(), new Promise(function (ok) { setTimeout(ok, 1400); })]).then(function () {
       if (state === 'opening') go();
     });
@@ -272,7 +250,7 @@
       return;
     }
     var s0 = o.size / 240 * .7, s1 = reach(o);
-    live.push(art.animate([                        // a dissolve: no shrinking edge
+    live.push(art.animate([
       { opacity: 1 }, { opacity: 0, offset: .6 }, { opacity: 0 }
     ], { duration: 1300, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' }));
     live.push(bloom.animate([
@@ -283,7 +261,7 @@
     ], { duration: 1300, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }));
     var v = veil.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: .85 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' });
     live.push(v);
-    setTimeout(function () { sigWrap.classList.remove('is-entering'); }, 900);   // the sigil settles as the light returns to it
+    setTimeout(function () { sigWrap.classList.remove('is-entering'); }, 900);
     v.onfinish = finish;
   };
   var skipPop = false;
@@ -293,10 +271,10 @@
     if (state === 'open' || state === 'opening') { pushed = false; if (state === 'opening') closeAsked = true; else close(true); }
   });
 
-  // The sigil itself: hover wakes it, a click or tap on its drawn shape opens.
+  /* The sigil itself: hover wakes it, a click or tap on its drawn shape opens. */
   var lastType = 'mouse';
   var setAwake = function (on) {
-    if (on && heroSig.style.transition) heroSig.style.transition = '';   // the flight leaves 'none' behind; the glow eases again at rest
+    if (on && heroSig.style.transition) heroSig.style.transition = '';
     sigWrap.classList.toggle('is-awake', !!on);
   };
   heroSig.addEventListener('pointermove', function (e) {
@@ -311,7 +289,7 @@
     if (!onSigil(e.clientX, e.clientY, type !== 'mouse')) return;
     open();
   });
-  // Keyboard: the sigil is a quiet button.
+  /* Keyboard: the sigil is a quiet button. */
   heroSig.setAttribute('tabindex', '0');
   heroSig.setAttribute('role', 'button');
   heroSig.setAttribute('aria-label', 'Kauyumari');

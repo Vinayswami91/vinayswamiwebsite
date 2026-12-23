@@ -1,223 +1,132 @@
-# vinayswaminathan.com — v3 (elevated build)
+# vinayswaminathan.com
 
-Static site. No framework, no bundler, no npm, no database.
+A static site: HTML, CSS and JavaScript. No framework, no build step, no database.
 
-- **Live host: Hostinger (LiteSpeed).** It publishes the whole of branch `main`
-  of this repo into the web root about 20 seconds after a push, so every
-  tracked file is public at `vinayswaminathan.com/<path>`.
-- **GitHub Pages** was switched off for this repo on 13 Dec 2026 (the domain
-  points at Hostinger, so it served nobody). `CNAME` and `.nojekyll` are left
-  as they are.
-- **Moved out, 13 Dec 2026:** 43 unused files (leftover sky pictures, old
-  brand-asset art, icon originals) no longer sit in this repo. Where each one
-  is kept is listed in `MOVED.md`, in Vinay's workspace outside this repo
-  (`websites/vinayswaminathan/assets/Site files moved out 2026-12-13/`); each
-  also stays in this repo's history at commit 9587024.
-- **Moved out, 13 Dec 2026 (SITE-OPT-3):** 177 more files no page used: 39 old
-  painted section transitions and repeating background tiles (the sky draws
-  every page but 404, and the rules in `assets/css/site.css` that named them
-  are gone), 114 WebP copies of sky pictures and 24 small sizes of first-screen
-  sky pieces. `tools/sky_build.py` no longer writes them: sky pictures are AVIF
-  with a JPEG fallback. Same `MOVED.md`; each also stays in this repo's history
-  at commit eb72fdc.
+**Live host: Hostinger (LiteSpeed).** It publishes the whole of branch `main` into the web root about 20 seconds
+after a push. Browsers may keep pictures, CSS and JavaScript for 7 days (see "After changing a file").
 
-    Thirteen pages. Eight are in the sitemap:
-    index.html          Arrival, Why welcome?, 1:1 Offerings, Group Offerings,
-                        Meet Vinay, How to start
-    approach.html       The approach + FACE (Focus · Admit · Connect · Embody)
-    offerings.html      1:1 offerings — anchors #body #mind #emotion #action #breath
-    groupwork.html      Group Offerings
-    about.html          About Vinay
-    training.html       Training & background
-    alignment.html      Alignment Call request (form)
+## What is here
+
+    In the sitemap
+    index.html          Home
+    approach.html       How I Work, with the Wheel of Life and FACE
+    offerings.html      One to one: anchors #body #breath #emotion #mind #action
+    groupwork.html      Groups, with the upcoming sessions list
+    about.html          Story
+    training.html       Training & Background
+    alignment.html      Request an Alignment Call (form)
     privacy.html        Privacy & Scope
-    Five are noindex (reached by link only):
+    Reached by link only (noindex)
     start.html          Start Here
     connect.html        Say hello (form)
-    collaborate.html    Collaboration enquiry (form)
-    group-interest.html Group Experience interest (form)
-    404.html            Page not found (absolute /assets paths)
-    .htaccess           Two lines for the host: a wrong address shows 404.html with a real 404 status; .avif sky pictures are sent as pictures
+    collaborate.html    Collaborate (form)
+    group-interest.html Express interest (form)
+    404.html            Page not found (its paths start with / so it works at any address)
 
-    assets/css/site.css  One stylesheet
-    assets/js/site.js    One script
-    assets/css/kauyumari.css, assets/js/kauyumari.js
-                         The Kauyumari doorway in the hero sigil, paused since
-                         2026-10-15; loaded only when KAUYUMARI is true in site.js
-    assets/fonts/        EB Garamond and Gillius ADF No2 (WOFF2, served);
-                         the Gillius .otf files stay for the content tools
-    assets/images/       Sigil + photography (web JPGs; full-size originals are
-                         kept locally in assets/images/originals/, git-ignored)
-    CNAME · .nojekyll    GitHub Pages / custom-domain config
+    llms.txt · robots.txt · sitemap.xml    What AI assistants and search engines read
+    .htaccess           The host's rules: the 404 page, one address per page, working files kept private, picture types
 
-## Design system
+    assets/css/site.css       Everything on every page
+    assets/css/sky.css        The sky behind every page (written by tools/sky_build.py: edit the script)
+    assets/css/whole.css      Home: The whole person
+    assets/css/face-compact.css   FACE on How I Work
+    assets/js/site.js         Menu, backgrounds, reveals, the deer's flight, accordions, forms
+    assets/js/beacon.js       Home opening and the gold and blue lights at rest
+    assets/js/whole.js        Home: The whole person
+    assets/css/kauyumari.css, assets/js/kauyumari.js, assets/kauyumari/
+                              A hidden doorway in the hero sigil, paused by Vinay on 15 Oct 2026.
+                              Set KAUYUMARI to true in site.js to turn it on.
+    assets/images/social-card.jpg   The picture shown when a page is shared (1200 x 630)
+    assets/video/             The Home opening's clip; the drawn opening is its backup on slow connections
+    assets/fonts/             EB Garamond and Gillius ADF No2. The .woff2 files are served;
+                              the .otf files stay for the content tools
+    assets/vinay-brand-assets/  Paintings. Some are used only by the content tools
 
-Deep navy ground, warm off-white text, two lights: the sigil's blue and brass.
-Never flat black, never a cold white. Values live in the first `:root` of
-`assets/css/site.css`; this list mirrors it (28 Nov 2026).
+    shared/content.json + tools/shared.py   Words and links that repeat on every page
+    tools/sections.py         Keeps the section menus in step with the pages (SECTIONS.md)
+    tools/check_llms.py       Checks llms.txt against the pages
+    tools/sky_build.py        Draws the skies
+    tools/squeeze.mjs         Makes the small code files the pages load
+    tools/sigil_sizes.py, cut_sigil.py, mk-flow-maps.mjs, mk-sigil-lines.mjs   Make the sigil's pictures
 
-    ink-1 #0E1428 · ink-2 #151C34 · ink-3 #1B2448     (grounds: page, band, raised)
-    text #F7F6F2 · muted #BAC3D8                        (one muted tone for running text)
-    accent / emphasis-blue #5DB8F0                      (the sigil's cyan; retuned on light fields)
-    accent-brass #C8A15A · line = brass at .22 · line-strong = brass at .7
-    warn #E0955C
-    glow: --glow-gold 219,192,117 · --glow-blue 93,184,240 (GLOW-SYSTEM.md)
+Kept outside this repo, in `websites/vinayswaminathan/assets/`: files no page used (`Site files moved out 2026-12-13`
+and `2026-12-23`, each with a `MOVED.md`), and the code with all its history notes
+(`Site code with all notes 2026-12-23`).
 
-Every repeated colour is written once as an `r,g,b` channel token and used as
-`rgba(var(--x), a)`: `--brass-rgb`, `--ink-rgb`, `--text-rgb`, `--muted-rgb`,
-`--night-rgb`, `--ground-rgb`, `--deep-blue-rgb`, `--glow-gold`, `--glow-blue`.
-Never swap a raw sigil blue for `var(--accent)`: `--accent` is retuned per field.
+## After changing a file
 
-All body text clears WCAG AA (7:1+) on every band; the accent clears AA as a
-link colour on every band.
+Changed CSS or JavaScript? Edit the readable file in `assets/css/` or `assets/js/`, then run this. It makes the small
+copies the pages load (`assets/min/`, never edit those) and renews their links, so returning visitors get the new ones:
 
-EB Garamond for ceremonial/display type — hero, page and section titles, the
-header name, the footer line. Gillius ADF No2 for body and UI (Regular 400,
-Bold 600, Italic 400 — the condensed and bold-italic files are present but not
-loaded). Both are self-hosted as WOFF2 from `assets/fonts/` (no Google Fonts
-request since 2026-11-27); EB Garamond's Latin file and Gillius Regular are
-preloaded on every page.
+    node tools/squeeze.mjs
 
-Type tiers `--t-hero`, `--t-display`, `--t-heading`, `--t-lede`, `--t-body`,
-`--t-small` (`--t-subtitle` and `--t-sub` are aliases of heading and lede); spacing tokens `--s-1`…`--s-5` and `--section-y`. Hierarchy comes
-from scale, space and typeface contrast, not weight.
+Changed a picture under the same name? Give it a new `?v=` where it is used.
 
-Progressive disclosure uses one native `<details class="accordion">` pattern.
-`site.js` animates open/close (height, opacity, 4px settle; reverses mid-way;
-skipped under reduced motion); without JS the native toggle still works. A hash
-link to an element inside a closed accordion opens it.
+Then check:
 
-Motion uses one ease-out curve (`--ease`) and four durations (`--motion-fast`
-222ms, `--motion-base` 333ms, `--motion-text` 555ms, `--motion-image` 777ms);
-the glows breathe on `--glow-idle` 5.5s (half the deer's 11 s breath) with
-`--glow-curve`, and fade in `--glow-fade` 380ms. Reveals are one block per
-section (`--rv-rise` 8px over `--rv-time` 380ms). The mobile menu fades/unclips rather than toggling
-`display`, so closing animates too.
-Anchor offset is a single rule: `[id] { scroll-margin-top: … }` driven by
-`--header-h` (+ `--subnav-h` on the Approach page).
+    python3 tools/shared.py      # repeated words and links still match
+    python3 tools/sections.py    # section menus still match
+    python3 tools/check_llms.py  # llms.txt still matches
 
-Backgrounds are painted textures under a navy veil, one per field (see
-`SECTIONS.md`). The sigil is neon artwork on transparency — it already glows,
-so it gets only a soft blue pool (`.hero-sigil-wrap::before`) to seat it.
+Changed the Home opening or its background? The rule and its check are in the project's `CLAUDE.md`.
 
-**Deer rise 4C (28 Nov 2026).** On the homepage the hero deer rises into the
-header on scroll and comes home at the very top (`site.js`, "Homepage: deer
-rise 4C"; `site.css`, `.deer-flight` and the `html.d4c` rules). One progress
-value drives everything; a turn mid-flight plans a new leg from the deer's
-current place and speed, so fast swipes never snap. The study and its
-reasoning: `refinements/2026-11-27-deer-rise/README.md` (study `?s=7`).
-Stress test on the real page: `refinements/2026-11-27-combined/stress-4c-site.mjs`
-(39 cases; Chromium and WebKit, desktop and phone).
+## Design
 
-## Two architectural rules
+Deep navy ground, warm off-white text, two lights: the sigil's blue and brass. Never flat black, never a cold white.
+The values live in the first `:root` of `assets/css/site.css`.
 
-**Fail open.** CSS only hides content for motion once JavaScript has
-confirmed the reveal engine is live (`html.motion-ready`). A 4s safety net
-reveals everything regardless. With JS off, every page shows all of its
-content; accordions remain native and openable, and the mobile menu sits in
-the header flow.
+    ink-1 #0E1428 · ink-2 #151C34 · ink-3 #1B2448    grounds: page, band, raised
+    text #F7F6F2 · muted #BAC3D8
+    accent #5DB8F0 (the sigil's blue; lighter on .bg-2 and .bg-4) · accent-brass #C8A15A
+    line = brass at .22 · line-strong = brass at .7 · warn #E0955C
 
-## Accessibility
+- A colour used at several strengths has an `r,g,b` token: `rgba(var(--brass-rgb), .22)`.
+- EB Garamond: hero, page and section titles, the header name, the footer line, `.insight` lines.
+  Gillius ADF No2: body and interface.
+- Sizes `--t-hero` to `--t-small`; spaces `--s-1` to `--s-5` and `--section-y`.
+- Motion: `--ease`, with `--motion-fast` 222 ms, `--motion-base` 333 ms, `--motion-text` 555 ms, `--motion-image` 777 ms.
+  Sections reveal as one block (`--rv-rise` 8 px over `--rv-time` 380 ms). The lights follow `GLOW-SYSTEM.md`.
+- Every page stands on one continuous sky (`sky.css`). The Home opening and the page-not-found page carry their own painting.
 
-- `prefers-reduced-motion: reduce` removes transforms, opacity choreography
-  and smooth scrolling; all animated content is legible without animation.
-- FACE (Approach) is a tab selector built by `site.js` (real buttons, roving
-  tabindex, Arrow/Home/End, `aria-selected`); without JS all four steps stay
-  stacked and readable.
-- Interior pages (Approach, 1:1 Offerings, Group Offerings, About, Training)
-  share one section nav (`.subnav`) and one scroll-spy in `site.js`. From
-  1100px it is a slim fixed index in the left gutter (the content column
-  stays centred, inset equally to clear it); below that it is a horizontal bar under the header
-  (50px + border = `--subnav-h`). Anchors land below the sticky bars.
-- Emphasis: Gillius for explanation, EB Garamond (`.insight`) only for
-  complete distilled sentences; `.scan-mark` is the single site-wide
-  highlight (semibold over a translucent accent wash) for scanning phrases.
-- Gillius ADF maps "oe" to "œ" through its required-ligature table; `body`
-  sets `font-feature-settings: "rlig" 0` so "does" never reads "dœs".
-- Mobile nav traps nothing, closes on Escape, returns focus to the toggle.
-- All body text clears WCAG AA comfortably (7:1+ on every band); the royal-blue
-  accent clears AA as a link colour on every band. Audited across the first seven pages.
+**The deer.** On Home the hero deer rises into the header on scroll and comes home at the top (`site.js`, "Homepage: deer
+rise 4C"; `site.css`, `.deer-flight` and `html.d4c`). One progress value drives everything. A turn mid-flight plans a new
+leg from the deer's current place and speed, so fast swipes never snap.
 
-## Two CSS traps worth remembering
+## Rules to keep
 
-1. `overflow: hidden` on any ancestor disables every `position: sticky`
-   below it. `body` uses `overflow-x: clip` for this reason.
-2. A base rule declared *after* its own media query silently overrides the
-   sticky inside it. Declare base rules first.
+1. **Fail open.** CSS hides content for motion only once JavaScript is ready (`html.motion-ready`), and a 4 s safety net
+   shows everything regardless. With JavaScript off, every page shows all its content, accordions open and forms send.
+2. **Reduced motion.** `prefers-reduced-motion: reduce` removes movement; nothing is lost.
+3. `overflow: hidden` on an ancestor stops `position: sticky` below it, so `body` uses `overflow-x: clip`.
+4. A base rule written after its own media query silently wins over it. Base rules first.
+5. Gillius turns "oe" into "œ"; `body` sets `font-feature-settings: "rlig" 0` so "does" reads as "does".
 
-## Contact pathways and Web3Forms
+Accordions are native `<details class="accordion">`; a link to something inside a closed one opens it. FACE is a tab
+selector with arrow keys; without JavaScript its four steps stay stacked. Longer pages share one section menu (`.subnav`):
+a list in the left margin from 1100 px, a bar under the header below that.
 
-Three forms, one per relationship, all delivered by [Web3Forms](https://web3forms.com)
-(no backend) to the same inbox:
+## Forms
 
-| Page | Form | Email subject |
-| --- | --- | --- |
-| `alignment.html` | Alignment Call (1:1) | New Alignment Call Request - vinayswaminathan.com |
-| `group-interest.html` | Group Experience interest | New Group Experience Interest - vinayswaminathan.com |
-| `collaborate.html` | Collaboration enquiry | New Collaboration Enquiry - vinayswaminathan.com |
+Four forms, sent by [Web3Forms](https://web3forms.com) to one inbox. The receiving address is set in the Web3Forms
+dashboard, never here; the `access_key` in each form is a public key.
 
-- The access key is the hidden `access_key` field in each form. The recipient
-  address is bound to that key in the Web3Forms dashboard and never appears in
-  this repo. Changing the inbox means changing it there.
-- `site.js` (section 4b) handles every `form[data-web3]`: native validation,
-  the `botcheck` honeypot, "Sending…", then a POST. The thank-you panel shows
-  only when Web3Forms answers with HTTP OK **and** `success: true`; anything
-  else restores the button, keeps what was typed and shows the error.
-- The Alignment Call asks which weekdays usually work (several allowed, at
-  least one) and a preferred time in India time; no dates are generated.
-  Ticked boxes in a `fieldset[data-join="Label"]` are sent as one readable
-  line, e.g. `Preferred days: Monday, Wednesday, Saturday`.
-- Without JavaScript the form posts normally and Web3Forms shows its own
-  confirmation page.
-- `group-interest.html?experience=<key>&event=YYYY-MM-DD` preselects the
-  experience (keys: `breath-of-becoming`, `conscious-dance`,
-  `listening-temples`, `open`) and sends the session date with the enquiry.
-  Visited directly, the form starts unselected.
+| Page | Email subject |
+| --- | --- |
+| `alignment.html` | New Alignment Call Request - vinayswaminathan.com |
+| `group-interest.html` | New Group Experience Interest - vinayswaminathan.com |
+| `collaborate.html` | New Collaboration Enquiry - vinayswaminathan.com |
+| `connect.html` | New Message (Say hello) - vinayswaminathan.com |
 
-**Upcoming group sessions** are a hand-edited list in `groupwork.html`
-(`<ul class="sessions">`); a commented template sits just above it. With no
-items, the Upcoming Sessions section and its index link stay hidden.
+- `site.js` handles every `form[data-web3]`: checks, the `botcheck` trap for bots, "Sending…", then the POST. The thank-you
+  shows only when Web3Forms answers OK **and** `success: true`; otherwise what was typed stays and the error shows.
+- Ticked boxes in a `fieldset[data-join="Label"]` arrive as one line: `Preferred days: Monday, Wednesday`.
+- `group-interest.html?experience=<key>&event=YYYY-MM-DD` preselects the experience (`breath-of-becoming`,
+  `conscious-dance`, `listening-temples`, `open`) and sends the date.
 
-## Still to do before public launch
+**Upcoming sessions** are a list edited by hand in `groupwork.html` (`<ul class="sessions">`, template just above it).
+With no items, the section and its menu link stay hidden.
 
-- Have the `privacy.html` wording reviewed.
-- A purpose-made 1200×630 `social-card.jpg` and the matching `og:image` tags.
+## Photographs
 
-## Cache-busting
-
-Pages link `assets/css/site.css?v=…`, `assets/js/site.js?v=…` and `assets/js/beacon.js?v=…`. The live
-host (Hostinger, LiteSpeed) lets browsers keep assets for 7 days, so bump the `v` value in every page
-whenever CSS or JS changes, or visitors may keep the old file:
-
-    V=$(date +%Y%m%d%H%M); sed -i '' -E "s#(site\.(css|js)|beacon\.js)(\?v=[0-9]+)?\"#\1?v=$V\"#" *.html
-
-## Photography
-
-Two treatments, both keeping each photo's natural shape (nothing is cropped
-or forced into one ratio). Each figure carries its ratio as `--ar` so space is
-reserved before the image loads.
-
-- **Editorial** (`.editorial` inside an `.editorial-host` size container):
-  homepage portrait, 1:1 Healing simplified, About. Two columns once the
-  container is 800px+ (so the desktop section index is accounted for); the
-  edge facing the text fades into the navy via `mask-image`. Stacked, the
-  DOM order is always text then photo, capped at 640px and 78vh.
-- **Archive strips** (`.archive[data-archive]`): four horizontal strips on
-  the Training page, one under each section: Certified Qualifications
-  (`certified`), Extensive Practice & Study (`study`), Personal
-  Transformation (`personal`) and Ongoing Practice (`ongoing`, the
-  Stillness, Breath & Movement photos). Native scroll with snap: swipe, mouse-drag, or tap the
-  arrows to glide to the next photo; a counter shows the position. Each strip
-  sets its own photo height for the photos it holds (Stillness is the
-  largest); within a strip every photo shares that height at its natural
-  width, never cropped or stretched. Phones: one photo at a time, edge to
-  edge. No autoplay, no looping.
-  Image URLs in `training.html` carry `?v=2`; bump it if you ever replace a
-  photo under an existing file name, so browsers fetch the new one.
-
-  **Adding photos:** name them `training-<series>-<NN>.jpg` and drop them in
-  `assets/images/`, numbering on from the last one with no gaps, e.g.
-  `training-certified-05.jpg`, `training-study-02.jpg`,
-  `training-personal-06.jpg`. They appear in the right strip automatically
-  (no caption). For a caption and proper alt text, add a `<figure>` for the
-  file to that strip in `training.html`, like the existing ones.
+`.editorial` inside an `.editorial-host`: text then photo when stacked, two columns from 800 px of container width.
+Each figure carries its shape as `--ar`, so its space is held before it loads.

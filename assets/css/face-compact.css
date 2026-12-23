@@ -1,7 +1,4 @@
-/* Home FACE, "the big word" (Vinay picked C, 12 Dec 2026): the same component as Approach
-   (.face, data-face, site.js section 6); the four letters are the picture, the open step sits beside them.
-   His notes, 12 Dec: no box around a chosen letter; the letters in the site's own gold and blue, at full
-   strength like every gold and blue word; one underline that slides from letter to letter. */
+/* Home FACE, "the big word". */
 .face--word .face__hint, .face--word .face__tip, .face--word .face__line { display:none; }
 .face.face--word.is-js .face__layout { display:grid; grid-template-columns:auto minmax(0,1fr); gap:64px; align-items:center; justify-items:start; margin-top:0; }
 
@@ -11,20 +8,12 @@
 .face--word .face__rail::before { content:none; }
 .face.face--word .face__btn, .face.face--word .face__btn:hover, .face.face--word .face__btn:not([aria-expanded="true"]):hover, .face.face--word .face__btn[aria-expanded="true"] {
   width:auto; height:auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
-.face.face--word .face__btn { font-size:inherit; line-height:.86; text-align:center; -webkit-tap-highlight-color:transparent; transition:none; }
-/* iPhone Safari cuts a button's drawing at its own box, and the A's peak rises above a .86 line: the box is
-   made tall enough for the peak (line-height 1.12) and the extra is given back as negative margin, so every
-   letter stays exactly where it was (SITE-SWEEP-C, Vinay 13 Dec: "the top of the A in face is cut"). */
+.face.face--word .face__btn { font-size:inherit; text-align:center; -webkit-tap-highlight-color:transparent; transition:none; }
 .face.face--word .face__btn { line-height:1.12; margin-block:-.13em; overflow:visible; -webkit-appearance:none; appearance:none; }
-/* The A's peak (SITE-SWEEP-C round 3, Vinay 13 Dec: "the top of the letter A in FACE is still not fixed"): nothing
-   clips it any more; EB Garamond draws its capital A with a low flag and a small step up to the peak, which at
-   this size reads as a chipped top. A sliver in the letter's own colour fills that step, so the top is one clean
-   slanted point. Measured from the font's outline (em units, so it scales with the letter; baseline .914em down
-   the 1.12 line box). */
 .face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child { position:relative; }
 .face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child::after { content:""; position:absolute; left:.318em; top:.2263em; width:.058em; height:.058em;
   background:currentColor; clip-path:polygon(1.7% 89.7%, 98.3% 1.7%, 91.4% 74%, 20.7% 94.8%); pointer-events:none; }
-/* At this size the moving shine and breath wash the letters pale: here they stay the plain gold and blue of the site's words. */
+/* At this size the moving shine and breath wash the letters pale. */
 html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.face--word .face__btn > span[aria-hidden]:first-child {
   animation:none; background-image:none; -webkit-text-fill-color:currentColor; filter:none; text-shadow:none; }
 .face.face--word .face__btn:focus-visible { outline:2px solid var(--c); outline-offset:6px; border-radius:6px; }
@@ -36,19 +25,14 @@ html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.
 .face--word .face__rail:has(.face__btn:nth-child(3)[aria-expanded="true"])::after { transform:translateX(200%); }
 .face--word .face__rail:has(.face__btn:nth-child(4)[aria-expanded="true"])::after { transform:translateX(300%); color:var(--emphasis-blue); }
 @media (prefers-reduced-motion: reduce) { .face.face--word.is-js .face__rail::after { transition:none; } }
-@supports not selector(:has(*)) {   /* older browsers: a still underline under the open letter */
+@supports not selector(:has(*)) {
   .face.face--word.is-js .face__rail::after { content:none; }
   .face--word .face__btn[aria-expanded="true"]::after { content:""; position:absolute; left:21%; right:21%; bottom:calc(-18px + .13em); height:2px; background:var(--c); }
 }
 
-/* Spacing (SPACING-1, Vinay 13 Dec: "too much space above FACE, and below it where See the full approach sits"):
-   the lede to the letters is the one text-to-block gap (2 x --flow: no extra margin, and the rail is pulled up by
-   the empty line space above the capitals, .1em); the open step and the link keep the one --flow gap. The four
-   steps share one grid cell, so the block is as tall as the longest step: no reserved empty height under a
-   short one, and nothing below moves when a letter is chosen. */
 .face.face--word.is-js .face__panels { max-width:none; margin:0; align-self:center; display:grid; }
 .face.face--word.is-js .face__panel { grid-area:1 / 1; }
-.face.face--word.is-js .face__panel[hidden] { display:grid !important; visibility:hidden; }   /* beats the site-wide [hidden] rule, here only */
+.face.face--word.is-js .face__panel[hidden] { display:grid !important; visibility:hidden; }
 .face.face--word.is-js .face__panel { padding:6px 0 6px 44px; border:0; border-left:1px solid var(--line); border-radius:0; background:none; text-align:left; gap:12px; }
 .face--word .face__panel h3 { font-size:var(--t-heading); line-height:1.15; text-wrap:balance; }
 .face--word .face__panel p { font-size:var(--t-lede); color:var(--muted); margin:0; max-width:32rem; }

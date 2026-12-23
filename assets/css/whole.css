@@ -1,5 +1,4 @@
-/* Home, "Working with the whole person": the five areas as one wheel (WHOLE-PERSON, his yes 12 Dec 2026).
-   site.css tokens only. Script: assets/js/whole.js */
+/* Home, "Working with the whole person". */
 
 .wp-a { --size: 440px; --hl: var(--emphasis-blue); --hl-rgb: var(--glow-blue);
   display: grid; gap: var(--s-3); justify-items: center; align-items: center; margin-top: var(--s-1); }
@@ -8,24 +7,22 @@
 @supports (width: 1cqw) { .wp-wheel { --ic: 14.5cqw; } }
 .wp-web { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wp-web line, .wp-rim { fill: none; stroke-linecap: round; }
-.wp-rim { vector-effect: non-scaling-stroke; }   /* the lines scale with the wheel: see the Safari note further down */
+.wp-rim { vector-effect: non-scaling-stroke; }
 .wp-rim { stroke: rgba(var(--brass-rgb), .2); stroke-width: 1; }
 /* The resting web wears the same colours as the lit lines (whole.js), only quieter. */
-.wp-base line { stroke-opacity: .5; stroke-width: 1.25; transition: stroke-opacity var(--motion-base) var(--ease); }
-.wp-a[data-show="whole"] .wp-base line { stroke-opacity: .66; }   /* bright enough on a phone to read each line's two halves (Vinay 13 Dec 2026) */
+.wp-base line { stroke-opacity: .5; transition: stroke-opacity var(--motion-base) var(--ease); }
+.wp-a[data-show="whole"] .wp-base line { stroke-opacity: .66; }
 /* The glow of a lit line is an SVG blur of the line itself (filter #wp-glow in whole.js), so it carries both its colours. */
-.wp-lit line { stroke-width: 1.7; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+.wp-lit line { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
   transition: stroke-dashoffset var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease); }
 .wp-lit g.is-on line { stroke-dashoffset: 0; opacity: .85;
   transition: stroke-dashoffset var(--motion-image) var(--ease-calm), opacity var(--motion-fast) var(--ease); }
 
-/* The colour rule (whole.js): whichever part is shown (data-show: pressed, hovered, or the centre at rest)
-   is the source; every part its lines touch answers in its own colour, once the line has arrived. */
+/* The colour rule (whole.js). */
 .wp-a[data-show] .wp-node:not(.is-src) .wp-node__icon { box-shadow: 0 0 0 3px rgba(var(--hl-rgb), .07), 0 0 16px rgba(var(--hl-rgb), .3); transition-delay: 520ms; }
 .wp-a[data-show] .wp-node:not(.is-src) .wp-node__icon img { opacity: 1; transition-delay: 520ms; }
 .wp-a[data-show]:not([data-show="whole"]) .wp-centre { border-color: rgba(var(--brass-rgb), .8); box-shadow: 0 0 0 6px rgba(var(--glow-gold), .07), 0 0 32px rgba(var(--glow-gold), .26); transition-delay: 520ms; }
 
-/* The centre: his line, and the way back to the whole. */
 .wp-centre { position: absolute; left: 50%; top: 51.25%; width: 33%; aspect-ratio: 1; translate: -50% -50%;
   display: grid; place-content: center; text-align: center; gap: 0; padding: 0; margin: 0; cursor: pointer;
   border-radius: 50%; border: 1px solid rgba(var(--brass-rgb), .5);
@@ -48,7 +45,7 @@
 .wp-node--body    { --x: 50%;     --y: 16.25%; }
 .wp-node--breath  { --x: 83.275%; --y: 40.425%; }
 .wp-node--emotion { --x: 70.575%; --y: 79.575%; }
-.wp-node--action  { --x: 29.425%; --y: 79.575%; }   /* Action bottom left, Mind top left (Vinay 13 Dec 2026) */
+.wp-node--action  { --x: 29.425%; --y: 79.575%; }
 .wp-node--mind    { --x: 16.725%; --y: 40.425%; }
 .wp-node--body, .wp-node--emotion, .wp-node--action { --hl: var(--accent-brass); --hl-rgb: var(--glow-gold); }
 .wp-node__icon { display: block; width: var(--ic); height: var(--ic); border-radius: 50%; background: rgb(var(--ground-rgb));
@@ -63,7 +60,7 @@
 .wp-node:focus-visible { outline: 2px solid var(--hl); outline-offset: 5px; }
 
 .wp-panels { display: grid; align-items: start; width: 100%; max-width: 30rem; }
-html.js .wp-panels { transition: height var(--motion-image) var(--ease-calm); }   /* height set to the shown panel by whole.js */
+html.js .wp-panels { transition: height var(--motion-image) var(--ease-calm); }
 .wp-panel { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: var(--s-3) 0 0; border-top: 1px solid var(--line); --hl: var(--emphasis-blue); }
 .wp-panel--body, .wp-panel--emotion, .wp-panel--action, .wp-panel--whole { --hl: var(--accent-brass); }
 html.js .wp-panel { visibility: hidden; opacity: 0; transition: opacity var(--motion-fast) var(--ease), visibility 0s linear var(--motion-fast); }
@@ -88,23 +85,19 @@ html:not(.js) .wp-panel { grid-area: auto; margin-bottom: var(--s-3); }
   .wp-node.is-src .wp-node__icon { transform: none; }
 }
 
-/* Safari (iPhone and Mac) paints a two-colour (gradient) line in one colour when its stroke is non-scaling, so the
-   web's lines scale with the wheel instead, with widths set per wheel size so they look as thick as before
-   (1.25 px resting, 1.7 px lit). PHONE-SESSIONS-1, Vinay 14 Dec 2026: phones first, then computers. */
-.wp-base line { stroke-width: 1.136; }                     /* wheel 440 px wide: 400 units = 440 px */
+.wp-base line { stroke-width: 1.136; }
 .wp-lit line { stroke-width: 1.545; }
-@media (max-width: 479.98px) { .wp-base line { stroke-width: 1.5; } .wp-lit line { stroke-width: 2; } }   /* wheel about 300 to 440 px */
-@media (min-width: 900px) and (max-width: 1180px) { .wp-base line { stroke-width: 1.351; } .wp-lit line { stroke-width: 1.838; } }   /* wheel 370 px */
+@media (max-width: 479.98px) { .wp-base line { stroke-width: 1.5; } .wp-lit line { stroke-width: 2; } }
+@media (min-width: 900px) and (max-width: 1180px) { .wp-base line { stroke-width: 1.351; } .wp-lit line { stroke-width: 1.838; } }
 
-/* Phones (PHONE-SESSIONS-1, Vinay 14 Dec 2026): "Five types of sessions" and its line come before the wheel;
-   no rule above them. */
+/* Phones. */
 @media (max-width: 899.98px) {
-  html.js .wp-panels { transition: none; }   /* no glide: whole.js keeps the wheel still as the words change */
-  .wp-panels { margin-top: var(--s-3); }   /* 21 Dec 2026 (Vinay): the session details sit below the wheel, not above it */
+  html.js .wp-panels { transition: none; }
+  .wp-panels { margin-top: var(--s-3); }
   .wp-panel { border-top: 0; padding-top: 0; }
   html:not(.js) .wp-panel { margin-bottom: var(--s-2); }
 }
-/* Wide screens (Vinay 14 Dec 2026): the whole section reads left, under "One to one", not in the column beside it. */
+/* Wide screens: the whole section reads left, under "One to one", not in the column beside it. */
 @media (min-width: 900px) {
   #focus .marked > * { grid-column: 1 / -1; }
   #focus .marked > .eyebrow { grid-row: auto; padding-top: 0; }
