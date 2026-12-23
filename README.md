@@ -13,7 +13,7 @@ after a push. Browsers may keep pictures, CSS and JavaScript for 7 days (see "Af
     offerings.html      One to one: anchors #body #breath #emotion #mind #action
     groupwork.html      Groups, with the upcoming sessions list
     about.html          Story
-    training.html       Training & Background
+    training.html       My Experience
     alignment.html      Request an Alignment Call (form)
     privacy.html        Privacy & Scope
     Reached by link only (noindex)
