@@ -113,7 +113,7 @@ dashboard, never here; the `access_key` in each form is a public key.
 | Page | Email subject |
 | --- | --- |
 | `alignment.html` | New Alignment Call Request - vinayswaminathan.com |
-| `group-interest.html` | New Group Experience Interest - vinayswaminathan.com |
+| `group-interest.html` | New Group Offering Interest - vinayswaminathan.com |
 | `collaborate.html` | New Collaboration Enquiry - vinayswaminathan.com |
 | `connect.html` | New Message (Say hello) - vinayswaminathan.com |
 
