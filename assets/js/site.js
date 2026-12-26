@@ -2167,6 +2167,8 @@
         var tR = title ? corner(title.getBoundingClientRect()) : 0, allR = tR;
         heroEls.forEach(function (el) { allR = Math.max(allR, corner(el.getBoundingClientRect())); });
         if (root.classList.contains('bc-op') && !root.classList.contains('bc-whole')) {
+          /* phones: a clip already refused or broken before the start gets the 8 Dec opening, as a late refusal does (dec8.swap) */
+          if ((!vid || vid.error || vid.__no) && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) HY = false;
           try { rm = HY ? rmMake() : dec8.make(); } catch (x) { rm = null; }
  if (!rm) root.classList.remove('r1');
           if (rm) {
