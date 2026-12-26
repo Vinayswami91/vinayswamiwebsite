@@ -515,11 +515,11 @@
       }
       var env = Math.sin(3.1416 * lam);
       var sT = window.scrollY, sS = fl.sy === undefined ? sT : fl.sy, bw = g.by - (sT + (sS - sT) * sm(0, .3, lam)), fb = g.hb + 12, ad = bw - fb, ax = g.hx;
-      var FT = 60, fDt = fl.fT === undefined ? 0 : Math.min(50, Math.max(0, now - fl.fT)), fV = fDt > 0 && fl.fB !== undefined ? Math.min(3.25, Math.max(0, (fl.fB - bw) / fDt)) : 0;
+      var FT = 60, fDt = fl.fT === undefined ? 0 : Math.min(50, Math.max(0, now - fl.fT)), fV = fDt > 0 && fl.fB !== undefined ? Math.min(3.25, Math.max(0, (fl.fB - bw) / Math.max(fDt, fl.el))) : 0;
       fl.fF = Math.max(fV * FT, (fl.fF || 0) * Math.exp(-fDt / 400)); fl.fB = bw; fl.fT = now;
       var f14 = Math.max(14, fl.fF), f90 = Math.max(90, fl.fF), ay14 = ad > f14 ? bw : fb + f14 * Math.exp((ad - f14) / f14), ay = ay14 + ((ad > f90 ? bw : fb + f90 * Math.exp((ad - f90) / f90)) - ay14) * sm(0, .3, lam);
       var aG = ay;
-      if (!hm && fl.aT !== undefined && fl.aY !== undefined) { var aDt = Math.min(50, Math.max(0, now - fl.aT)), aM = fl.mv !== undefined ? fl.mv : p, aCap = (.65 + 2.6 * (1 - sm(.12, .45, aM))) * aDt, aSt = (aG - fl.aG) + (fl.aG - fl.aY) * (1 - Math.exp(-aDt / JT.wake));
+      if (!hm && fl.aT !== undefined && fl.aY !== undefined) { var aDt = Math.min(50, Math.max(0, now - fl.aT)), aM = fl.mv !== undefined ? fl.mv : p, aCap = (.65 + 2.6 * (1 - sm(.12, .45, aM))) * Math.max(aDt, fl.el), aSt = (aG - fl.aG) + (fl.aG - fl.aY) * (1 - Math.exp(-aDt / JT.wake));
         ay = fl.aY + Math.max(-aCap, Math.min(aCap, aSt)); if (Math.abs(aG - ay) < .3) ay = aG; }
       fl.aY = ay; fl.aG = aG; fl.aT = now;
       var wf = Math.max(sm(.02, .35, lam), sm(2, 40, Math.abs(ay - (g.by - sT))));
@@ -610,7 +610,11 @@
         var jT = fl.k || fl.dn ? 0 : 1; fl.j = fl.j === undefined || fl.mv === 0 ? jT : fl.j + Math.max(-dt / 240, Math.min(dt / 240, jT - fl.j));
       }
       for (var i = 0; i < fl.anims.length; i++) fl.anims[i].currentTime = p * 1000;
-      var sY = window.scrollY; fl.sy = fl.sy === undefined ? sY : fl.sy + (sY - fl.sy) * (1 - Math.exp(-dt / 120));
+      /* A phone can report the page's movement late, several frames in one lump (its address bar folding away under a swipe).
+         fl.el is the time that movement really took, so the light keeps its place on the forehead instead of falling behind in one step. */
+      var sY = window.scrollY; fl.el = dt;
+      if (sY !== fl.lY) { if (fl.mT !== undefined) fl.el = Math.max(dt, Math.min(300, now - fl.mT)); fl.mT = now; fl.lY = sY; }
+      fl.sy = fl.sy === undefined ? sY : fl.sy + (sY - fl.sy) * (1 - Math.exp(-fl.el / 120));
       ecDraw(p, fl.st); drawLight(now);
       if (!auto && pt === p && (p === 0 || p === 1) && !(p === 0 && fl.mv > 0)) { landSt = fl.st; lastT = 0; arrive(p === 1); return; }
       rafOn = true; window.requestAnimationFrame(frame);

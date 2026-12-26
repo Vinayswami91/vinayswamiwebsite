@@ -2730,7 +2730,11 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
     view-transition-name: nav-lit;
   }
 }
+/* Only where the light exists: below 1100px nothing glides, and a phone would still have to hold a picture of the whole page between two pages. */
 @view-transition { navigation: auto; }
+@media (max-width: 1099.98px), (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
 /* The page itself changes as it always has, at once; only the light moves. */
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
@@ -2744,9 +2748,6 @@ html:active-view-transition .evo-v3 .site-head__inner::after { opacity: 1 !impor
   @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
     .nav__lit { transform-origin: 50% 100%; animation: nav-lit-rise 900ms var(--glow-curve) 200ms both; }
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
 }
 
 /* Every page: the header line grows from its centre out to both ends, as the footer's does, on the footer's clock. */
