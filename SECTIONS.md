@@ -23,6 +23,10 @@ Paste this between two sections:
   class to that menu item.
 - Several sections that belong together sit in one `<div class="field bg-N">` (Groups' opening and the Alignment Call form do this).
 
+Three places hold a drawing that moves with the scroll (`class="grow"`: Home after the introduction, One to one's session,
+Approach's opening). `assets/js/tree.js` draws them and holds the page there while they move; nothing else holds the page.
+Home's has no `bg-` on purpose, so `sections.py` prints one note about it.
+
 Then bring the menus in step:
 
 ```bash

@@ -2237,3 +2237,33 @@
   }());
   window.__siteJs = true;
 }());
+
+/* ---- The small moments: changing page, the phone menu, long jumps, coming back ---- */
+(function(){
+var D=document,root=D.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},key='y:'+location.pathname;
+/* Coming back, or refreshing: exactly where they were. (Home starts again on a refresh, as it always has.) */
+var home=/(^|\/)(index\.html)?$/.test(location.pathname),touched=false,want=-1;
+try{if(nav.type==='back_forward'||(nav.type==='reload'&&!home))want=+(sessionStorage.getItem(key)||-1)}catch(e){}
+var put=function(){if(want>0&&!touched&&Math.abs(scrollY-want)>1)window.scrollTo({top:want,behavior:'instant'})};
+['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){touched=true},{passive:true,once:true,capture:true})});
+if(want>0){put();addEventListener('scroll',put,{passive:true});addEventListener('load',function(){put();setTimeout(function(){put();want=-1;removeEventListener('scroll',put)},700)})}
+addEventListener('pagehide',function(){try{sessionStorage.setItem(key,String(Math.round(scrollY)))}catch(e){}});
+/* The page someone chose lights up the moment they choose it, and the menu waits for the new page */
+var going=0,stop=function(){clearTimeout(going);root.classList.remove('nav-going');D.querySelectorAll('.is-going').forEach(function(a){a.classList.remove('is-going')})};
+D.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('data-contact-open'))return;
+ var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
+ if(u.pathname.replace(/index\.html$/,'')!==location.pathname.replace(/index\.html$/,'')){if(!a.closest('.nav, .nav-mobile, .contact-sheet'))return;stop();a.classList.add('is-going');if(a.closest('.contact-sheet'))e.stopPropagation();if(a.closest('.nav-mobile'))root.classList.add('nav-going');going=setTimeout(stop,6000);return}
+ /* A long jump inside a page: the words step out, the place changes, the words come back. Nothing races past */
+ if(calm||!u.hash||!a.closest('.subnav'))return;var t=D.getElementById(u.hash.slice(1));if(!t||Math.abs(t.getBoundingClientRect().top)<innerHeight*1.6)return;
+ e.preventDefault();e.stopPropagation();root.classList.add('m-cut');
+ setTimeout(function(){t.scrollIntoView({behavior:'instant'});if(location.hash!==u.hash)history.pushState(null,'',u.hash);requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('m-cut')})})},200)
+},true);
+addEventListener('pageshow',function(e){if(e.persisted)stop()});
+/* Opening or closing an answer: the question stays exactly under the finger while the page around it changes */
+var at=function(e){var y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y-scrollY},hold=0,off=function(){hold=0};
+['wheel','touchmove','keydown'].forEach(function(n){addEventListener(n,off,{passive:true})});
+D.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('details.accordion > summary');if(!s)return;var y=at(s),t=performance.now(),me=hold=t;
+ (function f(){if(hold!==me||performance.now()-t>900)return;var d=at(s)-y;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:'instant'});requestAnimationFrame(f)})()},true);
+})();

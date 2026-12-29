@@ -3285,3 +3285,176 @@ textarea.finput { field-sizing: content; min-height: 124px; max-height: 60vh; li
   .metrics--row .metric:nth-child(2) { --at: 420ms; }
   .metrics--row .metric:nth-child(3) { --at: 760ms; }
 }
+
+/* Even spacing, text sizes and left line (Vinay, 29 Dec 2026). */
+@media (max-width: 599.98px) { :root { --t-lede: var(--t-body); } }
+/* big headings: one size */
+body main .welcome__statement, body main .story-heading.story-heading:not(.story__home, .chapters__bridge), body main .statement--face { font-size: var(--t-display); }
+/* statements: one size */
+body main :is(.cta-end__statement, .section-intro, .evidence dt), body main .face--word .face__panel h3 { font-size: var(--t-heading); }
+body main .begin__statements p:not(.begin__aside) { font-size: var(--t-display); }
+@media (max-width: 599.98px) { body main .begin__statements p:not(.begin__aside) { font-size: var(--t-heading); } }
+/* small serif lines: one size */
+body main :is(.insight--sm, .face__line), body main .face__panel:not(.face--word *) h3, body main .chapters__bridge.story-heading { font-size: clamp(1.2rem, 4.2vw, 1.4rem); }
+body main .face--word .face__panel p { font-size: var(--t-body); }
+/* under a heading: one gap */
+body main .begin__statements, body main #focus .wp-a { margin-top: 0; }
+body main :is(#begin, #work, #practice, #focus, #alignment, #request) .stack { row-gap: var(--s-3); }
+body main :is(.call__times, .call__intro, .story__present, #healing-coaching .pair__item) { row-gap: var(--s-3); }
+body main .chapter { row-gap: calc(var(--s-3) / 2); }
+/* between sections and at page ends: one space */
+body main .welcome.section { padding-top: var(--section-y); }
+body main #scope.section { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+html body main > .section.section:last-child { padding-bottom: var(--section-y); }
+main > :last-child { position: relative; z-index: 1; } /* the footer's fade no longer covers the last button */
+@media (max-width: 599.98px) { body main .wp-node__name { font-size: .8rem; } }
+/* his sizes: main headings 55 on a computer, 33 on a phone; second headings 26 on a phone */
+:root { --t-display: clamp(2.2rem, 3.82vw, 3.4rem); }
+@media (max-width: 599.98px) { :root { --t-display: clamp(1.75rem, 8.46vw, 2.2rem); --t-heading: clamp(1.45rem, 6.67vw, 1.75rem); } }
+/* one left line until the closing welcome */
+@media (min-width: 769px) {
+  #meet-vinay .wrap--wide { max-width: 1120px; }
+  body main #scope .scope { justify-items: start; text-align: left; }
+  body main #scope .scope__lead, body main #scope .accordion > .accordion__body, body main #scope .accordion__body :is(.muted, .prose, .note) { margin-inline: 0; text-align: left; justify-items: start; }
+}
+#meet-vinay .editorial__head, body main .statement--face { text-align: start; margin-inline: 0; justify-self: start; }
+#meet-vinay h2 :is(.strong, .gold-accent) { white-space: nowrap; }
+#meet-vinay .lede { text-wrap: pretty; }
+@media (min-width: 769px) { #meet-vinay .lede { text-wrap: balance; } }
+/* the Experience Design drawing: words large enough to read */
+.field-svg text { font-size: 20px; letter-spacing: .06em; }
+.field-svg .field-svg__core { font-size: 20px; }
+@media (max-width: 599.98px) {
+  .field-svg { width: 100%; max-width: 350px; }
+  .field-svg text { font-size: 25.5px; letter-spacing: 0; }
+  .field-svg .field-svg__core { font-size: 24px; letter-spacing: 0; }
+}
+@media (max-width: 599.98px) { body main #meet-vinay h2 { font-size: var(--t-display); } }
+/* ==== Minimal, elegant, engaging: one drawing in the whole site, everything else still ==== */
+/* Home, right after his introduction: the tangle, the stream, the tree */
+.grow { position: relative; }
+.grow__stage { position: relative; box-sizing: border-box; }
+.grow__stage > .wrap { width: 100%; max-width: 1120px; }
+.grow { padding-inline: var(--gutter); }
+.grow__words { display: grid; gap: var(--s-3); }
+.grow canvas { display: block; pointer-events: none; }
+.grow [data-at] { transition: opacity 700ms cubic-bezier(.37,0,.63,1) !important; }
+.js .grow [data-at].is-waiting { opacity: .28 !important; }
+.grow.is-held { height: 225vh; }
+.grow.is-held .grow__stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+@media (min-width: 1100px) {
+  .grow__stage { display: grid; align-items: center; min-height: 560px; padding-top: var(--header-h); }
+  .grow__words { max-width: 400px; }
+  .grow canvas { position: absolute; right: calc(max(0px, (100% - 1120px) / 2) - 24px); width: clamp(460px, calc(100% - 420px), 700px); top: calc(var(--header-h) + 5vh); height: calc(100% - var(--header-h) - 10vh); }
+}
+@media (max-width: 1099.98px) {
+  .grow__stage { display: grid; grid-template-rows: auto minmax(260px, 1fr); row-gap: 20px; padding-block: calc(var(--header-h) + 36px) 28px; }
+  .grow canvas { width: 100%; height: 100%; min-height: 260px; }
+  .grow.is-held { height: 210vh; }
+}
+@media (scripting: none) { .grow canvas { display: none; } }
+/* His photos: the same framed picture, corners and size as his live site, standing on the shared lines */
+@media (min-width: 1360px) { body #meet-vinay .editorial { grid-template-columns: minmax(0, 1fr) 520px; } body #meet-vinay .editorial__media--person img { width: min(520px, calc(min(80vh, 812px) * .8)); height: auto; margin-left: auto; display: block; } }
+@media (min-width: 900px) { .grow { margin-top: -9vh; } }
+/* The header stays readable while a bright photo passes under it */
+body .site-head { -webkit-backdrop-filter: blur(16px) brightness(.45); backdrop-filter: blur(16px) brightness(.45); }
+
+/* ==== The small moments ==== */
+/* Changing page: the page being left melts away over the new one, which is already whole underneath. The header holds still */
+::view-transition { pointer-events: none; }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root) { display: block; z-index: 1; mix-blend-mode: normal; animation: m-melt 380ms cubic-bezier(.4,0,.3,1) both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+@keyframes m-melt { to { opacity: 0; } }
+.is-leaving body { opacity: 1; }
+/* A long jump */
+main { transition: opacity 260ms ease; }
+.m-cut main { opacity: 0; transition-duration: 180ms; }
+/* The phone menu: the page steps back and the menu stands on the page's own sky */
+@media (max-width: 1099.98px) {
+  .js .nav-mobile { height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); max-height: none; box-sizing: border-box; border-top: 0; box-shadow: none; overscroll-behavior: contain; background: rgba(var(--night-rgb),.5); display: flex; flex-direction: column; justify-content: center; padding-top: 0; padding-bottom: max(5svh, env(safe-area-inset-bottom, 0px)); clip-path: none !important; transform: none; transition: opacity 260ms ease, visibility 0s linear 260ms; }
+  .js .nav-mobile:is(.is-open, .nav-going *) { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 260ms ease 60ms, visibility 0s; }
+  .js.nav-going .nav-mobile { opacity: 1; visibility: visible; transition: none; }
+  .nav-mobile > a { opacity: 0; transform: translate3d(0,10px,0); transition: opacity 180ms ease, transform 0s linear 260ms, color 180ms ease; }
+  .nav-mobile.is-open > a, .nav-going .nav-mobile > a { opacity: 1; transform: none; transition: opacity 340ms ease calc(80ms + var(--i,0) * 32ms), transform 420ms cubic-bezier(.2,.7,.3,1) calc(80ms + var(--i,0) * 32ms), color 180ms ease; }
+  .nav-mobile > a:nth-child(2) { --i: 1; } .nav-mobile > a:nth-child(3) { --i: 2; } .nav-mobile > a:nth-child(4) { --i: 3; } .nav-mobile > a:nth-child(5) { --i: 4; } .nav-mobile > a:nth-child(6) { --i: 5; } .nav-mobile > a:nth-child(7) { --i: 6; }
+  .nav-mobile > a:nth-child(6) { border-bottom-color: transparent; }
+  :is(.nav-is-open, .nav-going) :is(main, .site-foot, .subnav) { opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+  .nav-going .site-head { z-index: 70; }
+  html.nav-is-open { overflow: hidden; }
+  main, .subnav, .site-foot { transition: opacity 300ms ease 130ms; } .m-cut main { transition-delay: 0s; }
+  .js .nav-mobile:not(.is-open) { transition: opacity 170ms ease, visibility 0s linear 170ms; }
+  :is(.nav-is-open, .nav-going) :is(main, .site-foot, .subnav) { transition-delay: 0s; }
+}
+/* The chosen page lights at once; the one being left lets go */
+.nav-going .nav-mobile a[aria-current="page"]:not(.btn):not(.is-going) { color: rgba(var(--text-rgb),.88); }
+.nav-going .nav-mobile a[aria-current="page"]:not(.is-going)::before { opacity: 0; }
+.nav-mobile a.is-going:not(.btn), .nav__link.is-going, .contact-sheet__choices a.is-going { color: var(--accent-brass) !important; -webkit-text-fill-color: currentColor; }
+.nav-mobile a { -webkit-tap-highlight-color: transparent; }
+.nav-mobile a:not(.btn):active { color: var(--accent-brass); }
+/* Get in touch: on a computer the panel opens under the button that called it */
+.contact-sheet::backdrop { opacity: 0; transition: opacity 300ms ease; } .contact-sheet.is-shown::backdrop { opacity: 1; }
+@media (min-width: 600px) { .contact-sheet { inset: calc(var(--header-h) + 12px) max(32px, calc((100vw - 1440px) / 2 + 32px)) auto auto; transform: translate3d(0,-8px,0); } }
+/* Keyboard: the ring clears what it surrounds */
+.nav__link:focus-visible { outline-offset: -6px; } .text-cta:focus-visible { outline-offset: 7px; }
+@media (hover: hover) { body:not(.page-home) .brand img { transition: filter 300ms ease; } body:not(.page-home) .brand:hover img { filter: brightness(1.18); } }
+@media (prefers-reduced-motion: reduce) { main, .nav-mobile, .nav-mobile > a { transition: none !important; } }
+
+/* "Get in touch" no longer flashes gold or white as the panel opens: the lit text goes out with the light, not as a filled button */
+.nav .nav__cta.btn { transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, scale 200ms ease; }
+.nav-mobile a.is-going:not(.btn), .contact-sheet__choices a.is-going { transition: none; }
+/* A tap answers in his gold, never in the browser's own blue box */
+html { -webkit-tap-highlight-color: transparent; }
+.js .accordion > summary:active .accordion__label { color: var(--accent-brass); transition-duration: 0s; }
+/* Opening an answer never nudges the page */
+.accordion { overflow-anchor: none; }
+/* The shared left line, on the two pages that still sat off it */
+@media (min-width: 1360px) { main .call.call--page { padding-left: max(0px, calc(200px - (100vw - 1120px) / 2)); } }
+/* A link to one session lands on that session, with no leftover line from the one before it */
+@media (max-width: 1099.98px) { .offering[id] { scroll-margin-top: calc(var(--header-h) + 8px); } }
+/* Phone on its side: every line of the menu can be reached, the first one included */
+.js .nav-mobile { justify-content: flex-start !important; }
+.js .nav-mobile > :first-child { margin-top: auto !important; }
+.js .nav-mobile > :last-child { margin-bottom: auto !important; }
+/* On paper: plain dark words on white */
+@media print { canvas, .site-head, .subnav, .nav-mobile { display: none !important; } *, *::before, *::after { background: none !important; color: #111 !important; -webkit-text-fill-color: #111 !important; opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; filter: none !important; animation: none !important; transition: none !important; transform: none !important; text-shadow: none !important; } html, body { background: #fff !important; } }
+
+/* The same scene inside a page he already has: What a session is like, and Bracing to embracing */
+.grow.grow--words { padding-inline: 0; margin-top: 0; }
+.grow--words .grow__words { gap: var(--flow); }
+.grow--words + .wrap { margin-top: var(--s-5); }
+.grow--words.is-held { height: 290vh; }
+.grow--top.is-held { height: 200vh; }
+.grow--words.is-held .grow__stage { top: var(--under, 0px); height: var(--hold, 100svh); }
+.grow--top + .wrap { margin-top: -3vh; }
+.grow--top canvas { animation: grow-in 1.6s .5s both cubic-bezier(.37,0,.63,1); }
+@keyframes grow-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .grow--top canvas { animation: none; } }
+@media (min-width: 1280px) {
+  .grow--words .grow__words { max-width: 500px; }
+  .grow--words canvas { width: clamp(520px, calc(50vw - 110px), 610px); }
+  .grow--top .grow__stage { align-items: start; padding-top: 0; }
+  .grow--top canvas { top: 0; height: calc(100% - 9vh); }
+}
+@media (max-width: 1279.98px) {
+  .grow--words .grow__stage { display: grid; align-items: stretch; min-height: 0; padding-top: calc(var(--header-h) + 36px); grid-template-rows: auto minmax(170px, 1fr); row-gap: 12px; padding-bottom: 20px; }
+  .grow--words .grow__words { max-width: none; }
+  .grow--words canvas { position: static; width: 100%; height: 100%; min-height: 170px; }
+  .grow--words:not(.is-held) canvas { height: 300px; }
+  .grow--top .grow__stage { padding-top: 0; }
+  .grow--words.is-held { height: 270vh; }
+  .grow--top.is-held { height: 190vh; }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) { .grow--words canvas { width: calc(100% - 180px); margin-left: 180px; } }
+@media (max-width: 599.98px) {
+  .grow--words .grow__stage { padding-top: calc(var(--header-h) + 14px); padding-bottom: 14px; }
+  .grow--top .grow__stage { padding-top: 0; }
+}
+
+/* The Work: his three arched doorways. They stand still, and warm when someone reaches for one */
+body .pathways__item { border-radius: 999px 999px 14px 14px; padding-top: clamp(26px, 5vw, 64px); padding-bottom: clamp(18px, 2.4vw, 34px); background: radial-gradient(90% 46% at 50% 100%, rgba(var(--brass-rgb), .2), transparent 72%), linear-gradient(rgba(8,18,36,.2), rgba(8,18,36,.55)); }
+body .pathways__item--blue { background: radial-gradient(90% 46% at 50% 100%, rgba(93,184,240,.2), transparent 72%), linear-gradient(rgba(8,18,36,.2), rgba(8,18,36,.55)); }
+@media (min-width: 900px) { body .pathways { gap: 36px; } body .pathways__item { min-height: 480px; align-content: center; } }
+@media (min-width: 361px) and (max-width: 899.98px) { body .pathways__item { padding-bottom: 46px; } }
+body .pathways__item:is(:focus-visible, [aria-expanded="true"]) { background: radial-gradient(110% 70% at 50% 100%, rgba(var(--hl-rgb), .42), transparent 76%), linear-gradient(rgba(8,18,36,.1), rgba(8,18,36,.4)); }
+@media (hover: hover) { body .pathways__item:hover { background: radial-gradient(110% 70% at 50% 100%, rgba(var(--hl-rgb), .42), transparent 76%), linear-gradient(rgba(8,18,36,.1), rgba(8,18,36,.4)); } }

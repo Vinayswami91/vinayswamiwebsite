@@ -226,6 +226,8 @@
     var nearEnd = clamp(1 - (end - y) / (vh * .3));
     var enter = Math.max(clamp((vh - (r.top + reach)) / (vh * .25)), nearEnd);
     if (b.top) enter = Math.max(enter, clamp(1 - y / (vh * .22)));
+    if (b.ds === undefined) b.ds = b.el.matches('details') ? [b.el] : [].slice.call(b.el.querySelectorAll('details'));
+    if (b.ds.some(function (d) { return d.open; }) && r.top < vh) enter = 1;
     var fEnd = Math.max(sb + 2, Math.min(gone + vh * .16, vh * .25 - 6));
     var fStart = Math.max(sb, Math.min(gone, fEnd - 16));
     var leave = clamp(((r.bottom - reach) - fStart) / Math.max(1, fEnd - fStart));
@@ -248,7 +250,7 @@
       var y = window.scrollY;
       var busy = now - lastMove < 300;
       /* inner pages: blocks wait for the page's own opening, as live */
-      if (!startAt && cls.contains('assets-ready')) startAt = now + (home ? 0 : seqWait);
+      if (!startAt && cls.contains('assets-ready')) { if (y > vh * .5) moved = true; startAt = now + (home || y > vh * .5 ? 0 : seqWait); }
       var go = startAt && now >= startAt;
       if (!go) busy = true;
       var k = 1 - Math.exp(-dt / (moved ? FOLLOW : OPEN_FOLLOW));
