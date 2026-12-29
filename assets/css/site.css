@@ -3360,7 +3360,8 @@ main > :last-child { position: relative; z-index: 1; } /* the footer's fade no l
 @media (min-width: 1360px) { body #meet-vinay .editorial { grid-template-columns: minmax(0, 1fr) 520px; } body #meet-vinay .editorial__media--person img { width: min(520px, calc(min(80vh, 812px) * .8)); height: auto; margin-left: auto; display: block; } }
 @media (min-width: 900px) { .grow { margin-top: -9vh; } }
 /* the space under the drawing is the same as under every other section (the drawing itself ends a little above its frame) */
-.grow:not(.grow--words) { margin-bottom: clamp(36px, 8.5vw, 70px); }
+.grow:not(.grow--words) { margin-bottom: 36px; }
+@media (min-width: 769px) { .grow:not(.grow--words) { margin-bottom: clamp(50px, calc(82px - 2.05vh), 68px); } }
 @media (min-width: 1100px) { .grow:not(.grow--words) { margin-bottom: clamp(0px, calc(95px - 6.6vh), 50px); } }
 /* The header stays readable while a bright photo passes under it */
 body .site-head { -webkit-backdrop-filter: blur(16px) brightness(.45); backdrop-filter: blur(16px) brightness(.45); }
