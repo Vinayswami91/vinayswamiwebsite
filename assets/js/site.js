@@ -271,7 +271,7 @@
         var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('ec shader'); return o; };
         var pr = gl.createProgram();
         gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
-        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D d,m;uniform float r,z,k,j;varying vec2 v;void main(){vec2 b=vec2(.5,.4636);vec2 u=b+(v-b)/z;vec4 c=texture2D(d,u);vec4 mm=texture2D(m,u);float g=mm.g;float lum=dot(c.rgb,vec3(.3,.55,.15))/max(c.a,.01);float ln=smoothstep(.3,.5,lum);float dr=clamp(length((u-b)*vec2(1.,' + (h / w).toFixed(4) + '))/.6,0.,1.);float od=mix(g,dr,k);float gm=.26+.3*(1.-od)+.03*ln;float a=1.-smoothstep(gm-.06,gm+.006,r);float lo=.03+.12*(1.-od);float run=smoothstep(lo,lo+.1,r);float rim=smoothstep(gm-.13,gm-.006,r)*a;float fa=mix(1.-run,1.,ln);float gem=smoothstep(.3,.7,mm.b)*j;float gq=.02+.1*(1.-dr);float ga=1.-smoothstep(gq,gq+.045,r);float gf=smoothstep(gq-.012,gq+.01,r)*ga;vec3 q=mix(c.rgb,vec3(.82,.93,1.)*c.a,max(rim*.85,run*.8*ln));vec4 o=(vec4(q*(1.+1.5*rim*rim+1.4*gf*gem),c.a)+vec4(.5,.76,1.,1.)*c.a*rim*rim*.3)*a*mix(fa,ga,gem);o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o*(step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.));}'));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D d,m;uniform float r,z,k,j,f;varying vec2 v;void main(){vec2 b=vec2(.5,.4636);vec2 u=b+(v-b)/z;vec4 c=texture2D(d,u);vec4 mm=texture2D(m,u);float g=mm.g;float lum=dot(c.rgb,vec3(.3,.55,.15))/max(c.a,.01);float ln=smoothstep(.3,.5,lum);float dr=clamp(length((u-b)*vec2(1.,' + (h / w).toFixed(4) + '))/.6,0.,1.);float od=mix(g,dr,k);float gm=.26+.3*(1.-od)+.03*ln;float a=1.-smoothstep(gm-.06,gm+.006,r);float lo=.03+.12*(1.-od);float run=smoothstep(lo,lo+.1,r);float rim=smoothstep(gm-.13,gm-.006,r)*a;float fa=mix(1.-run,1.,ln);float gem=smoothstep(.3,.7,mm.b)*j;float gq=.02+.1*(1.-dr);float ga=1.-smoothstep(gq,gq+.045,r);float gf=smoothstep(gq-.012,gq+.01,r)*ga;vec3 q=mix(c.rgb,vec3(.82,.93,1.)*c.a,max(rim*.85,run*.8*ln));vec4 o=(vec4(q*(1.+1.5*rim*rim+1.4*gf*gem),c.a)+vec4(.5,.76,1.,1.)*c.a*rim*rim*.3)*a*mix(fa,ga,gem);o=min(o,1.);o.a=max(o.a,max(o.r,max(o.g,o.b)));gl_FragColor=o*f*(step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.));}'));
         gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('ec link'); gl.useProgram(pr);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         var a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -289,8 +289,9 @@
         if (gl.getError()) throw new Error('ec gl');
         cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
         host.appendChild(cv);
-        var o = { gl: gl, cv: cv, r: gl.getUniformLocation(pr, 'r'), z: gl.getUniformLocation(pr, 'z'), k: gl.getUniformLocation(pr, 'k'), j: gl.getUniformLocation(pr, 'j'), lr: -1, lz: -1, lk: -1, lj: -1, w: w, dpr: window.devicePixelRatio || 1 };
-        o.draw = function (r, z, k, j) { k = k || 0; j = j === undefined ? 1 - k : j; if (r === o.lr && z === o.lz && k === o.lk && j === o.lj) return; o.lr = r; o.lz = z; o.lk = k; o.lj = j; gl.uniform1f(o.j, j); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(o.r, r); gl.uniform1f(o.z, z); gl.uniform1f(o.k, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+        cv.addEventListener('webglcontextlost', function () { cv.style.display = 'none'; ecLost(cv); });
+        var o = { gl: gl, cv: cv, r: gl.getUniformLocation(pr, 'r'), z: gl.getUniformLocation(pr, 'z'), k: gl.getUniformLocation(pr, 'k'), j: gl.getUniformLocation(pr, 'j'), f: gl.getUniformLocation(pr, 'f'), lr: -1, lz: -1, lk: -1, lj: -1, lf: -1, w: w, dpr: window.devicePixelRatio || 1 };
+        o.draw = function (r, z, k, j, f) { k = k || 0; j = j === undefined ? 1 - k : j; f = f === undefined ? 1 : f; if (r === o.lr && z === o.lz && k === o.lk && j === o.lj && f === o.lf) return; o.lr = r; o.lz = z; o.lk = k; o.lj = j; o.lf = f; gl.uniform1f(o.j, j); gl.uniform1f(o.f, f); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(o.r, r); gl.uniform1f(o.z, z); gl.uniform1f(o.k, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
         return o;
       } catch (err) { return null; }
     };
@@ -310,6 +311,8 @@
       [ec, es].forEach(function (o) { if (!o) return; if (o.cv.parentNode) o.cv.parentNode.removeChild(o.cv); var x = o.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); });
       ec = es = null; flySm.style.display = ''; flyLayers(''); fly.classList.add('is-pics');
     };
+    /* the phone took the drawing surface back (the browser was put away): the pictures take over, and the next trip draws anew */
+    var ecLost = function (cv) { if (!(ec && ec.cv === cv) && !(es && es.cv === cv)) return; var on = fl; ecDrop(); if (on) interrupt(); };
     var ecStale = function () { return ec && (ec.w !== g.w || ec.dpr !== (window.devicePixelRatio || 1)); };
     var smR = function (pr) { return .6 * (1 - sm(.72, .95, .055 + .945 * pr)); };
     var ecDraw = function (rs, st) {
@@ -320,7 +323,9 @@
         ec.draw(.62 * (1 - qe), .6 + .4 * (1 - (1 - q) * (1 - q)), 1); if (es) es.draw(.6 * sm(0, .15, h), 1, 0); return;
       }
       var m = fl && fl.mv !== undefined ? fl.mv : rs, zx = cl(m / MG), zs = cl((zx - .15) / .85), E = .25 * zx + .75 * zs * zs * (3 - 2 * zs);
-      ec.draw(Math.min(1, .04 * sm(0, .06, m) + m * .58 / MG), 1 - .58 * E, fl && fl.k || 0, fl && fl.j !== undefined ? fl.j : undefined); if (es) es.draw(smR(rs), 1, 0); };
+      /* the last piece fades while it is still a face: the ring on the brow never stays behind on its own */
+      var er = Math.min(1, .04 * sm(0, .06, m) + m * .58 / MG);
+      ec.draw(er, 1 - .58 * E, fl && fl.k || 0, fl && fl.j !== undefined ? fl.j : undefined, 1 - sm(.45, .53, er)); if (es) es.draw(smR(rs), 1, 0); };
     var mk = function (cls, html) { var d = document.createElement('div'); d.className = cls; d.setAttribute('aria-hidden', 'true'); if (html) d.innerHTML = html; document.body.appendChild(d); return d; };
     var nv = window.navigator, lite = (nv.connection && nv.connection.saveData) || (nv.deviceMemory && nv.deviceMemory <= 2) || (nv.hardwareConcurrency && nv.hardwareConcurrency <= 2);
     var spray = mk('lf-spray'), smBox = mk('lf-sm'), flySm = document.createElement('img');
@@ -389,13 +394,15 @@
       auto = null; trail.length = 0; motes.length = 0; pv = 0; light.on = 0;
       if (lc) { lc.cv.style.display = 'none'; lc.pg.style.opacity = '0'; lc.pg.style.transform = ''; }
     };
+    /* the hero deer hides together with its glow: Safari wipes only the picture's own square and left slivers of glow around it */
+    var heroGone = function (d) { heroSig.style.opacity = d ? '0' : ''; sigWrap.classList.toggle('is-gone', !!d); };
     /* at rest, with nothing moving */
     var rest = function (d) {
       stopFl(); p = pt = pe = d ? 1 : 0; b0 = 1; y0 = window.scrollY;
       fly.style.opacity = WARM; extras.forEach(function (el) { el.style.opacity = '0'; });
       place(); if (ec) { ec.lr = -1; ecDraw(p, 0); }
       kill(heroA); heroA = null;
-      heroSig.style.opacity = d ? '0' : '';
+      heroGone(d);
       brandImg.style.opacity = d ? '1' : '0';
       brandName.style.opacity = '1';
       brandName.style.transform = d || !g ? '' : 'translateX(' + (-g.ns) + 'px)';
@@ -427,7 +434,7 @@
       finish();
     };
     var TA = JT.tail;
-    var MG = .5;
+    var MG = .5, LEFT = .33;
     var lamH = function (h) { return 1 - trv((h - .12) / .48); };
     var ppOf = function (pr) { return ec ? .055 + .945 * pr : lin([[0, 0], [.34, .02], [.46, .075], [1, 1]], pr); };
     /* A flight begins. */
@@ -443,7 +450,7 @@
         /* Scrolled during the hero's opening. */
         sO = Math.min(+getComputedStyle(sigWrap).opacity, +getComputedStyle(heroSig).opacity);
         sigWrap.style.transition = 'none'; sigWrap.classList.add('is-in');
-        heroSig.style.opacity = '0'; sigWrap.style.setProperty('--glow-o', '0');
+        heroGone(1); sigWrap.style.setProperty('--glow-o', '0');
         kill(heroA); heroA = null;
       } else {
         var m = getComputedStyle(brandImg).transform; b0 = m && m !== 'none' ? parseFloat(m.split('(')[1]) || 1 : 1;
@@ -603,9 +610,12 @@
         if (fl.m === undefined) fl.m = p0;
         if (dp > 0) { fl.m = Math.min(MG, Math.max(fl.m + dp, p, fl.mv || 0)); fl.dn = null; }
         else if (dp < 0) {
-          if (!fl.dn) { fl.dn = { m: fl.m, p: p0 }; if (fl.m >= MG - .02) fl.k = 1; }
-          fl.m = Math.min(fl.m, fl.dn.m * sm(0, Math.min(.1, fl.dn.p), p));
+          if (!fl.dn) { fl.dn = { m: fl.m, p: p0 }; if (fl.m >= MG - .02) fl.k = 1;
+            /* turned back with only a piece of the deer left: that piece goes, and the light brings the whole deer back */
+            else if (fl.m > LEFT) fl.dn.go = true; }
+          fl.m = Math.min(fl.m, (fl.dn.go ? MG : fl.dn.m) * sm(0, Math.min(.1, fl.dn.p), p));
         }
+        if (fl.dn && fl.dn.go && p > .1) { fl.m = Math.min(MG, fl.m + dt * (MG - LEFT) / 280); if (fl.m >= MG) { fl.dn = { m: MG, p: fl.dn.p }; fl.k = 1; } }
         fl.mv = fl.mv === undefined ? fl.m : Math.max(fl.m, fl.mv - MG * dt / JT.reform); if (fl.mv < .002) fl.mv = 0;
         var jT = fl.k || fl.dn ? 0 : 1; fl.j = fl.j === undefined || fl.mv === 0 ? jT : fl.j + Math.max(-dt / 240, Math.min(dt / 240, jT - fl.j));
       }
@@ -1832,16 +1842,16 @@
     var rmEnd = function (fly) {
       if (!rm) return;
       if (fly) {
-        var lay = [rm.hy && rm.hy.cv, rm.cv, rm.tc, pt].filter(Boolean), r0 = rm;
+        var lay = [rm.hy && rm.hy.cv, rm.cv, rm.tc].filter(Boolean), r0 = rm;
         lay.forEach(function (el) { el.style.transition = 'opacity 240ms linear'; });
         window.requestAnimationFrame(function () { lay.forEach(function (el) { el.style.opacity = '0'; }); });
-        wrap.style.setProperty('--rm-g', '0'); wrap.style.setProperty('--rm-gs', '1'); gate.style.opacity = '1'; gate.style.transform = '';
+        gate.style.opacity = ''; gate.style.transform = '';
         var drop = function () { var k = rm; rm = r0; rmDrop(); rm = k; lay.forEach(function (el) { el.style.transition = ''; }); };
         whenQuiet(drop);
         return;
       }
       rmDrop();
-      pt.style.opacity = '0'; gate.style.opacity = '1'; gate.style.transform = ''; wrap.style.setProperty('--rm-g', '1'); wrap.style.setProperty('--rm-gs', '1');
+      pt.style.opacity = '0'; gate.style.opacity = ''; gate.style.transform = ''; wrap.style.setProperty('--rm-g', '1'); wrap.style.setProperty('--rm-gs', '1');
     };
     var frameMap = function (now) {
       if (done || heroDone) return;
@@ -2142,6 +2152,8 @@
     var heroDone = false;
     var heroEnd = function (fly) {
       if (heroDone) return; heroDone = true;
+      /* the opening's own point of light goes for good, and the glow follows the deer again (site.css, bc-put) */
+      root.classList.add('bc-put');
       if (raf) window.cancelAnimationFrame(raf);
       hero.forEach(function (h) { setMask(h.el, ''); });
       if (mistEl) mistEl.style.setProperty('--bc-fm', '0');
