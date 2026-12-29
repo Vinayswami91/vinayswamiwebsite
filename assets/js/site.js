@@ -21,6 +21,30 @@
     setTimeout(go, cap || 8000);
   }
 
+  /* A picture that did not arrive: hide the browser's empty frame, ask again a few times, and once more when the internet is back. */
+  var lost = [];
+  var askAgain = function (img) {
+    var a = (img.currentSrc || img.src).replace(/([?&])again=\d+&?/, '$1').replace(/[?&]$/, '');
+    var box = img.parentNode;
+    if (box && box.nodeName === 'PICTURE') box.querySelectorAll('source').forEach(function (s) { s.remove(); });
+    img.removeAttribute('srcset');
+    img.src = a + (a.indexOf('?') < 0 ? '?' : '&') + 'again=' + (img.__asked = (img.__asked || 0) + 1);
+  };
+  var isLost = function (img) {
+    var src = img.currentSrc || img.src;
+    if (!src || src.indexOf(window.location.origin + '/') !== 0) return;
+    img.classList.add('is-lost');
+    if (lost.indexOf(img) < 0) {
+      lost.push(img);
+      img.addEventListener('load', function () { img.classList.remove('is-lost'); lost = lost.filter(function (x) { return x !== img; }); }, { once: true });
+    }
+    var n = img.__asked || 0;
+    if (n < 3) window.setTimeout(function () { askAgain(img); }, [500, 2000, 5000][n]);
+  };
+  document.addEventListener('error', function (e) { if (e.target && e.target.nodeName === 'IMG') isLost(e.target); }, true);
+  Array.prototype.forEach.call(document.images, function (img) { if (img.complete && !img.naturalWidth && img.currentSrc) isLost(img); });
+  window.addEventListener('online', function () { lost.slice().forEach(function (img) { img.__asked = 0; askAgain(img); }); });
+
   /* One scroll listener for the page. */
   var scrollJobs = [], scrollQueued = false;
   var onScroll = function (fn) { scrollJobs.push(fn); };
@@ -234,6 +258,15 @@
       hzIo.observe(hzFoot.querySelector('.foot__rise') || hzFoot);
     } else if (hzFoot) hzFoot.classList.add('hz-lit');
   }
+
+  /* The other pages, once everything of their own is in: quietly bring the deer, so Home opens with it at once on slow internet. */
+  if (!document.querySelector('.home-hero') && !(navigator.connection && navigator.connection.saveData)) window.addEventListener('load', function () {
+    window.setTimeout(function () {
+      var im = new Image(); im.fetchPriority = 'low'; im.sizes = '(max-width: 768px) 72vw, 360px';
+      im.srcset = '/assets/images/sigil-720.webp 720w, /assets/images/sigil-900.webp 900w, /assets/images/sigil.webp 1100w'; /* the same as the picture in the hero */
+      im = new Image(); im.fetchPriority = 'low'; im.src = '/assets/images/sigil-flow.webp';
+    }, 1500);
+  });
 
   /* Homepage. */
   var heroSig = document.querySelector('.page-home .home-hero__sigil');
@@ -769,11 +802,18 @@
         docked = true;
         go(false, function () { handing = false; docked = past(); if (docked) go(true); });
       };
+      var isIn = function (im) { return im && im.complete && im.naturalWidth; }, sent = false;
       var whenSettled = function () {
+        if (sent) return; sent = true;
         assetsReady.then(function () { afterTwoFrames(arriveHome); });
       };
       if (document.readyState === 'complete') whenSettled();
-      else window.addEventListener('load', whenSettled, { once: true });
+      else {
+        window.addEventListener('load', whenSettled, { once: true });
+        /* slow internet: the deer does not wait for the rest of the page, only for its own pictures */
+        var early = function () { if (sent) return; if (isIn(heroSig) && isIn(brandImg) && isIn(ecMap)) whenSettled(); else window.setTimeout(early, 200); };
+        window.setTimeout(early, 1200);
+      }
     }
 
     /* [kauyumari] A hidden doorway in the hero sigil, paused by Vinay on 15 Oct 2026. Set to true to turn it on. */

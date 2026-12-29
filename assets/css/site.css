@@ -2020,7 +2020,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
 /* 1:1 Availability. */
 #availability { gap: var(--s-2); }
 
-#alignment.section { padding-bottom: 0; }
+#alignment.section { padding-bottom: clamp(46px, 8.5vw, 88px); }
 
 #scope .scope { justify-items: start; text-align: left; }
 
@@ -3005,7 +3005,6 @@ body .chapters .chapter::before { content: none; }
   .call--beside > * { grid-column: 1; }
   .call--beside > .call__form { grid-column: 2; grid-row: 1 / span 3; }
   .call.call--beside .call__intro .steps { grid-template-columns: minmax(0, 1fr); }
-  .call.call--beside { margin-top: calc(var(--s-5) * -1); }
 }
 @media (min-width: 900px) and (min-height: 760px) {
   .call--beside > .call__form { position: sticky; top: calc(var(--header-h) + 40px); }
@@ -3360,6 +3359,9 @@ main > :last-child { position: relative; z-index: 1; } /* the footer's fade no l
 /* His photos: the same framed picture, corners and size as his live site, standing on the shared lines */
 @media (min-width: 1360px) { body #meet-vinay .editorial { grid-template-columns: minmax(0, 1fr) 520px; } body #meet-vinay .editorial__media--person img { width: min(520px, calc(min(80vh, 812px) * .8)); height: auto; margin-left: auto; display: block; } }
 @media (min-width: 900px) { .grow { margin-top: -9vh; } }
+/* the space under the drawing is the same as under every other section (the drawing itself ends a little above its frame) */
+.grow:not(.grow--words) { margin-bottom: clamp(36px, 8.5vw, 70px); }
+@media (min-width: 1100px) { .grow:not(.grow--words) { margin-bottom: clamp(0px, calc(95px - 6.6vh), 50px); } }
 /* The header stays readable while a bright photo passes under it */
 body .site-head { -webkit-backdrop-filter: blur(16px) brightness(.45); backdrop-filter: blur(16px) brightness(.45); }
 
@@ -3476,3 +3478,5 @@ body main .distilled--sm, body main #bmea .quad h3, body main #bmea h3 { font-si
 
 /* Home, One to one: room between "Session details" and the Alignment Call line, which carries its own link (Vinay, 30 Dec 2026). */
 @media (max-width: 899.98px) { body main #focus .wp-a ~ .statement-lead--sans { margin-top: calc(var(--s-3) * 1.4); } }
+/* a picture that did not arrive never shows the browser's empty frame (site.js asks for it again) */
+img.is-lost { clip-path: inset(50%) !important; }
