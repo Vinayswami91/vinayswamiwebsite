@@ -63,7 +63,9 @@ var lastW=0,again=function(){if(innerWidth!==lastW){lastW=innerWidth;var put=fun
   put('--under',under+'px');put('--hold',hold+'px');over=stage.scrollHeight-stage.clientHeight;
   /* on a short phone the scene is a little taller than the screen: its heading passes, then the rest is held */
   if(kind&&over>2&&over<=110&&!wide){under-=over;put('--under',under+'px');put('--hold',hold+over+'px');over=0}
-  sec.classList.toggle('is-held',!calm&&innerHeight>=480&&over<=2)}size();p=shown=-1;ask()};
+  sec.classList.toggle('is-held',!calm&&innerHeight>=480&&over<=2);
+  /* how far down the scene its first words stand: the page lifts the scene by this, so the space above it is the same as above every section */
+  if(kind!=='arms')put('--rise',Math.round(stage.querySelector('.grow__words').firstElementChild.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px')}size();p=shown=-1;ask()};
 again();addEventListener('scroll',ask,{passive:true});addEventListener('resize',again);addEventListener('load',function(){lastW=0;again()});
 if(D.fonts&&D.fonts.ready)D.fonts.ready.then(function(){lastW=0;again()});
 });

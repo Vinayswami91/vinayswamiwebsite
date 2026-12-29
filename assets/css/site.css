@@ -3481,3 +3481,15 @@ body main .distilled--sm, body main #bmea .quad h3, body main #bmea h3 { font-si
 @media (max-width: 899.98px) { body main #focus .wp-a ~ .statement-lead--sans { margin-top: calc(var(--s-3) * 1.4); } }
 /* a picture that did not arrive never shows the browser's empty frame (site.js asks for it again) */
 img.is-lost { clip-path: inset(50%) !important; }
+
+/* One space between sections everywhere (Vinay, 30 Dec 2026): a held drawing is lifted so its first words, not its frame, stand at the standard distance (--rise comes from tree.js) */
+.grow.grow--words:not(.grow--top) { margin-top: calc(var(--rise, 76px) * -1); }
+@media (max-width: 1099.98px) { .grow:not(.grow--words) { margin-top: calc(var(--section-y) - var(--rise, 98px)); } }
+/* phone: Healing and Coaching are two parts, so Coaching gets the same space above it as a section */
+@media (max-width: 859.98px) { body main .pair--flow { row-gap: calc(var(--section-y) * 2); } }
+/* One to one: Healing and Coaching each open with a large line, like Where do we begin; Individual Sessions says what each kind leans towards in the medium serif */
+body main #healing-coaching .together-statement { font-size: var(--t-display); line-height: 1.08; max-width: none; }
+body main #healing-coaching .together-statement + p { margin-top: var(--s-3); }
+@media (min-width: 860px) { body main .pair--flow { column-gap: var(--s-4); } }
+body main #focus .leans { display: grid; gap: var(--s-2); margin-block: var(--s-2); }
+body main #focus .leans .together-statement { max-width: none; }
