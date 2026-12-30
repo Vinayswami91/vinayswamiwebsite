@@ -1209,6 +1209,15 @@ html.js #not-found:not(.bg-on)::after { background-image: none; opacity: 0; }
 
 .call__intro .steps { width: 100%; }
 
+/* One to one, How to start: the same three steps, held by space instead of circles and lines; only the times are gold */
+.steps--open { row-gap: clamp(24px, 2.2vw, 30px); padding-block: 4px 10px; }
+.steps--open li { display: block; padding: 0; border: 0; }
+.steps--open li::before { content: none; }
+.steps--open strong { font-family: var(--serif); font-size: var(--t-heading); line-height: 1.15; margin-bottom: 6px; }
+.steps--open .when { color: var(--accent-brass); }
+.steps--open .by { display: inline-block; }
+@media (min-width: 860px) and (max-width: 939.98px) { .steps--open { row-gap: calc(56px - (100vw - 860px) * .4); } } /* the narrowest two columns: the steps fill the height beside them */
+
 .offering-list { display: grid; border-top: 1px solid var(--line); }
 
 .metrics--row { border-top: 0; gap: var(--s-3); grid-template-columns: 1fr; }
