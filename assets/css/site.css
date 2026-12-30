@@ -2081,7 +2081,7 @@ html.js :is(.editorial__media, .story__portrait) img:not(.is-loaded) { opacity: 
   content: ""; position: absolute; left: 0; top: -2.5px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-brass);
 }
 
-.chapter__summary { color: var(--muted); max-width: 34ch; font-size: var(--t-body); line-height: 1.6; }
+.chapter__summary { color: var(--muted); max-width: 34ch; font-size: var(--t-lede); line-height: 1.55; }
 
 .chapter__more { border: 0; }
 
