@@ -3493,3 +3493,103 @@ body main #healing-coaching .together-statement + p { margin-top: var(--s-3); }
 @media (min-width: 860px) { body main .pair--flow { column-gap: var(--s-4); } }
 body main #focus .leans { display: grid; gap: var(--s-2); margin-block: var(--s-2); }
 body main #focus .leans .together-statement { max-width: none; }
+
+/* Balance (Vinay, 30 Dec 2026): things that stand side by side start and end together, at every width. */
+/* no paragraph ends on one word alone, where the browser can help it */
+:where(main) :where(p, li, dd, dt, h3) { text-wrap: pretty; }
+/* small laptops: the page keeps the same left edge as on larger ones, instead of a narrow strip in the middle */
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  .has-subnav main .wrap { max-width: min(1120px, 100% - 240px); }
+  .has-subnav main .wrap--narrow { max-width: min(680px, 100% - 240px); }
+}
+@media (min-width: 860px) {
+  /* Healing and Coaching: the two large lines follow their column, so both always take three rows */
+  body main .pair--flow > .pair__item > .prose { container-type: inline-size; }
+  body main #healing-coaching .together-statement { font-size: min(var(--t-display), 10.8cqi); }
+  /* two parts side by side end together: site.js measures the shorter one and shares the missing few pixels between its questions */
+  .pair .accordion-group.accordion-group .accordion > summary { box-sizing: border-box; padding-block: calc(16px + var(--lev, 0px) / 2); }
+  .pair--flow .accordion-group.accordion-group .accordion > summary { min-height: calc(var(--t-lede) * 3.1 - 1px + var(--lev, 0px)); }
+  /* How to start: the note stands beside the button, under Availability */
+  #alignment > .split { row-gap: var(--s-3); grid-template-rows: auto auto 1fr; }
+  #alignment .start-steps { display: contents; }
+  #alignment .start-steps > * { grid-column: 1; justify-self: start; }
+  #alignment .start-steps > .steps { justify-self: stretch; }
+  #alignment > .split > #availability { grid-column: 2; grid-row: 1 / span 3; padding-bottom: 164px; /* always leaves room for the note below it */ }
+  #alignment .start-steps > .start-note { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; }
+  #alignment .start-steps > .btn { grid-row: 3; align-self: end; }
+}
+@media (min-width: 860px) { .metrics--row { grid-template-columns: auto auto auto; } .metrics--row .metric { padding-right: 20px; } }
+@media (min-width: 960px) and (max-width: 1099.98px), (min-width: 1180px) { #alignment > .split > #availability { padding-bottom: 128px; } }
+@media (min-width: 960px) { #why-now :is(p, li) { text-wrap: wrap; } }
+@media (min-width: 768px) and (max-width: 799.98px) { .why--pair .why-now__split { grid-template-columns: 314px 1fr; } }
+
+/* HEADER: one horizon, one light (Vinay, 30 Dec 2026). The line lifts a little under the page you are on and light comes up behind it. site.js moves the light to the page you point at. */
+:root {
+  --line-horizon: linear-gradient(90deg, rgba(48,92,122,0) 0, rgb(48,92,122) 5%, rgb(62,92,106) 16%, rgb(106,91,62) 46%, rgb(112,95,63) 88%, rgba(84,72,52,0) 100%);
+  --hill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23705f3f'/%3E%3Cstop offset='.3' stop-color='%23a98c54'/%3E%3Cstop offset='.5' stop-color='%23f0d69a'/%3E%3Cstop offset='.7' stop-color='%23a98c54'/%3E%3Cstop offset='1' stop-color='%23705f3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 9.5C40 9.5 52 2 80 2S120 9.5 160 9.5V10H0Z' fill='%23060d1a' fill-opacity='.97'/%3E%3Cpath d='M0 9.5C40 9.5 52 2 80 2S120 9.5 160 9.5' fill='none' stroke='url(%23g)' stroke-width='1'/%3E%3C/svg%3E");
+  --hill-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23305c7a'/%3E%3Cstop offset='.3' stop-color='%234388b4'/%3E%3Cstop offset='.5' stop-color='%23bfe4fb'/%3E%3Cstop offset='.7' stop-color='%234388b4'/%3E%3Cstop offset='1' stop-color='%23305c7a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 9.5C30 9.5 39 4 60 4S90 9.5 120 9.5V10H0Z' fill='%23060d1a' fill-opacity='.97'/%3E%3Cpath d='M0 9.5C30 9.5 39 4 60 4S90 9.5 120 9.5' fill='none' stroke='url(%23g)' stroke-width='1'/%3E%3C/svg%3E");
+  --dawn: radial-gradient(50% 32px at 50% calc(100% - 7px), rgba(255,226,164,.46) 0, rgba(var(--glow-gold),.25) 22%, rgba(var(--glow-gold),.09) 55%, rgba(var(--glow-gold),0) 100%);
+}
+@keyframes dawn-breath { from { opacity: .7; } to { opacity: 1; } }
+/* the glass gathers at the top and thins towards the line, so the bar has no slab edge */
+.site-head, .site-head.is-scrolled { background: linear-gradient(rgba(var(--ink-rgb),.5), rgba(var(--ink-rgb),.2)); }
+.site-head__inner { isolation: isolate; }
+/* the line runs whole underneath; where it lifts, the lift lies over it */
+.evo-v3 .site-head__inner::after { background: var(--line-horizon); z-index: -2; }
+/* from page to page the light goes across as itself, with no fade */
+::view-transition-old(nav-lit):not(:only-child) { animation: none; opacity: 1; }
+::view-transition-new(nav-lit):not(:only-child) { display: none; }
+@media (min-width: 1100px) {
+  .nav { gap: clamp(24px, 2.2vw, 34px); }
+  .nav__link[aria-current="page"], .evo-v3 .nav__link[aria-current="page"] { z-index: auto; }
+  .nav__lit { left: 50%; bottom: -1px; width: 160px; height: 40px; margin-left: -80px; transform: none; transform-origin: 50% 100%; background: none; transition: opacity 700ms var(--glow-curve), scale 900ms var(--glow-curve); }
+  .nav__lit::before { content: ""; position: absolute; z-index: -1; left: 14px; right: 14px; top: 0; bottom: 1px; background: var(--dawn); animation: dawn-breath 5.5s var(--glow-curve) var(--at, 0ms) infinite alternate; }
+  .nav__lit::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: var(--hill) 50% 100% / 160px 10px no-repeat; }
+  .nav > .nav__lit { left: 0; bottom: 0; }
+  .nav .nav__link:focus-visible { outline-offset: -4px; box-shadow: none; margin-inline: -10px; padding-inline: 10px; }
+  .nav { position: relative; }
+  /* Home: the light comes up when the deer has landed, and goes down when the deer leaves */
+  html.hz .page-home .site-head:not(.hz-lit) .nav__lit:not(.is-lead), .nav__lit.is-down { opacity: 0; scale: 1 .1; view-transition-name: none; }
+}
+@keyframes nav-lit-rise { from { opacity: 0; transform: scaleY(.2); } }
+@media (prefers-reduced-motion: reduce) { .nav__lit, .nav__lit::before { animation: none !important; transition: none !important; } }
+
+/* Phone and tablet: the light rests under the deer; the menu brings the line down to the page you are on */
+.nav-toggle__bars { gap: 4px; } .nav-toggle__bars i { width: 14px; height: 1.25px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars i:first-child { transform: translateY(2.6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars i:last-child { transform: translateY(-2.6px) rotate(-45deg); }
+.nav-toggle[aria-expanded="true"] { box-shadow: none; }
+@media (max-width: 1099.98px) {
+  .js .site-head:has(.nav-toggle[aria-expanded="true"]) { background: linear-gradient(rgba(var(--ink-rgb),.5), rgba(var(--ink-rgb),0)); }
+  .evo-v3 .site-head .brand { position: relative; }
+  .evo-v3 .site-head .brand::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none; left: 17px; margin-left: -60px; width: 120px; height: 30px; bottom: calc((var(--brand-h, 44px) - var(--header-h)) / 2);
+    background: var(--hill-blue) 50% 100% / 120px 10px no-repeat, radial-gradient(50% 24px at 50% calc(100% - 5px), rgba(150,214,250,.3) 0, rgba(var(--glow-blue),.12) 40%, rgba(var(--glow-blue),0) 100%);
+    transform-origin: 50% 100%; transition: opacity 500ms var(--glow-curve), scale 700ms var(--glow-curve);
+  }
+  .js .nav-mobile { overflow-x: hidden; }
+  .nav-mobile a:not(.btn) { border-bottom: 0; position: relative; justify-content: flex-start; }
+  .nav-mobile a:not(.btn) > span[aria-hidden] { display: none; }
+  .nav-mobile a:not(.btn)[aria-current="page"]::before { content: none; }
+  .nav-mobile > a { filter: blur(4px); transform: none; }
+  .nav-mobile.is-open > a, .nav-going .nav-mobile > a { filter: none; transition: opacity 420ms ease calc(70ms + var(--i,0) * 55ms), filter 520ms ease calc(70ms + var(--i,0) * 55ms), color 180ms ease; }
+  .nav-mobile::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; left: 0; width: 240vw; height: 46px; margin: -46px 0 0 -120vw;
+    background: var(--hill) 50% 100% / 160px 10px no-repeat, var(--dawn) 50% 100% / 150px 46px no-repeat,
+      linear-gradient(90deg, rgba(112,95,63,0) 58vw, rgb(112,95,63)) 0 100% / calc(50% - 79px) 1px no-repeat, linear-gradient(270deg, rgba(112,95,63,0) 40vw, rgb(112,95,63)) 100% 100% / calc(50% - 79px) 1px no-repeat;
+    transform: translate3d(var(--hx, 37px), 0, 0); opacity: 0; transition: transform 300ms var(--glow-curve), opacity 200ms ease 80ms;
+  }
+  .nav-mobile.is-open::before, .nav-going .nav-mobile::before { transform: translate3d(var(--hx, 37px), var(--hy, 0px), 0); opacity: 1; transition: transform 820ms cubic-bezier(.32,.06,.2,1), opacity 240ms ease; }
+  .nav-mobile:not(.has-here)::before { content: none; }
+  .nav-is-open .site-head:has(.has-here) .site-head__inner::after { opacity: 0 !important; transition: opacity 260ms ease !important; }
+  .nav-is-open .evo-v3 .site-head .brand::after { opacity: 0; scale: 1 .1; }
+}
+@media (max-width: 1099.98px) and (prefers-reduced-motion: reduce) { .nav-mobile::before, .nav-mobile > a, .brand::after { transition: none !important; } }
+/* Home: under the small deer only while it is in the header */
+@media (max-width: 1099.98px) {
+  html.hz .page-home .site-head:not(.hz-lit) .brand::after { opacity: 0; scale: 1 .1; }
+}
+/* so the levelling reads true sizes at once when motion is turned off */
+@media (prefers-reduced-motion: reduce) { body main .pair .accordion-group .accordion > summary { transition: none !important; } }
+/* the line is one constant between pages: it is drawn once, on Home, as the deer lands; everywhere else it is simply there */
+html.hz body.evo-v3:not(.page-home) .site-head .site-head__inner::after, html.hz .evo-v3:not(.page-home) .site-head .site-head__inner::after { opacity: 1; clip-path: none; transition: none; }

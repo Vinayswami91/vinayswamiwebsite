@@ -32,10 +32,10 @@
 <link rel="preload" href="assets/fonts/EBGaramond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GilliusADFNo2-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="script" href="assets/min/beacon.js?v=570d2b99">
-<link rel="preload" as="script" href="assets/min/site.js?v=474e93a2">
+<link rel="preload" as="script" href="assets/min/site.js?v=7368f0b2">
 <link rel="preload" as="image" type="image/avif" href="assets/sky/o-d-lightpd-1920.avif" media="(min-width: 769px)">
 <link rel="preload" as="image" type="image/avif" href="assets/sky/o-m-lightpd-t-1080.avif" media="(max-width: 768.98px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/min/site.css?v=5549f9e2">
+<link rel="stylesheet" href="assets/min/site.css?v=29fb8e93">
 <link rel="stylesheet" href="assets/min/sky.css?v=23fb1fc2">
 <script type="application/ld+json">
 {
@@ -96,7 +96,7 @@
 <header class="site-head" id="site-head">
   <div class="site-head__inner">
     <a class="brand" href="./">
-      <span class="mark"><img src="assets/images/sigil-small-84.png?v=202611292200" alt="" width="34" height="35"></span>
+      <span class="mark"><img src="assets/images/sigil-small-84.png?v=202611292200" alt="" decoding="sync" width="34" height="35"></span>
       <span>Vinay Swaminathan</span>
     </a>
     <nav class="nav" aria-label="Primary">
@@ -440,24 +440,24 @@
 
 <section id="alignment" data-nav="How to start" data-scroll-section class="section bg-4" aria-labelledby="o5">
   <div class="wrap split">
-    <div data-reveal="left" class="stack stack--lg">
-      <div class="stack stack--sm">
+    <div class="stack stack--lg start-steps">
+      <div data-reveal="left" class="stack stack--sm">
         <p class="eyebrow">The Alignment Call</p>
         <h2 id="o5"><span class="strong">How to</span> <span class="gold-strong">start</span></h2>
       </div>
-      <ol class="steps">
+      <ol data-reveal="left" class="steps">
         <li><span><strong>Fill in a short form</strong><span>It takes about a minute.</span></span></li>
         <li><span><strong>I write back</strong><span>Within 48 hours, to set up a time.</span></span></li>
         <li><span><strong>We talk</strong><span>A free 30-minute conversation, by phone, WhatsApp or video.</span></span></li>
       </ol>
-      <p>Some of these practices can be intense on the nervous system. Once you reach out, we do a short screening to choose what suits you.</p>
-      <a class="btn btn--solid" href="alignment.html">Request an Alignment Call <span aria-hidden="true">&rarr;</span></a>
+      <p data-reveal="right" class="start-note">Some of these practices can be intense on the nervous system. Once you reach out, we do a short screening to choose what suits you.</p>
+      <a data-reveal="left" class="btn btn--solid" href="alignment.html">Request an Alignment Call <span aria-hidden="true">&rarr;</span></a>
     </div>
     <div id="availability" data-reveal="right" class="stack stack--lg availability">
       <h2 class="marker">Availability</h2>
       <dl class="ruled availability__list">
-        <div><dt>Sessions</dt><dd>Monday to Saturday at 11:00 AM India time.</dd></div>
-        <div><dt>Alignment Calls</dt><dd>Monday to Saturday at 3:00 PM or 3:45 PM India time.</dd></div>
+        <div><dt>Sessions</dt><dd>Monday to Saturday at 11:00&nbsp;AM India time.</dd></div>
+        <div><dt>Alignment Calls</dt><dd>Monday to Saturday at 3:00&nbsp;PM or 3:45&nbsp;PM India time.</dd></div>
         <div><dt>Where</dt><dd>Sessions happen in person in the Auroville bioregion and online, depending on the work.</dd></div>
       </dl>
     </div>
@@ -500,7 +500,7 @@
   </div>
 </footer>
 
-<script src="assets/min/site.js?v=474e93a2" defer></script>
+<script src="assets/min/site.js?v=7368f0b2" defer></script>
 <script src="assets/min/beacon.js?v=570d2b99" defer onerror="window.__bcFail&&__bcFail(true)"></script>
 <script src="assets/min/tree.js?v=0e564e30" defer></script><script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.pdf"}}]},"eagerness":"moderate"}]}</script></body>
 </html>

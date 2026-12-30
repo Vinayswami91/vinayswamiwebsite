@@ -2319,3 +2319,47 @@ var at=function(e){var y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y-scrol
 D.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('details.accordion > summary');if(!s)return;var y=at(s),t=performance.now(),me=hold=t;
  (function f(){if(hold!==me||performance.now()-t>900)return;var d=at(s)-y;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:'instant'});requestAnimationFrame(f)})()},true);
 })();
+
+/* Two parts standing side by side end on the same line: the shorter one's questions take up the difference (never while an answer is open) */
+(function(){
+var D=document,G=D.querySelectorAll('.pair');if(!G.length)return;var wide=matchMedia('(min-width: 860px)'),w=0;
+function level(){Array.prototype.forEach.call(G,function(p){
+ var g=Array.prototype.filter.call(p.querySelectorAll('.accordion-group'),function(e){return e.closest('.pair')===p});
+ g.forEach(function(e){e.style.removeProperty('--lev')});if(!wide.matches||g.length<2)return;
+ var end=g.map(function(e){var y=e.getBoundingClientRect().top;Array.prototype.forEach.call(e.querySelectorAll('summary'),function(s){y+=s.getBoundingClientRect().height+1});return y}),m=Math.max.apply(null,end);
+ g.forEach(function(e,i){var d=m-end[i],n=e.querySelectorAll('summary').length;if(n&&d>1&&d<140)e.style.setProperty('--lev',(d/n).toFixed(2)+'px')})})}
+level();addEventListener('load',level);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(level);
+if('ResizeObserver' in window){var ro=new ResizeObserver(level);Array.prototype.forEach.call(D.querySelectorAll('.pair :is(p,h2,h3,figure,svg,img)'),function(e){if(!e.closest('details')&&!e.parentNode.closest('figure,svg'))ro.observe(e)})} /* whenever the words themselves change height: a font arriving, larger text */
+addEventListener('resize',function(){if(innerWidth!==w){w=innerWidth;level()}},{passive:true});
+})();
+
+/* The header's one light: it rests under the page you are on, goes along the line to the page you point at, and comes back. On a phone the line comes down to your page. */
+(function(){
+var D=document,head=D.getElementById('site-head'),nav=head&&head.querySelector('.nav'),inner=head&&head.querySelector('.site-head__inner');if(!nav||!inner)return;
+var wide=matchMedia('(min-width: 1100px)'),calm=matchMedia('(prefers-reduced-motion: reduce)'),root=D.documentElement;
+var lit=nav.querySelector('.nav__lit'),own=!!lit;if(!lit){lit=D.createElement('span');lit.className='nav__lit is-down';lit.setAttribute('aria-hidden','true');nav.appendChild(lit)}
+var home=D.body.classList.contains('page-home'),x=0,v=0,to=0,raf=0,last=0,zero=0,lead=false,back=0,fine=matchMedia('(hover: hover)');
+function mid(e){var r=e.getBoundingClientRect();return r.left+r.width/2}
+function measure(){zero=own?mid(lit.parentNode):nav.getBoundingClientRect().left}
+function seen(){return own?!home||lead||head.classList.contains('hz-lit'):lead}
+function draw(){lit.style.transform=x||v?'translate3d('+x.toFixed(2)+'px,0,0) scaleY('+(1/(1+Math.abs(v)/520)).toFixed(3)+')':''}
+function tick(t){var dt=Math.min(.032,(t-last)/1000||.016);last=t;var k=52,c=14.4;v+=((to-x)*k-v*c)*dt;x+=v*dt;if(Math.abs(to-x)<.3&&Math.abs(v)<4){x=to;v=0;raf=0;draw();return}draw();raf=requestAnimationFrame(tick)}
+function go(p){to=p;if(calm.matches){x=to;v=0;draw();return}if(!raf&&x!==to){last=performance.now();raf=requestAnimationFrame(tick)}}
+function mark(){lit.classList.toggle('is-lead',lead);if(!own)lit.classList.toggle('is-down',!lead)}
+function show(a){if(!wide.matches)return;clearTimeout(back);measure();var p=mid(a)-zero;if(!seen()){x=to=p;v=0;draw()}lead=true;mark();go(p)}
+function rest(){if(root.classList.contains('nav-going'))return;var stay=own&&(!home||head.classList.contains('hz-lit'));lead=false;mark();if(stay)go(0)}
+Array.prototype.forEach.call(nav.querySelectorAll('a'),function(a){a.addEventListener('pointerenter',function(){if(fine.matches)show(a)});a.addEventListener('focus',function(){if(a.matches(':focus-visible'))show(a)});a.addEventListener('blur',function(){clearTimeout(back);back=setTimeout(rest,120)})});
+nav.addEventListener('pointerleave',function(){clearTimeout(back);back=setTimeout(rest,220)});
+/* the breath keeps one clock, so it does not skip between pages */
+lit.style.setProperty('--at','-'+(Date.now()%11000)+'ms');
+function home0(){x=to=0;v=0;lead=false;mark();draw()}
+addEventListener('resize',home0,{passive:true});addEventListener('pageshow',function(e){if(e.persisted)home0()});
+/* Home: when the deer lands after a pointed-at light has gone, the light rises under Home again */
+if(own&&home)new MutationObserver(function(){if(!lead&&!raf&&x&&head.classList.contains('hz-lit')){x=to=0;draw()}}).observe(head,{attributes:true,attributeFilter:['class']});
+/* phone */
+var m=D.getElementById('nav-mobile'),tog=D.getElementById('nav-toggle');if(!m||!tog)return;
+function here(a){if(!a)return;var w=D.createRange();w.selectNodeContents(a.firstChild);var r=w.getBoundingClientRect(),b=a.getBoundingClientRect(),t=m.getBoundingClientRect();m.style.setProperty('--hx',Math.round(r.left+r.width/2-t.left)+'px');m.style.setProperty('--hy',Math.round(b.bottom-t.top+m.scrollTop-6)+'px')}
+var cur=m.querySelector('a[aria-current="page"]');m.classList.toggle('has-here',!!cur);
+tog.addEventListener('click',function(){here(cur)},true);addEventListener('resize',function(){if(m.classList.contains('is-open'))here(cur)},{passive:true});
+m.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a:not(.btn)');if(a&&!e.metaKey&&!e.ctrlKey)here(a)},true);
+})();
