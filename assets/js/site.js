@@ -880,7 +880,10 @@
         var sun = round(over, sx, sy, D, glow), beat = [{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: .75, offset: .42 }, { transform: 'scale(1.3)', opacity: 0 }];
         /* slow internet: the sun keeps calling, a breath at a time, until the night has come */
         var breathe = function () { if (gone || me.off) return; move(sun, beat, 2600, 0, 'ease-in-out'); drop(2600, 500, .3); wave(sx, sy, false, 2300, 300); timers.push(window.setTimeout(breathe, 3000)); }; timers.push(window.setTimeout(breathe, 2300));
-        var clear = me.clear = function () { gone = true; timers.forEach(window.clearTimeout); under.remove(); water.remove(); over.remove(); document.removeEventListener('keydown', esc, true); if (k.touch === me) k.touch = null; };
+        var clear = me.clear = function () { gone = true; timers.forEach(window.clearTimeout); under.remove(); water.remove(); over.remove(); document.removeEventListener('keydown', esc, true); window.removeEventListener('resize', moved); if (k.touch === me) k.touch = null; };
+        /* the window changed in the middle of the touch: its light moves with the deer, the night still reaches every corner */
+        var moved = function (again) { if (gone) return; var q = heroSig.getBoundingClientRect(), n = q.width / r.width, wide = Math.max(1, Math.hypot(window.innerWidth, window.innerHeight) / far / n), to = function (n) { return 'translate(' + (q.left + q.width / 2) + 'px,' + (q.top + q.height * .5385) + 'px) scale(' + n + ') translate(' + -sx + 'px,' + -sy + 'px)'; }; [under, water, over].forEach(function (e) { e.style.overflow = 'visible'; e.style.transformOrigin = '0 0'; e.style.transform = to(e === under ? n * wide : n); }); if (again !== true) timers.push(window.setTimeout(moved, 350, true)); };
+        window.addEventListener('resize', moved);
         /* the night is here: its own deer stands in the same place, so this one melts into it, already moving; the sun's light fades by itself */
         me.pass = function () { me.off = true; over.style.pointerEvents = 'none'; body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out', fill: 'both' }); timers.push(window.setTimeout(clear, 1400)); };
         /* touched by accident, touched again: everything folds back into the sun */
@@ -904,7 +907,7 @@
         var out = G(1, a.destination), far = room(a), wet = G(.7, out), dry = low(1100, G(.8, out)); far.connect(wet); dry.connect(far);
         /* each ring comes back, softer and duller, from one side and then the other */
         var L = a.createDelay(1), R = a.createDelay(1), ring = G(.32, L); L.delayTime.value = .41; R.delayTime.value = .47; L.connect(side(-.7, dry)); L.connect(low(700, G(.5, R))); R.connect(side(.7, dry)); R.connect(G(.4, L));
-        var tone = function (f, at, rise, fall, loud, into) { var o = a.createOscillator(), g = G(0, into), b = t + at, n = 24, c = new Float32Array(n), i; for (i = 0; i < n; i++) c[i] = loud * (.5 - .5 * Math.cos(Math.PI * i / (n - 1))); o.frequency.value = f; g.gain.setValueCurveAtTime(c, b, rise); g.gain.setTargetAtTime(0, b + rise + .005, fall); o.connect(g); o.start(b); o.stop(b + rise + fall * 8); };
+        var tone = function (f, at, rise, fall, loud, into) { var o = a.createOscillator(), g = G(0, into), b = t + at, n = 24, c = new Float32Array(n), i; for (i = 0; i < n; i++) c[i] = loud * (.5 - .5 * Math.cos(Math.PI * i / (n - 1))); o.frequency.value = f; for (i = 0; i < n; i++) g.gain[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](c[i], b + rise * i / (n - 1)); g.gain.setTargetAtTime(0, b + rise, fall); o.connect(g); o.start(b); o.stop(b + rise + fall * 8); };
         [[146.8, 0, .16, .070, 0], [220, .34, .22, .050, -.25], [246.9, .74, .26, .042, .3], [293.7, 1.32, .32, .040, -.4]].forEach(function (q) { var e = side(q[4], dry); tone(q[0], q[1], q[2], .55, q[3], e); tone(q[0], q[1], q[2], .55, q[3], ring); });
         /* the ground */
         var pad = G(0, dry), wave = G(1, pad), lap = a.createOscillator(), deep = G(.22, wave.gain); pad.gain.setValueAtTime(0, t); pad.gain.linearRampToValueAtTime(1, t + 1.1); pad.gain.setTargetAtTime(0, t + 4, 1.15);
@@ -915,7 +918,8 @@
       var go = function (key) {
         if (!resting() || k.touch) return;
         if (!reduce.matches && heroSig.animate) { k.touch = touch(); sigWrap.classList.remove('dn-near'); }
-        var AC = window.AudioContext || window.webkitAudioContext, here = k.touch, wake = function () { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (AC && !k.ac) { try { k.ac = new AC({ latencyHint: 'playback' }); } catch (e) {} } if (k.ac && k.ac.state !== 'running') k.ac.resume(); splash(); if (k.ac && k.voiced) k.voiced(); };      /* 'playback': the sound keeps a longer breath in hand, so a busy computer cannot make it crackle. audioSession: an iPhone with its side switch on silent still plays it, as it does a video */
+        var AC = window.AudioContext || window.webkitAudioContext, here = k.touch, wake = function () { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (AC && !k.ac) { try { k.ac = new AC({ latencyHint: 'playback' }); } catch (e) {} } try { if (k.ac && k.ac.state !== 'running') k.ac.resume(); splash(); } catch (e) {} if (k.ac && k.voiced) k.voiced(); };      /* whatever happens to the sound, the journey goes on */
+             /* 'playback': the sound keeps a longer breath in hand, so a busy computer cannot make it crackle. audioSession: an iPhone with its side switch on silent still plays it, as it does a video */
         if (here && !/Apple/.test(navigator.vendor) && !k.ac) stir().then(function () { if (k.touch === here && !here.folding) wake(); }); else wake();      /* must happen inside the tap on Apple's browsers; the others allow it a little later, once the sound has been woken behind the picture */
         window.requestAnimationFrame(function () { window.setTimeout(function () { if (k.open) k.open(key); else { k.asked = !!key; fetchIt(); } }, 0); });      /* the light is on the screen first */
       };

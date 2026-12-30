@@ -26,7 +26,7 @@
   var build = function () {
     box = document.createElement('div'); box.className = 'dn'; box.hidden = true; box.tabIndex = -1;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The deer at night. Tap anywhere, or press Escape, to return. Pinch to look closer.');
-    box.innerHTML = '<div class="dn__veil"></div><div class="dn__hole"><div class="dn__far"></div><div class="dn__world"><img alt="A glowing deer on a rock at night, beside a path that leads to a small fire and on into the mountains, under a full moon." draggable="false"><video muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video><div class="dn__fine" aria-hidden="true"></div><canvas class="dn__small" aria-hidden="true"></canvas></div></div>' +
+    box.innerHTML = '<div class="dn__veil"></div><div class="dn__hole"><div class="dn__world"><img alt="A glowing deer on a rock at night, beside a path that leads to a small fire and on into the mountains, under a full moon." draggable="false"><video muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video><div class="dn__fine" aria-hidden="true"></div><canvas class="dn__small" aria-hidden="true"></canvas></div></div>' +
       '<div class="dn__glow"></div><canvas class="dn__face dn__halo" aria-hidden="true"></canvas><canvas class="dn__near" aria-hidden="true"></canvas><img class="dn__face" alt="" draggable="false">' +
       '<button type="button" class="dn__sound" data-on="false"><b>Mute</b><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>';
     document.body.appendChild(box);
@@ -43,7 +43,10 @@
     });
     closer.init();
     box.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-    window.addEventListener('resize', function () { if (state !== 'closed') { place(); closer.fit(); } });
+    /* the window can change at any moment, also half way along the road (made smaller, turned, zoomed): everything is laid out again and the journey goes on from the same place. Once more a breath later, when the page behind has settled */
+    var again = 0, refit = function () { if (state === 'closed' || box.hidden) return; place(); near.fit(); closer.fit(); reroute(); };
+    window.addEventListener('resize', function () { refit(); clearTimeout(again); again = setTimeout(refit, 350); });
+    if (window.visualViewport) ['resize', 'scroll'].forEach(function (n) { visualViewport.addEventListener(n, function () { if (state !== 'closed' && !box.hidden && (view()[2] !== 1 || box.style.transform)) refit(); }); });
     document.addEventListener('visibilitychange', function () { if (state === 'closed') return; if (document.hidden) { film.pause(); sound.hush(true); } else { play(); sound.hush(false); } });
   };
   /* the close-up: drawn with the graphics chip only while travelling. Without it (or if its pictures fail) the sigil simply fades in over the deer, just as late */
@@ -64,17 +67,17 @@
     /* nod: the deer of the night holds its head high, the sigil looks at you with its nose lowered. So nothing stretches: every place goes round the neck on its own arc, all together, as one head (two views of a turning thing give every view in between). The nose, while it is raised or lowered, comes a little nearer to the eye */
     var NOD = 'uniform float n;vec2 nod(vec2 d,vec2 g){const float F=.90;vec2 c=vec2(835.7,1155.7),a=d-c,b=g-c;float k=clamp(n,0.,1.),y=(a.y*sin(F*(1.-n))+b.y*sin(F*n))/sin(F),l=smoothstep(0.,110.,max(a.y,b.y));return c+vec2(mix(a.x,b.x,n)*(1.+.07*l*sin(3.14159*k)),y);}';
     var VS = 'attribute vec4 a;uniform vec4 T;uniform vec2 S;varying vec2 d,g,p;varying float x;' + WAVE + NOD + 'void main(){d=a.xy;g=a.zw;x=mine(g);p=T.xy+(nod(d,g)-vec2(835.7,1155.7))*T.z;gl_Position=vec4(p.x/S.x*2.-1.,1.-p.y/S.y*2.,0.,1.);}';
-    var SHOW = 'uniform sampler2D A;uniform float v;uniform vec4 L;uniform vec2 Z;float shown(vec2 f){float a=texture2D(A,clamp(((f-vec2(835.7,1155.7))*L.x+L.yz)/Z,0.,1.)).r,o=smoothstep(-60.,120.,max(-f.x,f.x-1080.))*(1.-L.w);a=mix(a,mix(.80,.52,smoothstep(560.,1250.,f.y)),o);return smoothstep(0.,1.,(v*1.24-a)/.24);}';
+    var SHOW = 'uniform sampler2D A;uniform float v;uniform vec4 L;uniform vec2 Z;float shown(vec2 f,float v){float a=texture2D(A,clamp(((f-vec2(835.7,1155.7))*L.x+L.yz)/Z,0.,1.)).r,o=smoothstep(-60.,120.,max(-f.x,f.x-1080.))*(1.-L.w);a=mix(a,mix(.80,.52,smoothstep(560.,1250.,f.y)),o);return smoothstep(0.,1.,(v*1.24-a)/.24);}';
     var FS = 'precision highp float;varying vec2 d,g,p;varying float x;uniform sampler2D N,K,F;uniform vec4 B;uniform float asp;' + SHOW + 'float st(float a,float b,float x){return smoothstep(a,b,x);}void main(){vec2 u=(d-vec2(640.,985.))/420.,q=min(u,1.-u);vec2 k=texture2D(K,u).rg;vec3 c=texture2D(N,u).rgb;' +
-      'float e=st(0.,.10,min(q.x,q.y)),al=max(k.g,shown(d)*max(k.r,e*(1.-L.w))*e);vec2 s=vec2((g.x-835.7)/146.6+.5,(g.y-1155.7)/(146.6*asp)+.5385);vec4 f=texture2D(F,s)*step(0.,min(min(s.x,s.y),min(1.-s.x,1.-s.y)));' +
-      'float out1=1.-st(.46,.98,x),in1=st(.22,.80,x);vec4 D=vec4(c*al,al)*out1;float w=st(.06,.40,x)*(1.-st(.50,.96,x));vec4 o=f*in1+D*(1.-f.a*in1*.55);gl_FragColor=vec4(o.rgb*(1.+.42*w),o.a)*B.y;}';
+      'float e=st(0.,.10,min(q.x,q.y)),al=max(k.g,shown(d,v-.11*st(70.,330.,distance(d,vec2(835.7,1155.7)))*(1.-st(.05,.20,v)))*max(k.r,e*(1.-L.w))*e);vec2 s=vec2((g.x-835.7)/146.6+.5,(g.y-1155.7)/(146.6*asp)+.5385);vec4 f=texture2D(F,s)*step(0.,min(min(s.x,s.y),min(1.-s.x,1.-s.y)));' +
+      'float in1=st(.26,.80,x);vec4 D=vec4(c*al,al);float w=4.*in1*(1.-in1);vec4 o=mix(D,f,in1);gl_FragColor=vec4(o.rgb*(1.+.20*w),o.a)*B.y;}';
     /* what has not appeared yet stays dark; and the soft light round the head as it turns */
     var CV = 'attribute vec4 a;varying vec2 p;uniform vec2 S;void main(){p=a.xy*S;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}';
-    var CF = 'precision highp float;varying vec2 p;uniform vec4 T,B;uniform vec2 S;' + SHOW + 'void main(){vec2 f=vec2(835.7,1155.7)+(p-T.xy)/T.z;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.55)-.5,c=B.z*(1.-shown(f)),r=length(p-T.xy)/B.x;vec3 h=vec3(.10,.34,.72)*.24*exp(-r*r*4.5)*(1.-.45*exp(-r*r*40.))*B.w*(1.-smoothstep(.75,1.15,r));gl_FragColor=vec4(vec3(.0118,.0314,.098)*c+h+n*.006*(c*B.w+B.w),c);}';
+    var CF = 'precision highp float;varying vec2 p;uniform vec4 T,B;uniform vec2 S;' + SHOW + 'void main(){vec2 f=vec2(835.7,1155.7)+(p-T.xy)/T.z;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.55)-.5,c=B.z*(1.-shown(f,v)),r=length(p-T.xy)/B.x;vec3 h=vec3(.10,.34,.72)*.24*exp(-r*r*4.5)*(1.-.45*exp(-r*r*40.))*B.w*(1.-smoothstep(.75,1.15,r));gl_FragColor=vec4(vec3(.0118,.0314,.098)*c+h+n*.006*(c*B.w+B.w),c);}';
     /* the points of light */
     var PV = 'attribute vec4 a;attribute vec4 c1,c2;uniform vec4 T;uniform vec2 S;uniform float now,dpr;varying vec4 c;' + WAVE + NOD + 'void main(){vec2 d=a.xy/20.,g=d+a.zw/1000.,o=g-vec2(835.7,1155.7);float s=c2.w,x=mine(g),q=smoothstep(.10+.10*s,.72+.16*s,x),b=smoothstep(0.,.30,x)*(1.-smoothstep(.62,1.,x));' +
       'float an=s*40.+q*1.2;vec2 z=nod(d,g)+(normalize(o+.01)*(.5+.9*s)+vec2(cos(an),sin(an))*.5)*sin(3.14159*q);vec2 p=T.xy+(z-vec2(835.7,1155.7))*T.z;gl_Position=vec4(p.x/S.x*2.-1.,1.-p.y/S.y*2.,0.,1.);' +
-      'gl_PointSize=(3.4+4.6*c2.z)*T.z*.66*dpr;c=vec4(mix(c1.rgb,vec3(c1.a,c2.xy),q),b*(.44+.05*sin(now*.7+s*31.)));}';
+      'gl_PointSize=(3.4+4.6*c2.z)*T.z*.66*dpr;c=vec4(mix(c1.rgb,vec3(c1.a,c2.xy),q),b*(.26+.03*sin(now*.7+s*31.)));}';
     var PF = 'precision mediump float;varying vec4 c;uniform vec4 B;void main(){float r=length(gl_PointCoord-.5)*2.,i=(exp(-r*r*11.)*.80+exp(-r*r*3.2)*.40)*(1.-smoothstep(.7,1.,r));gl_FragColor=vec4(c.rgb*i,i*.35)*c.a*B.y;}';
     var tx = function (key, unit, src) { var n = !tex[key]; if (n) tex[key] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex[key]); if (n) [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); }); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, key === 'F'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
     var made = {}, bufs = {}, asp = 1, pure = false;      /* pure: the first picture is still the one in place, so it need not be sent again */
@@ -111,14 +114,15 @@
       if (p.turn > 0 && p.turn < 1) { use('dots', p, now / 1000); gl.drawArrays(gl.POINTS, 0, dots); }
     };
     var HEAD_S = function () { return g.small * g.sw / TALL.head; };                                                        /* one px of the tall picture's deer on this screen */
-    me.init = function (c) { cv = c; cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); gl = null; me.on = false; box.classList.remove('is-drawn'); }); };
+    me.init = function (c) { cv = c; cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); gl = null; me.on = false; box.classList.remove('is-drawn'); reroute(); }); cv.addEventListener('webglcontextrestored', function () { ready = null; }); };      /* the computer took its graphics chip away for a moment: this journey ends simply, the next one is whole again */
+    me.fit = function () { if (gl && me.on && cv.style.display === 'block') size(); };
     me.load = function () {
       var one = function (src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); };
       return Promise.all([one(DIR + 'deer-near.webp' + V), one(DIR + 'deer-near-mask.webp' + V), one(sig.currentSrc || sig.src), one(DIR + SC.dawn + V), fetch(DIR + 'deer-twin.bin' + V).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })]).then(function (a) { img = a; asp = a[2].naturalHeight / a[2].naturalWidth; if (calm()) { me.on = false; return; } return Promise.all(['N', 'K', 'F', 'A'].map(function (n, i) { return flat(a[i], n); })).then(function (b) { img = b; if (!setup(a[4])) { me.on = false; return; } return b.reduce(function (p, i, n) { return p.then(breath).then(function () { tx('NKFA'.charAt(n), n, i); }); }, Promise.resolve()).then(function () { pure = true; me.on = !gl.getError(); }); }); }).catch(function () { me.on = false; });
     };
     /* the living close-up: if it is not here yet on the way in, the still one stands in; it is there for the way back */
     me.film = function () { if (vid || !me.on || thrift) return; vid = document.createElement('video'); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.preload = 'auto'; reel(vid, 'deer-near', TALL.level); fine.take(vid); vid.load(); };
-    var size = function () { var q = Math.min(2, window.devicePixelRatio || 1), a = Math.round(g.w * q), b = Math.round(g.h * q); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } gl.viewport(0, 0, a, b); cv.style.display = 'block'; };
+    var size = function () { var d = window.devicePixelRatio || 1, q = Math.min(d, window.matchMedia('(pointer: fine)').matches ? Math.max(2, Math.min(4, Math.sqrt(5.2e6 / (g.w * g.h)))) : 2), a = Math.round(g.w * q), b = Math.round(g.h * q); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } gl.viewport(0, 0, a, b); cv.style.display = 'block'; };
     /* everything is drawn once, unseen, so the first real frame costs nothing */
     me.warm = function () { if (!me.on || !gl) return; size(); var p = road(.3); use('dark', p, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); use('face', p, 0); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0); use('dots', p, 0); gl.drawArrays(gl.POINTS, 0, dots); gl.clear(gl.COLOR_BUFFER_BIT); };
     me.go = function (b) {
@@ -158,8 +162,8 @@
   var ready = null;
   /* which picture this screen gets; asked again at every opening, for a phone that was turned or a window that was drawn wider */
   var pick = function () {
-    var want = window.innerWidth / window.innerHeight > 1.15 ? WIDE : TALL; if (SC === want) return; SC = want; W = SC.W; H = SC.H; SUN = SC.sun; HEAD = SC.head; ready = null; night.scene();
-    film.classList.remove('is-on'); if (film.firstChild) { film.textContent = ''; film.load(); } box.querySelector('.dn__far').style.backgroundImage = SC.wide ? 'none' : 'url("' + DIR + 'deer-night-far.jpg' + V + '")';
+    var want = window.innerWidth / window.innerHeight > 1.1 ? WIDE : TALL; if (SC === want) return; SC = want; W = SC.W; H = SC.H; SUN = SC.sun; HEAD = SC.head; ready = null; night.scene();
+    film.classList.remove('is-on'); if (film.firstChild) { film.textContent = ''; film.load(); }
   };
   var load = function () {
     if (!box) build();
@@ -173,14 +177,19 @@
   };
   var play = function () { var p = film.play(); if (p && p.catch) p.catch(function () {}); };
 
+  /* someone may have pinched the page itself larger before touching the deer: [how far in from the left, from the top, how many times]. The night then lies over exactly what they see */
+  var view = function () { var v = window.visualViewport; return v && v.scale > 1.01 ? [v.offsetLeft, v.offsetTop, v.scale] : [0, 0, 1]; };
+  var spot = function (x, y) { var v = view(); return [(x - v[0]) * v[2], (y - v[1]) * v[2]]; };
+  /* the page stands still beneath the night, also where a scroll bar takes room of its own */
+  var lock = function (on) { if (on) { var n = window.innerWidth - root.clientWidth; root.style.paddingRight = n > 0 ? n + 'px' : ''; } else root.style.paddingRight = ''; root.classList.toggle('dn-on', on); };
   /* where the film lies, where the deer's head is in it, and where the sigil is on the page */
   var place = function () {
-    var w = box.clientWidth, h = box.clientHeight, wide = !SC.wide && w / h > .83, s = wide ? h / H : Math.max(w / W, h / H);
-    var x = wide ? (w - W * s) / 2 : (w - W * s) * .58, y = wide ? 0 : Math.max((h - H * s) * .55, -.105 * H * s);      /* an upright tablet keeps the moon and the rock */
+    var v = view(); box.style.transform = v[2] === 1 ? '' : 'translate(' + v[0] + 'px,' + v[1] + 'px) scale(' + 1 / v[2] + ')';
+    var w = box.clientWidth, h = box.clientHeight, s = Math.max(w / W, h / H), x = (w - W * s) * .58, y = Math.max((h - H * s) * .55, -.105 * H * s), R = h / s;      /* an upright tablet keeps the moon and the rock */
+    if (!SC.wide && R < 1239) y = -Math.min(Math.max(470, 1480 - R), 1000, H - R) * s;      /* a window nearly as wide as high has no room for the moon as well: mountains, fire, path and deer fill it */
     if (SC.wide) { x = Math.max(w - W * s, Math.min((w - W * s) * .28, w - 1870 * s)); y = -Math.min((H * s - h) * .5, 115 * s); }      /* moon, fire and deer stay in the window whatever its shape */
-    box.classList.toggle('dn--wide', wide);
     world.style.left = x + 'px'; world.style.top = y + 'px'; world.style.width = W * s + 'px'; world.style.height = H * s + 'px'; fine.place(s);
-    var r = sig.getBoundingClientRect(), hx = x + SUN[0] * s, hy = y + SUN[1] * s;
+    var r = sig.getBoundingClientRect(); r = { left: (r.left - v[0]) * v[2], top: (r.top - v[1]) * v[2], width: r.width * v[2], height: r.height * v[2] }; var hx = x + SUN[0] * s, hy = y + SUN[1] * s;
     world.style.transformOrigin = SUN[0] * s + 'px ' + SUN[1] * s + 'px';
     g = { w: w, h: h, hx: hx, hy: hy, sx: r.left + r.width * FACE[0], sy: r.top + r.height * FACE[1], sw: r.width, sh: r.height, sl: r.left, st: r.top, z: r.width / (HEAD * s), small: HEAD * s / r.width };
     [[face, 0], [halo, 60]].forEach(function (q) { var e = q[0], m = q[1]; e.style.width = r.width + 2 * m + 'px'; e.style.height = r.height + 2 * m + 'px'; e.style.left = r.left - m + 'px'; e.style.top = r.top - m + 'px'; e.style.transformOrigin = m + FACE[0] * r.width + 'px ' + (m + FACE[1] * r.height) + 'px'; }); shine(r.width, r.height);
@@ -201,22 +210,27 @@
   };
   var lane = function (u) {
     var gl = near.on, c = ease((u - .24) / .76), z = Math.pow(g.z, 1 - c), at = g.z === 1 ? c : (g.z - z) / (g.z - 1), gather = Math.pow(Math.sin(Math.PI * Math.min(1, u / .64)), 1.5), line = function (a, b) { return Math.max(0, Math.min(1, (u - a) / (b - a))); };
-    var X = g.sx + (g.hx - g.sx) * at, Y = g.sy + (g.hy - g.sy) * at, far = Math.hypot(Math.max(X, g.w - X), Math.max(Y, g.h - Y)) * 2.3, t = line(.11, .52), come = function (q) { var s = Math.max(0, Math.min(1, (q - .42) / .58)); return s * .45 + s * s * (3 - 2 * s) * .55; };
-    return { X: X, Y: Y, z: z, f: z * g.small, veil: ease(u / .15), face: (1 - ease((u - (gl ? .07 : .30)) / (gl ? .05 : .22))) * ease(u / .03), halo: ease(u / .15) * (1 - ease((u - (gl ? .09 : .30)) / (gl ? .09 : .22))), glow: gather, near: ease((z - 1.02) / .45) * ease((u - .04) / .04), turn: 1 - (t * .5 + t * t * (3 - 2 * t) * .5), nod: nod(line(.11, .46)),
-      show: come(u), body: come(u + .045 * line(.42, .52)),      /* the deer is whole a breath before its rock */
+    var X = g.sx + (g.hx - g.sx) * at, Y = g.sy + (g.hy - g.sy) * at, far = Math.hypot(Math.max(X, g.w - X), Math.max(Y, g.h - Y)) * 2.3, t = line(.11, .52), w = 1 - c, L = Math.max(.01, Math.abs(Math.log(g.z))), n0 = Math.min(.03, .0198 / L), n1 = Math.min(.40, .385 / L), come = function (q) { var s = Math.max(0, Math.min(1, (q - .42) / .58)); return s * .45 + s * s * (3 - 2 * s) * .55; };
+    return { X: X, Y: Y, z: z, f: z * g.small, veil: ease(u / .15), face: (1 - ease((u - (gl ? .07 : .30)) / (gl ? .05 : .22))) * ease(u / .03), halo: ease(u / .15) * (1 - ease((u - (gl ? .09 : .30)) / (gl ? .09 : .22))), glow: gather, near: ease((w - n0) / (n1 - n0)) * ease((u - .04) / .04), turn: 1 - (t * .5 + t * t * (3 - 2 * t) * .5), nod: nod(line(.11, .46)),
+      show: come(u), body: come(u + .045 * line(.42, .52) + .055 * (1 - line(.46, .60))),      /* the deer is whole a breath before its rock, and its neck stays with the head until the head begins to turn */
       cover: gl ? ease((u - .16) / .05) : 0, land: gl ? ease((u - .24) / .05) : ease((u - .36) / .20), r: g.sw * .30 * ease((u - .34) / .14) + far * Math.pow(ease((u - .38) / .60), 1.7) };
   };
   /* how far the nose is lowered: 0 held high, 1 the sigil. Before it moves it gathers itself, a breath the other way, and it comes to rest from just beyond, as a living head does */
   var nod = function (t) { var s = Math.sin(2 * Math.PI * t); return 1 - ease((t - .12) / .76) + (t < .5 ? .07 : -.07) * s * s; };
   var put = function (p) { return 'translate(' + (p.X - g.hx) + 'px,' + (p.Y - g.hy) + 'px) scale(' + p.z + ')'; };
-  var travel = function (back) {
+  var way_back = false, frames = function (back) {
     var n = 180, f = { world: [], face: [], halo: [], glow: [], veil: [], hole: [] };
     for (var i = 0; i <= n; i++) {
       var p = road(way_(back ? 1 - i / n : i / n)), mv = put(p), fv = 'translate(' + (p.X - g.sx) + 'px,' + (p.Y - g.sy) + 'px) scale(' + p.f + ')';
       f.world.push(near.on ? { '--at': i } : { transform: mv }); f.face.push({ transform: fv, opacity: p.face }); f.halo.push({ transform: fv, opacity: p.halo }); f.glow.push({ transform: 'translate(' + (p.X - g.sx) + 'px,' + (p.Y - g.sy) + 'px) scale(' + (.75 + .17 * p.glow) * Math.sqrt(p.f) + ')', opacity: near.on ? 0 : .5 * p.glow });
       f.veil.push({ opacity: p.veil }); f.hole.push({ '--dn-r': p.r + 'px', '--hx': p.X + 'px', '--hy': p.Y + 'px', opacity: p.land });
     }
-    var o = { duration: back ? OUT : IN, easing: 'linear', fill: 'both' }; live = [world.animate(f.world, o), face.animate(f.face, o), glow.animate(f.glow, o), veil.animate(f.veil, o), hole.animate(f.hole, o), halo.animate(f.halo, o)];
+    return [f.world, f.face, f.glow, f.veil, f.hole, f.halo];
+  };
+  var reroute = function () { if (live.length < 6) return; var f = frames(way_back); live.forEach(function (a, i) { if (a.effect && a.effect.setKeyframes) a.effect.setKeyframes(f[i]); }); };
+  var travel = function (back) {
+    way_back = back; var f = frames(back);
+    var o = { duration: back ? OUT : IN, easing: 'linear', fill: 'both' }; live = [world, face, glow, veil, hole, halo].map(function (e, i) { return e.animate(f[i], o); });
     if (!back && k.touch) live.forEach(function (a) { a.currentTime = at_(FROM) * IN; });      /* the touch has already made it dark */
     near.go(back);
     return live[0];
@@ -399,15 +413,15 @@
     var mid = function (a) { return a.length > 1 ? [(a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2, Math.max(24, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y))] : [a[0].x, a[0].y, 1]; };
     return {
       init: function () {
-        box.addEventListener('pointerdown', function (e) { sound.nudge(); if (e.isPrimary) { fingers = {}; used = false; } if (e.target.closest('.dn__sound')) return; fingers[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; if (list().length > 1) used = true; });
+        box.addEventListener('pointerdown', function (e) { sound.nudge(); if (e.isPrimary) { fingers = {}; used = false; } if (e.target.closest('.dn__sound')) return; var c = spot(e.clientX, e.clientY); fingers[e.pointerId] = { x: c[0], y: c[1], x0: c[0], y0: c[1] }; if (list().length > 1) used = true; });
         box.addEventListener('pointermove', function (e) { var p = fingers[e.pointerId]; if (!p) return; if (e.pointerType === 'mouse' && !e.buttons) { delete fingers[e.pointerId]; return; }
-          var a = mid(list()); p.x = e.clientX; p.y = e.clientY; var b = mid(list()); if (S > 1 && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) used = true; if (S > 1 || list().length > 1) by(b[2] / a[2], a[0], a[1], b[0] - a[0], b[1] - a[1]); else if (!used && Math.hypot(p.x - p.x0, p.y - p.y0) > 36) { used = true; close(); } });      /* a swipe goes home too, unless the picture is near: then it moves it */
+          var a = mid(list()), c = spot(e.clientX, e.clientY); p.x = c[0]; p.y = c[1]; var b = mid(list()); if (S > 1 && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) used = true; if (S > 1 || list().length > 1) by(b[2] / a[2], a[0], a[1], b[0] - a[0], b[1] - a[1]); else if (!used && Math.hypot(p.x - p.x0, p.y - p.y0) > 36) { used = true; close(); } });      /* a swipe goes home too, unless the picture is near: then it moves it */
         ['pointerup', 'pointercancel'].forEach(function (n) { box.addEventListener(n, function (e) { delete fingers[e.pointerId]; if (S < 1.04 && S > 1) by(1 / S, 0, 0, 0, 0); }); });
-        box.addEventListener('wheel', function (e) { e.preventDefault(); var u = e.deltaMode ? 16 : 1; if (e.ctrlKey) by(Math.exp(-Math.max(-40, Math.min(40, e.deltaY * u)) * .01), e.clientX, e.clientY, 0, 0); else if (S > 1) by(1, 0, 0, -e.deltaX * u, -e.deltaY * u); else if (fresh && (rolled += Math.abs(e.deltaX * u) + Math.abs(e.deltaY * u)) > 20) { fresh = false; close(); } }, { passive: false });
+        box.addEventListener('wheel', function (e) { e.preventDefault(); var u = e.deltaMode ? 16 : 1; if (e.ctrlKey) by(Math.exp(-Math.max(-40, Math.min(40, e.deltaY * u)) * .01), spot(e.clientX, 0)[0], spot(0, e.clientY)[1], 0, 0); else if (S > 1) by(1, 0, 0, -e.deltaX * u, -e.deltaY * u); else if (fresh && (rolled += Math.abs(e.deltaX * u) + Math.abs(e.deltaY * u)) > 20) { fresh = false; close(); } }, { passive: false });
         /* a scroll goes home as well, but only one begun in the night: what still rolls on from the page, or from a pinch, does not count */
         window.addEventListener('wheel', function (e) { var t = performance.now(); if (t - roll > 250) { fresh = box.contains(e.target); rolled = 0; } if (e.ctrlKey || S > 1) fresh = false; roll = t; }, { passive: true, capture: true });
         /* Safari tells of a trackpad pinch in its own way; on a phone this also keeps the page itself from zooming */
-        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); if (n === 'gesturestart') lastG = 1; else if (n === 'gesturechange' && !list().length) { by(e.scale / lastG, e.clientX, e.clientY, 0, 0); lastG = e.scale; } }, { passive: false }); });
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); if (n === 'gesturestart') lastG = 1; else if (n === 'gesturechange' && !list().length) { by(e.scale / lastG, spot(e.clientX, 0)[0], spot(0, e.clientY)[1], 0, 0); lastG = e.scale; } }, { passive: false }); });
       },
       busy: function () { return used; }, reset: reset, fit: function () { if (S > 1 && !done) { keep(); wake(); } }, now: function () { return [s, x, y]; },
       home: function (f) { if (s < 1.002 || calm()) { reset(); f(); return; } from = [s, x, y, performance.now(), 700 + 350 * (s - 1)]; done = f; wake(); }
@@ -418,7 +432,7 @@
   var calm = function () { return k.reduce.matches || !box.animate; };
   var tune = 0;
   /* touched again before the journey has begun: nothing happened */
-  k.cancel = function () { if (state !== 'opening' || live.length) return; clearTimeout(tune); state = 'closed'; film.pause(); if (!box.hidden) { box.hidden = true; box.classList.remove('is-prime'); near.stop(); inert(false); sound.tell(false); root.classList.remove('dn-on'); } };
+  k.cancel = function () { if (state !== 'opening' || live.length) return; clearTimeout(tune); state = 'closed'; film.pause(); if (!box.hidden) { box.hidden = true; box.classList.remove('is-prime'); near.stop(); inert(false); sound.tell(false); lock(false); } };
   k.open = function (key) {
     if (state !== 'closed') return; state = 'opening'; wantClose = false; var run = k.run = {}; byKey = !!key; y0 = window.scrollY;
     load(); play(); sound.early();
@@ -431,7 +445,7 @@
       setTimeout(function () { if (state === 'opening' && k.run === run) leave(); }, k.touch ? Math.max(60, BEAT - (performance.now() - k.touch.at)) : 0);
     }, fail);
     var leave = function () {
-      root.classList.add('dn-on'); box.classList.remove('is-prime'); sound.tell(true);
+      lock(true); place(); box.classList.remove('is-prime'); sound.tell(true);
       try { restore = history.scrollRestoration; history.scrollRestoration = 'manual'; history.pushState({ deer: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
       box.focus({ preventScroll: true }); sound.ready(); play();
       var a; if (calm()) { face.style.display = halo.style.display = 'none'; veil.style.opacity = 1; a = still_(false); } else { face.style.display = halo.style.display = ''; veil.style.opacity = ''; box.classList.add('is-moving'); a = travel(false); if (k.touch) { var th = k.touch; requestAnimationFrame(function () { requestAnimationFrame(th.pass); }); } clearTimeout(tune); tune = setTimeout(function () { if (state === 'opening' && !document.hidden) sound.begin(4); }, IN * (at_(MUSIC) - (k.touch ? at_(FROM) : 0))); }
@@ -447,12 +461,12 @@
     closer.home(function () { place(); var a; if (calm()) a = still_(true); else { face.style.display = halo.style.display = ''; veil.style.opacity = ''; box.classList.add('is-moving'); a = travel(true); } a.onfinish = home; });
   };
   var home = function () {
-    box.hidden = true; clear(); night.stop(); fine.stop(); box.classList.remove('is-moving'); film.pause(); try { film.currentTime = 0; } catch (e) {} inert(false); sound.tell(false); root.classList.remove('dn-on'); hold(); state = 'closed';
+    box.hidden = true; clear(); night.stop(); fine.stop(); box.classList.remove('is-moving'); film.pause(); try { film.currentTime = 0; } catch (e) {} inert(false); sound.tell(false); lock(false); hold(); state = 'closed';
     setTimeout(function () { hold(); if (restore !== null && state === 'closed') { history.scrollRestoration = restore; restore = null; } }, 150);
     if (byKey) sig.focus({ preventScroll: true }); sound.rest();
   };
   window.addEventListener('popstate', function () { if (skipPop) { skipPop = false; return; } if (state === 'opening') { pushed = false; close(true); } else if (state === 'open') { pushed = false; close(true); } });
-  window.addEventListener('pageshow', function (e) { if (e.persisted && box && state !== 'closed') { sound.end(0); clear(); closer.reset(); box.hidden = true; inert(false); sound.tell(false); root.classList.remove('dn-on'); state = 'closed'; } });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && box && state !== 'closed') { sound.end(0); clear(); closer.reset(); box.hidden = true; inert(false); sound.tell(false); lock(false); state = 'closed'; } });
   k.load = load; k.state = function () { return state; }; k.road = function (u) { place(); return road(u); }; k.way = way_; k.at = at_; k.live = function () { return live[0]; }; k.near = near; k.fine = fine; k.scene = function () { return SC; }; k.sounding = sound.on; k.apart = sound.apart; k.night = night; k.closer = closer.now; k.score = sound.score; k.played = sound.played;
   if (k.asked !== undefined) k.open(k.asked); else load();
 })();
