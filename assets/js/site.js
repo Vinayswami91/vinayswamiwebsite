@@ -821,20 +821,115 @@
       }
     }
 
-    /* [kauyumari] A hidden doorway in the hero sigil, paused by Vinay on 15 Oct 2026. Set to true to turn it on. */
-    var KAUYUMARI = false;
-    if (KAUYUMARI) {
-      window.__kauyumari = {
-        root: root, reduce: reduce, heroSig: heroSig, sigWrap: sigWrap, onScroll: onScroll, onResize: onResize,
-        busy: function () { return docked || flying() || handing || leaving; }
+    /* A quiet doorway in the hero sigil. Only this small listener loads with the page; the night itself is fetched when someone touches the deer. */
+    (function () {
+      var k = window.__deerNight = { sig: heroSig, wrap: sigWrap, reduce: reduce, ac: null }, asked = false, hush = 0;
+      var resting = function () { return !docked && !flying() && !handing && !leaving && window.scrollY <= 40 && +window.getComputedStyle(sigWrap).opacity > .9 && +window.getComputedStyle(heroSig).opacity > .9 && !root.classList.contains('contact-open'); };
+      var on = function (x, y) { var r = heroSig.getBoundingClientRect(), u = (x - r.left) / r.width, v = (y - r.top) / r.height; return u > 0 && v > 0 && u < 1 && v < .98 && Math.abs(u - .5) < (v < .5 ? .5 : .5 - (v - .5) * .72); };   /* the antlers' width above, narrowing to the chin */
+      var fetchIt = function () {
+        if (asked) return; asked = true;
+        var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'assets/css/deer-night.css?v=1';
+        var j = document.createElement('script'); j.src = 'assets/js/deer-night.js?v=1';
+        j.onerror = function () { asked = false; k.asked = undefined; if (k.touch) k.touch.back(); };
+        var e = document.createElement('link'); e.rel = 'preload'; e.as = 'script'; e.href = j.src; document.head.appendChild(e);      /* both at once, one wait instead of two */
+        c.onload = function () { document.head.appendChild(j); }; c.onerror = j.onerror; document.head.appendChild(c);
       };
-      var kCss = document.createElement('link');
-      kCss.rel = 'stylesheet'; kCss.href = 'assets/css/kauyumari.css?v=202612230347';
-      document.head.appendChild(kCss);
-      var kJs = document.createElement('script');
-      kJs.src = 'assets/js/kauyumari.js?v=202612230347'; kJs.async = true;
-      document.head.appendChild(kJs);
-    }
+      /* The moment of touch. Wherever the deer is touched, its forehead sun wakes: the sun kindles, night spreads over the page from it, its light runs outward through the deer's own lines, and there the journey begins (deer-night.js takes over once it is ready, however long that takes). Only sizes and see-throughness move, so it stays smooth while the night is being fetched behind it. */
+      var touch = function () {
+        var r = heroSig.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, sx = r.left + r.width / 2, sy = r.top + r.height * .5385, x = sx, y = sy, all = [], timers = [], gone = false, me = { at: performance.now() };
+        var el = function (into, css, tag) { var e = document.createElement(tag || 'i'); if (tag) { e.src = heroSig.currentSrc || heroSig.src; e.alt = ''; } e.style.cssText = 'position:absolute;pointer-events:none;' + css; into.appendChild(e); return e; };
+        var layer = function (z) { var e = el(document.body, 'position:fixed;inset:0;overflow:hidden;z-index:' + z); e.setAttribute('aria-hidden', 'true'); return e; };
+        var move = function (e, frames, ms, wait, ease) { var a = e.animate(frames, { duration: ms, delay: wait || 0, easing: ease || 'linear', fill: 'both' }); if (me.late) a.currentTime = performance.now() - me.at; all.push(a); return a; };
+        var round = function (into, cx, cy, d, look) { return el(into, 'left:' + (cx - d / 2) + 'px;top:' + (cy - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px;border-radius:50%;opacity:0;will-change:transform,opacity;' + look); };
+        var under = layer(199), water = layer(201), over = layer(201), body = el(over, 'inset:0'), deer, lines, far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), at = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;max-width:none;';
+        over.style.pointerEvents = 'auto'; over.style.cursor = 'pointer';
+        /* the night */
+        var end = 'scale(' + far / 118 + ')', slow = 'cubic-bezier(.5,.02,.5,1)';
+        move(round(under, x, y, 512, 'background:radial-gradient(closest-side,#030819 46%,rgba(3,8,25,.93) 58%,rgba(3,8,25,.62) 72%,rgba(3,8,25,.22) 87%,rgba(3,8,25,0))'), [{ transform: 'scale(.05)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: end, opacity: 1 }], 1150, 30, slow);
+        /* one drop on still water. As on a real pond every crest runs twice as fast as the ripple it belongs to: it is born small at the back, travels through, and dies away at the front, while the rings stand further apart the further out they are and lose height as they widen. The light comes from the upper left: on that side it lies on the outer slope of each ring, across the water on the inner one, with the shaded slope beside it */
+        var rings = [], drop = function (ms, wait, high) {
+          for (var n = 1; n < 7; n++) {
+            var c = 1 / (1 + .5 / n), f = [], i, side = function (way, stops) { var o = 1.9 * way / n; return 'radial-gradient(circle 160px at ' + (50 - o * .57).toFixed(2) + '% ' + (50 - o * .82).toFixed(2) + '%' + stops.map(function (q) { return ',rgba(' + q[1] + ',' + q[2] + ') ' + (c * (1 + q[0] / n) * 100).toFixed(1) + '%'; }).join('') + ')'; };
+            var look = side(1, [[-.13, '110,196,255', 0], [-.06, '86,184,255', .42], [0, '164,222,255', .94], [.05, '86,184,255', .48], [.14, '90,180,250', 0]]) + ',' + side(-1, [[-.26, '0,3,14', 0], [-.08, '0,3,14', .62], [.02, '0,3,14', .50], [.20, '0,3,14', 0]]) + ',' + side(.4, [[-.40, '40,120,200', 0], [-.12, '40,130,216', .34], [.04, '58,152,238', .42], [.38, '40,120,200', 0]]);
+            var glint = 'conic-gradient(from -35deg,#000 0,rgba(0,0,0,.86) 9%,rgba(0,0,0,.40) 27%,rgba(0,0,0,.62) 43%,rgba(0,0,0,.74) 50%,rgba(0,0,0,.60) 57%,rgba(0,0,0,.36) 73%,rgba(0,0,0,.84) 91%,#000 100%)';
+            var e = rings[n] = rings[n] || round(water, x, y, 320, 'background:' + look + ';-webkit-mask-image:' + glint + ';mask-image:' + glint + ';');
+            for (i = 0; i <= 36; i++) { var t = i / 36, mid = 1.15 * t, at_ = 1.15 * 7 * t * t / n, off = (at_ - mid) / (.12 + .20 * t); f.push({ transform: 'scale(' + Math.max(.004, Math.min(1.7, at_) * far / (160 * c)) + ')', opacity: high * Math.exp(-off * off) * Math.min(1, t * 9) * (1 - t * t * t) / Math.sqrt(1 + 2.2 * mid) }); }
+            move(e, f, ms, wait);
+          }
+        };
+        drop(2000, 20, .46);
+        /* light on the deer's lines: a round window grows from a place, the deer inside it stands still. lines: they stay lit behind it; else only its bright edge, where the passing water bends them a little */
+        var wave = function (cx, cy, lines, ms, wait) {
+          var d = 400, last = 1.5 * Math.max(Math.hypot(cx - r.left, cy - r.top), Math.hypot(r.right - cx, cy - r.top), Math.hypot(cx - r.left, r.bottom - cy), Math.hypot(r.right - cx, r.bottom - cy)) / (lines ? 95 : 150), a = [], b = [], i, n = 72;
+          var ring = 'radial-gradient(closest-side,' + (lines ? '#000 34%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.34) 66%,rgba(0,0,0,.09) 84%' : 'rgba(0,0,0,0) 30%,rgba(0,0,0,.4) 47%,#000 62%,rgba(0,0,0,.5) 76%,rgba(0,0,0,.14) 90%') + ',rgba(0,0,0,0))', g = round(body, cx, cy, d, 'overflow:hidden;-webkit-mask-image:' + ring + ';mask-image:' + ring);
+          var lit = el(g, 'left:' + (r.left - cx + d / 2) + 'px;top:' + (r.top - cy + d / 2) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;max-width:none;transform-origin:' + (cx - r.left) + 'px ' + (cy - r.top) + 'px;will-change:transform;filter:' + (lines ? 'drop-shadow(0 0 9px rgba(93,184,240,.5)) drop-shadow(0 0 24px rgba(42,145,220,.28))' : 'brightness(1.22) drop-shadow(0 0 9px rgba(93,184,240,.55))'), 'img');
+          for (i = 0; i <= n; i++) { var t = i / n, s = .07 * Math.pow(last / .07, 1 - Math.pow(1 - t, 1.7)); a.push({ transform: 'scale(' + s + ')', opacity: lines ? Math.min(1, t * 6) : Math.min(.6, t * 3, (1 - t) * 1.6) }); b.push({ transform: 'scale(' + (lines ? 1 : 1 + .025 * Math.sin(Math.PI * Math.min(1, t * 1.4))) / s + ')' }); }
+          move(g, a, ms, wait); move(lit, b, ms, wait); return g;
+        };
+        /* the deer sinks into the night too, all but a breath of it */
+        var rest = function () { if (gone || me.off) return; me.late = true;
+        deer = el(body, at + 'opacity:0;will-change:opacity;filter:drop-shadow(0 0 9px rgba(93,184,240,.5)) drop-shadow(0 0 24px rgba(42,145,220,.28))', 'img');
+        move(deer, [{ opacity: 0 }, { opacity: .16 }], 420, 200);
+        lines = wave(x, y, true, 940, 300); wave(x, y, false, 1080, 260); me.late = false; };
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { timers.push(window.setTimeout(rest, 40)); }); });      /* the star and the night move first; the deer's light is prepared behind them */
+        /* the sun itself: it brightens where the deer already glowed, swells once as its light goes out, and softens into the journey */
+        var glow = 'background:radial-gradient(closest-side,rgba(255,238,204,.94) 0,rgba(255,222,156,.84) 4%,rgba(255,198,100,.56) 11%,rgba(255,176,84,.20) 20%,rgba(120,190,250,.20) 34%,rgba(60,140,220,.09) 62%,rgba(42,113,190,0))', D = Math.max(190, r.width * .62), way = [], i;
+        var star = round(over, sx, sy, D, glow);
+        for (i = 0; i <= 80; i++) { var t = i / 80 * 2, born = 1 - Math.pow(1 - Math.min(1, t / .55), 3), swell = Math.exp(-Math.pow((t - .62) / .30, 2)), gone_ = Math.max(0, Math.min(1, (t - .85) / 1.15)); way.push({ transform: 'scale(' + (.34 + .34 * born + .16 * swell + .26 * gone_) + ')', opacity: .72 * born * (1 - gone_ * gone_ * (3 - 2 * gone_)) }); }
+        move(star, way, 2000, 0);
+        var sun = round(over, sx, sy, D, glow), beat = [{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: .75, offset: .42 }, { transform: 'scale(1.3)', opacity: 0 }];
+        /* slow internet: the sun keeps calling, a breath at a time, until the night has come */
+        var breathe = function () { if (gone || me.off) return; move(sun, beat, 2600, 0, 'ease-in-out'); drop(2600, 500, .3); wave(sx, sy, false, 2300, 300); timers.push(window.setTimeout(breathe, 3000)); }; timers.push(window.setTimeout(breathe, 2300));
+        var clear = me.clear = function () { gone = true; timers.forEach(window.clearTimeout); under.remove(); water.remove(); over.remove(); document.removeEventListener('keydown', esc, true); if (k.touch === me) k.touch = null; };
+        /* the night is here: its own deer stands in the same place, so this one melts into it, already moving; the sun's light fades by itself */
+        me.pass = function () { me.off = true; over.style.pointerEvents = 'none'; body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-in-out', fill: 'both' }); timers.push(window.setTimeout(clear, 1400)); };
+        /* touched by accident, touched again: everything folds back into the sun */
+        me.back = function () { if (gone || me.folding) return; me.folding = me.off = true; if (k.still) k.still(.7); timers.forEach(window.clearTimeout); over.style.pointerEvents = 'none'; var now = performance.now() - me.at; all.forEach(function (a) { if (a.playState === 'finished' && now > 2000) a.currentTime = Math.min(a.currentTime, 2000); a.updatePlaybackRate(-2.2); a.play(); }); timers.push(window.setTimeout(clear, Math.min(now, 2000) / 2.2 + 60)); };
+        /* the journey itself was turned round: the night thins as the deer comes back */
+        me.fade = function (ms) { me.off = true; timers.forEach(window.clearTimeout); over.style.pointerEvents = 'none'; [under, water, over].forEach(function (e) { e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.max(300, ms), fill: 'both' }); }); timers.push(window.setTimeout(clear, Math.max(300, ms) + 30)); };
+        var no = me.no = function () { if (performance.now() - me.at < 700 || me.off) return; if (k.cancel) k.cancel(); k.asked = undefined; me.back(); };
+        var esc = function (e) { if (e.key === 'Escape' && !me.off) { e.preventDefault(); me.at -= 700; no(); } };
+        over.addEventListener('click', function (e) { e.stopPropagation(); no(); }); ['wheel', 'touchmove'].forEach(function (n) { over.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); }); document.addEventListener('keydown', esc, true);
+        return me;
+      };
+      /* the sound of the secret, kept low and soft: four slow breaths rise out of still water, each ring a little further apart and wider to the sides than the last, over a quiet ground that sways like the water and then grows still. Nothing in it strikes, nothing is higher than the flute. It rests on the notes of the night's own music (D and A), so the flute that follows answers it and the music comes up through it. Drawn on the spot, so nothing is fetched for it */
+      var room = function (a) {      /* the space it sounds in, made once and ahead of time */
+        if (k.room && k.room.context === a) return k.room; var n = a.sampleRate * 1.5 | 0, air = a.createBuffer(2, n, a.sampleRate), c, i, d, v = 1, m; k.room = a.createConvolver();
+        for (c = 0; c < 2; c++) for (d = air.getChannelData(c), v = 1, m = Math.exp(-5.2 / n), i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * v * Math.min(1, i / 1800); v *= m; }
+        k.room.buffer = air; return k.room;
+      };
+      var splash = function () {
+        var a = k.ac; if (!a || k.quiet) return; if (k.still) k.still(.2);
+        var t = a.currentTime + .02, G = function (v, to) { var g = a.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, low = function (f, to) { var b = a.createBiquadFilter(); b.type = 'lowpass'; b.frequency.value = f; b.Q.value = .3; b.connect(to); return b; }, side = function (v, to) { if (!a.createStereoPanner) return to; var p = a.createStereoPanner(); p.pan.value = v; p.connect(to); return p; };
+        var out = G(1, a.destination), far = room(a), wet = G(.7, out), dry = low(1100, G(.8, out)); far.connect(wet); dry.connect(far);
+        /* each ring comes back, softer and duller, from one side and then the other */
+        var L = a.createDelay(1), R = a.createDelay(1), ring = G(.32, L); L.delayTime.value = .41; R.delayTime.value = .47; L.connect(side(-.7, dry)); L.connect(low(700, G(.5, R))); R.connect(side(.7, dry)); R.connect(G(.4, L));
+        var tone = function (f, at, rise, fall, loud, into) { var o = a.createOscillator(), g = G(0, into), b = t + at, n = 24, c = new Float32Array(n), i; for (i = 0; i < n; i++) c[i] = loud * (.5 - .5 * Math.cos(Math.PI * i / (n - 1))); o.frequency.value = f; g.gain.setValueCurveAtTime(c, b, rise); g.gain.setTargetAtTime(0, b + rise + .005, fall); o.connect(g); o.start(b); o.stop(b + rise + fall * 8); };
+        [[146.8, 0, .16, .070, 0], [220, .34, .22, .050, -.25], [246.9, .74, .26, .042, .3], [293.7, 1.32, .32, .040, -.4]].forEach(function (q) { var e = side(q[4], dry); tone(q[0], q[1], q[2], .55, q[3], e); tone(q[0], q[1], q[2], .55, q[3], ring); });
+        /* the ground */
+        var pad = G(0, dry), wave = G(1, pad), lap = a.createOscillator(), deep = G(.22, wave.gain); pad.gain.setValueAtTime(0, t); pad.gain.linearRampToValueAtTime(1, t + 1.1); pad.gain.setTargetAtTime(0, t + 4, 1.15);
+        lap.frequency.setValueAtTime(3, t); lap.frequency.exponentialRampToValueAtTime(.8, t + 3); deep.gain.setValueAtTime(.22, t); deep.gain.linearRampToValueAtTime(0, t + 3.6); lap.connect(deep); lap.start(t); lap.stop(t + 9);
+        [[73.4, .026], [146.8, .030], [220, .022]].forEach(function (q, i) { var o = a.createOscillator(), g = G(q[1], wave); o.frequency.value = q[0]; o.detune.value = i % 2 ? 3 : -3; o.connect(g); o.start(t); o.stop(t + 9); });
+        var gone = function () { out.disconnect(); dry.disconnect(); far.disconnect(wet); if (k.still === hold) k.still = null; }, over = window.setTimeout(gone, 9600), hold = k.still = function (sec) { window.clearTimeout(over); out.gain.setValueAtTime(out.gain.value, a.currentTime); out.gain.linearRampToValueAtTime(0, a.currentTime + sec); window.setTimeout(gone, sec * 1000 + 60); if (k.still === hold) k.still = null; };      /* muted, or turned round: it fades with everything else */
+      };
+      var go = function (key) {
+        if (!resting() || k.touch) return;
+        if (!reduce.matches && heroSig.animate) { k.touch = touch(); sigWrap.classList.remove('dn-near'); }
+        var AC = window.AudioContext || window.webkitAudioContext, here = k.touch, wake = function () { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (AC && !k.ac) { try { k.ac = new AC({ latencyHint: 'playback' }); } catch (e) {} } if (k.ac && k.ac.state !== 'running') k.ac.resume(); splash(); if (k.ac && k.voiced) k.voiced(); };      /* 'playback': the sound keeps a longer breath in hand, so a busy computer cannot make it crackle. audioSession: an iPhone with its side switch on silent still plays it, as it does a video */
+        if (here && !/Apple/.test(navigator.vendor) && !k.ac) stir().then(function () { if (k.touch === here && !here.folding) wake(); }); else wake();      /* must happen inside the tap on Apple's browsers; the others allow it a little later, once the sound has been woken behind the picture */
+        window.requestAnimationFrame(function () { window.setTimeout(function () { if (k.open) k.open(key); else { k.asked = !!key; fetchIt(); } }, 0); });      /* the light is on the screen first */
+      };
+      var box = heroSig.closest('.home-hero') || sigWrap;
+      /* In a browser that has just been started, making the first sound engine stops the whole page for most of a second while the computer's sound is found. Asked for this way it is found in the background, and the engine is then there at once. (Nothing is recorded and nobody is asked anything.) */
+      var stirred = null, stir = function () { return stirred || (stirred = new Promise(function (ok) { var m = navigator.mediaDevices; window.setTimeout(ok, 1500); if (!m || !m.enumerateDevices || !window.AudioContext) ok(); else m.enumerateDevices().then(ok, ok); })); };
+      var voice = function () { if (/Apple/.test(navigator.vendor)) return; stir().then(function () { var AC = window.AudioContext; if (AC && !k.ac && !k.touch) try { k.ac = new AC({ latencyHint: 'playback' }); room(k.ac); } catch (x) {} }); };
+      box.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && resting() && on(e.clientX, e.clientY)) voice(); }, { passive: true });      /* a finger has landed: ready by the time it lifts */
+      box.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; if (!hush) { hush = 1; if (!/Apple/.test(navigator.vendor)) stir(); } var over = resting() && on(e.clientX, e.clientY); sigWrap.classList.toggle('dn-near', over); if (over && hush < 2) { hush = 2; voice(); } }, { passive: true });      /* a hand resting on the deer: its voice is made ready now, silently, so it is heard in the very instant of the touch */
+      box.addEventListener('pointerleave', function () { sigWrap.classList.remove('dn-near'); });
+      box.addEventListener('click', function (e) { if (on(e.clientX, e.clientY)) go(false); });
+      heroSig.setAttribute('tabindex', '0'); heroSig.setAttribute('role', 'button'); heroSig.setAttribute('aria-label', 'Step into the night with the deer');
+      heroSig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(true); } });
+    })();
     window.__deer = { state: function () { return { docked: docked, flying: flying(), handing: handing, at: { p: p, m: fl && fl.m, st: fl && fl.st }, pt: pt, S: g ? g.S : 0, light: { x: light.x, y: light.y, on: light.on, w: light.w } }; } };
   }
 

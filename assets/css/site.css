@@ -3616,3 +3616,12 @@ html.deer-in .brand .mark + span { view-transition-name: deer-name; }
 @media (prefers-reduced-motion: reduce) { body main .pair .accordion-group .accordion > summary { transition: none !important; } }
 /* the line is one constant between pages: it is drawn once, in the opening of Home; everywhere else it is simply there */
 html.hz body.evo-v3:not(.page-home) .site-head .site-head__inner::after, html.hz .evo-v3:not(.page-home) .site-head .site-head__inner::after { opacity: 1; clip-path: none; transition: none; }
+
+/* The doorway in the hero sigil: the deer wakes under a hand, and gathers its light when touched (deer-night.js). */
+.hero-sigil-wrap.dn-near { cursor: pointer; }
+/* a hand near: the forehead sun stirs. Only its see-throughness changes, so the big glow around the deer is never drawn again */
+.hero-sigil-wrap::after { content: ''; position: absolute; left: 50%; top: 53.85%; width: 58%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,200,110,0) 9%, rgba(255,206,120,.42) 15%, rgba(255,190,96,.20) 24%, rgba(120,190,245,.10) 42%, rgba(93,184,240,.04) 66%, rgba(93,184,240,0)); opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+.hero-sigil-wrap.dn-near::after { opacity: 1; }
+.home-hero__sigil { -webkit-tap-highlight-color: transparent; }
+.home-hero__sigil:focus { outline: none; }
+.home-hero__sigil:focus-visible { outline: 1px solid rgba(200,161,90,.7); outline-offset: 10px; border-radius: 50%; }

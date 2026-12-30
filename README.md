@@ -33,9 +33,11 @@ after a push. Browsers may keep pictures, CSS and JavaScript for 7 days (see "Af
     assets/js/site.js         Menu, backgrounds, reveals, the deer's flight, accordions, forms
     assets/js/beacon.js       Home opening and the gold and blue lights at rest
     assets/js/whole.js        Home: The whole person
+    assets/css/deer-night.css, assets/js/deer-night.js, assets/deer/
+                              The night with the deer: opens when someone touches the hero sigil on Home.
+                              The first two seconds (the forehead sun lights, night, light on the deer's lines) live in site.js, `touch`, and hide the loading. Nothing here is loaded before that touch. Changed a film or picture? Raise V in deer-night.js.
     assets/css/kauyumari.css, assets/js/kauyumari.js, assets/kauyumari/
-                              A hidden doorway in the hero sigil, paused by Vinay on 15 Oct 2026.
-                              Set KAUYUMARI to true in site.js to turn it on.
+                              The earlier doorway (paused 15 Oct 2026). No page loads it.
     assets/images/social-card.jpg   The picture shown when a page is shared (1200 x 630)
     assets/video/             The Home opening's clip; the drawn opening is its backup on slow connections
     assets/fonts/             EB Garamond and Gillius ADF No2. The .woff2 files are served;
