@@ -38,6 +38,7 @@
     box.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
       else if (e.key === 'Tab') { e.preventDefault(); btn.focus(); }
+      else if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.key)) { e.preventDefault(); close(); }
       else if ((e.key === 'Enter' || e.key === ' ') && e.target === box) { e.preventDefault(); close(); }
     });
     closer.init();
@@ -376,9 +377,9 @@
     };
   })();
 
-  /* looking closer: two fingers (or a trackpad pinch) bring the picture nearer, up to MOST times; one finger then moves it about, never past its edges. A plain tap still goes home: the picture settles back first, then the way home begins as always */
+  /* looking closer: two fingers (or a trackpad pinch) bring the picture nearer, up to MOST times; one finger then moves it about, never past its edges. A plain tap, a swipe or a scroll still goes home: the picture settles back first, then the way home begins as always */
   var closer = (function () {
-    var MOST = 3, s = 1, x = 0, y = 0, S = 1, X = 0, Y = 0, raf = 0, last = 0, fingers = {}, used = false, from = null, done = null, lastG = 1;      /* capitals: where it is going; small: where it is now */
+    var MOST = 3, s = 1, x = 0, y = 0, S = 1, X = 0, Y = 0, raf = 0, last = 0, fingers = {}, used = false, from = null, done = null, lastG = 1, roll = 0, rolled = 0, fresh = false;      /* capitals: where it is going; small: where it is now */
     var list = function () { return Object.keys(fingers).map(function (i) { return fingers[i]; }); };
     var paint = function () { hole.style.transform = s === 1 && !x && !y ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; hole.style.transformOrigin = '0 0'; };
     /* the picture is larger than the screen; what lies outside can be reached once it is near */
@@ -400,9 +401,11 @@
       init: function () {
         box.addEventListener('pointerdown', function (e) { sound.nudge(); if (e.isPrimary) { fingers = {}; used = false; } if (e.target.closest('.dn__sound')) return; fingers[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; if (list().length > 1) used = true; });
         box.addEventListener('pointermove', function (e) { var p = fingers[e.pointerId]; if (!p) return; if (e.pointerType === 'mouse' && !e.buttons) { delete fingers[e.pointerId]; return; }
-          var a = mid(list()); p.x = e.clientX; p.y = e.clientY; var b = mid(list()); if (S > 1 && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) used = true; if (S > 1 || list().length > 1) by(b[2] / a[2], a[0], a[1], b[0] - a[0], b[1] - a[1]); });
+          var a = mid(list()); p.x = e.clientX; p.y = e.clientY; var b = mid(list()); if (S > 1 && Math.hypot(p.x - p.x0, p.y - p.y0) > 8) used = true; if (S > 1 || list().length > 1) by(b[2] / a[2], a[0], a[1], b[0] - a[0], b[1] - a[1]); else if (!used && Math.hypot(p.x - p.x0, p.y - p.y0) > 36) { used = true; close(); } });      /* a swipe goes home too, unless the picture is near: then it moves it */
         ['pointerup', 'pointercancel'].forEach(function (n) { box.addEventListener(n, function (e) { delete fingers[e.pointerId]; if (S < 1.04 && S > 1) by(1 / S, 0, 0, 0, 0); }); });
-        box.addEventListener('wheel', function (e) { e.preventDefault(); var u = e.deltaMode ? 16 : 1; if (e.ctrlKey) by(Math.exp(-Math.max(-40, Math.min(40, e.deltaY * u)) * .01), e.clientX, e.clientY, 0, 0); else if (S > 1) by(1, 0, 0, -e.deltaX * u, -e.deltaY * u); }, { passive: false });
+        box.addEventListener('wheel', function (e) { e.preventDefault(); var u = e.deltaMode ? 16 : 1; if (e.ctrlKey) by(Math.exp(-Math.max(-40, Math.min(40, e.deltaY * u)) * .01), e.clientX, e.clientY, 0, 0); else if (S > 1) by(1, 0, 0, -e.deltaX * u, -e.deltaY * u); else if (fresh && (rolled += Math.abs(e.deltaX * u) + Math.abs(e.deltaY * u)) > 20) { fresh = false; close(); } }, { passive: false });
+        /* a scroll goes home as well, but only one begun in the night: what still rolls on from the page, or from a pinch, does not count */
+        window.addEventListener('wheel', function (e) { var t = performance.now(); if (t - roll > 250) { fresh = box.contains(e.target); rolled = 0; } if (e.ctrlKey || S > 1) fresh = false; roll = t; }, { passive: true, capture: true });
         /* Safari tells of a trackpad pinch in its own way; on a phone this also keeps the page itself from zooming */
         ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); if (n === 'gesturestart') lastG = 1; else if (n === 'gesturechange' && !list().length) { by(e.scale / lastG, e.clientX, e.clientY, 0, 0); lastG = e.scale; } }, { passive: false }); });
       },
