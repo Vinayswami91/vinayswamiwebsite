@@ -201,8 +201,11 @@
       if (returnFocus) toggle.focus();
     };
     mobileNav.addEventListener('click', function (e) {
-      if (e.target.closest('a')) closeNav(false);
+      /* on the way to another page the menu stays as it is until that page is there */
+      if (e.target.closest('a') && !root.classList.contains('nav-going')) closeNav(false);
     });
+    mobileNav.addEventListener('touchstart', function () {}, { passive: true }); /* lets iPhones show the pressed row */
+    window.addEventListener('pageshow', function (e) { if (e.persisted) setNav(false); });
     /* A tap anywhere outside the open panel (and its toggle) closes it, and that tap stops there. */
     var swallowUntil = 0, outside = false, softTimer = null;
     var closeSoftly = function () {
@@ -773,14 +776,16 @@
         window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
         return;
       }
-      if (docked && !fl) return;
-      if (reduce.matches || (!fl && !measure())) return;
-      e.preventDefault(); leaving = true; handing = true;
-      go(true, function () { location.href = url.href; });
+      /* the next page is asked for at once; where the browser can, the deer goes to its place in the header while that page is already there */
+      if (docked || fl || reduce.matches || root.classList.contains('hw') || !('onpagereveal' in window) || !window.matchMedia('(min-width: 1100px)').matches) return;
+      heroSig.style.viewTransitionName = 'deer'; brandName.style.viewTransitionName = 'deer-name';
+      try { sessionStorage.setItem('deer-in', String(Date.now())); } catch (err) {}
+      window.setTimeout(unname, 6000);
     });
+    var unname = function () { heroSig.style.viewTransitionName = brandName.style.viewTransitionName = ''; };
     window.addEventListener('pageshow', function (e) {
       if (!e.persisted) return;
-      leaving = false; doneCb = null; settle();
+      unname(); leaving = false; doneCb = null; settle();
     });
     var cameFromPage = false;
     try {
@@ -2306,7 +2311,9 @@ var going=0,stop=function(){clearTimeout(going);root.classList.remove('nav-going
 D.addEventListener('click',function(e){
  var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('data-contact-open'))return;
  var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
- if(u.pathname.replace(/index\.html$/,'')!==location.pathname.replace(/index\.html$/,'')){if(!a.closest('.nav, .nav-mobile, .contact-sheet'))return;stop();a.classList.add('is-going');if(a.closest('.contact-sheet'))e.stopPropagation();if(a.closest('.nav-mobile'))root.classList.add('nav-going');going=setTimeout(stop,6000);return}
+ if(u.pathname.replace(/index\.html$/,'')!==location.pathname.replace(/index\.html$/,'')){if(!a.closest('.nav, .nav-mobile, .contact-sheet'))return;stop();a.classList.add('is-going');if(a.closest('.contact-sheet'))e.stopPropagation();going=setTimeout(stop,6000);if(a.closest('.nav-mobile')){root.classList.add('nav-going');
+  /* Safari stops drawing the moment a page starts loading: give the lit row two frames to appear first */
+  e.preventDefault();var gone=0,leave=function(){if(!gone){gone=1;location.href=a.href}};requestAnimationFrame(function(){requestAnimationFrame(leave)});setTimeout(leave,80)}return}
  /* A long jump inside a page: the words step out, the place changes, the words come back. Nothing races past */
  if(calm||!u.hash||!a.closest('.subnav'))return;var t=D.getElementById(u.hash.slice(1));if(!t||Math.abs(t.getBoundingClientRect().top)<innerHeight*1.6)return;
  e.preventDefault();e.stopPropagation();root.classList.add('m-cut');
@@ -2333,33 +2340,17 @@ if('ResizeObserver' in window){var ro=new ResizeObserver(level);Array.prototype.
 addEventListener('resize',function(){if(innerWidth!==w){w=innerWidth;level()}},{passive:true});
 })();
 
-/* The header's one light: it rests under the page you are on, goes along the line to the page you point at, and comes back. On a phone the line comes down to your page. */
+/* The header's one light. On a computer it sets off for the chosen page at once (the page change carries it on); on a phone it is as wide as each word. */
 (function(){
-var D=document,head=D.getElementById('site-head'),nav=head&&head.querySelector('.nav'),inner=head&&head.querySelector('.site-head__inner');if(!nav||!inner)return;
-var wide=matchMedia('(min-width: 1100px)'),calm=matchMedia('(prefers-reduced-motion: reduce)'),root=D.documentElement;
-var lit=nav.querySelector('.nav__lit'),own=!!lit;if(!lit){lit=D.createElement('span');lit.className='nav__lit is-down';lit.setAttribute('aria-hidden','true');nav.appendChild(lit)}
-var home=D.body.classList.contains('page-home'),x=0,v=0,to=0,raf=0,last=0,zero=0,lead=false,back=0,fine=matchMedia('(hover: hover)');
-function mid(e){var r=e.getBoundingClientRect();return r.left+r.width/2}
-function measure(){zero=own?mid(lit.parentNode):nav.getBoundingClientRect().left}
-function seen(){return own?!home||lead||head.classList.contains('hz-lit'):lead}
-function draw(){lit.style.transform=x||v?'translate3d('+x.toFixed(2)+'px,0,0) scaleY('+(1/(1+Math.abs(v)/520)).toFixed(3)+')':''}
-function tick(t){var dt=Math.min(.032,(t-last)/1000||.016);last=t;var k=52,c=14.4;v+=((to-x)*k-v*c)*dt;x+=v*dt;if(Math.abs(to-x)<.3&&Math.abs(v)<4){x=to;v=0;raf=0;draw();return}draw();raf=requestAnimationFrame(tick)}
-function go(p){to=p;if(calm.matches){x=to;v=0;draw();return}if(!raf&&x!==to){last=performance.now();raf=requestAnimationFrame(tick)}}
-function mark(){lit.classList.toggle('is-lead',lead);if(!own)lit.classList.toggle('is-down',!lead)}
-function show(a){if(!wide.matches)return;clearTimeout(back);measure();var p=mid(a)-zero;if(!seen()){x=to=p;v=0;draw()}lead=true;mark();go(p)}
-function rest(){if(root.classList.contains('nav-going'))return;var stay=own&&(!home||head.classList.contains('hz-lit'));lead=false;mark();if(stay)go(0)}
-Array.prototype.forEach.call(nav.querySelectorAll('a'),function(a){a.addEventListener('pointerenter',function(){if(fine.matches)show(a)});a.addEventListener('focus',function(){if(a.matches(':focus-visible'))show(a)});a.addEventListener('blur',function(){clearTimeout(back);back=setTimeout(rest,120)})});
-nav.addEventListener('pointerleave',function(){clearTimeout(back);back=setTimeout(rest,220)});
-/* the breath keeps one clock, so it does not skip between pages */
-lit.style.setProperty('--at','-'+(Date.now()%11000)+'ms');
-function home0(){x=to=0;v=0;lead=false;mark();draw()}
-addEventListener('resize',home0,{passive:true});addEventListener('pageshow',function(e){if(e.persisted)home0()});
-/* Home: when the deer lands after a pointed-at light has gone, the light rises under Home again */
-if(own&&home)new MutationObserver(function(){if(!lead&&!raf&&x&&head.classList.contains('hz-lit')){x=to=0;draw()}}).observe(head,{attributes:true,attributeFilter:['class']});
-/* phone */
-var m=D.getElementById('nav-mobile'),tog=D.getElementById('nav-toggle');if(!m||!tog)return;
-function here(a){if(!a)return;var w=D.createRange();w.selectNodeContents(a.firstChild);var r=w.getBoundingClientRect(),b=a.getBoundingClientRect(),t=m.getBoundingClientRect();m.style.setProperty('--hx',Math.round(r.left+r.width/2-t.left)+'px');m.style.setProperty('--hy',Math.round(b.bottom-t.top+m.scrollTop-6)+'px')}
-var cur=m.querySelector('a[aria-current="page"]');m.classList.toggle('has-here',!!cur);
-tog.addEventListener('click',function(){here(cur)},true);addEventListener('resize',function(){if(m.classList.contains('is-open'))here(cur)},{passive:true});
-m.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a:not(.btn)');if(a&&!e.metaKey&&!e.ctrlKey)here(a)},true);
+var D=document,nav=D.querySelector('.site-head .nav'),m=D.getElementById('nav-mobile'),tog=D.getElementById('nav-toggle'),root=D.documentElement;if(!nav)return;
+var lit=nav.querySelector('.nav__lit'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+function home(){if(lit){lit.classList.remove('is-off');lit.style.transform=''}}
+nav.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.nav__link');if(!a||!lit||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||calm.matches||a.contains(lit))return;
+ var f=lit.parentNode.getBoundingClientRect(),t=a.getBoundingClientRect();lit.classList.add('is-off');lit.style.transform='translateX('+(t.left+t.width/2-f.left-f.width/2).toFixed(1)+'px) scaleX('+((t.width+52)/(f.width+52)).toFixed(3)+')';setTimeout(home,6000)});
+addEventListener('pageshow',function(e){if(e.persisted)home()});
+if(!m||!tog)return;
+function words(){Array.prototype.forEach.call(m.querySelectorAll('a:not(.btn)'),function(a){var r=D.createRange();r.selectNodeContents(a.firstChild);a.style.setProperty('--w',Math.round(r.getBoundingClientRect().width)+'px')})}
+tog.addEventListener('click',words,true);addEventListener('resize',function(){if(m.classList.contains('is-open'))words()},{passive:true});
+/* closing on Home: the small deer hands back to the big one */
+var t=0;new MutationObserver(function(){if(!m.classList.contains('is-open')&&!root.classList.contains('nav-shut')&&!root.classList.contains('nav-going')){root.classList.add('nav-shut');clearTimeout(t);t=setTimeout(function(){root.classList.remove('nav-shut')},460)}}).observe(m,{attributes:true,attributeFilter:['class']});
 })();
