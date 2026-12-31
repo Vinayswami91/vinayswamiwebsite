@@ -3443,6 +3443,9 @@ html { -webkit-tap-highlight-color: transparent; }
 .grow--top.is-held { height: 200vh; }
 .grow--words.is-held .grow__stage { top: var(--under, 0px); height: var(--hold, 100svh); }
 .grow--top + .wrap { margin-top: -3vh; }
+/* one sentence to a line; on a phone the first one folds at a natural pause */
+.two-lines > span { display: block; text-wrap: balance; }
+@media (min-width: 600px) { .grow--top .grow__words { grid-template-columns: minmax(0, 1fr); } .two-lines > span { white-space: nowrap; } }
 .grow--top canvas { animation: grow-in 1.6s .5s both cubic-bezier(.37,0,.63,1); }
 @keyframes grow-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .grow--top canvas { animation: none; } }
@@ -3450,7 +3453,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .grow--words .grow__words { max-width: 500px; }
   .grow--words canvas { width: clamp(520px, calc(50vw - 110px), 610px); }
   .grow--top .grow__stage { align-items: start; padding-top: 0; }
-  .grow--top canvas { top: 0; height: calc(100% - 9vh); }
+  .grow--top canvas { top: 7vh; height: calc(100% - 9vh); }
 }
 @media (max-width: 1279.98px) {
   .grow--words .grow__stage { display: grid; align-items: stretch; min-height: 0; padding-top: calc(var(--header-h) + 36px); grid-template-rows: auto minmax(170px, 1fr); row-gap: 12px; padding-bottom: 20px; }

@@ -86,7 +86,7 @@ The values live in the first `:root` of `assets/css/site.css`.
 - EB Garamond: hero, page and section titles, the header name, the footer line, `.insight` lines.
   Gillius ADF No2: body and interface.
 - Sizes `--t-hero` to `--t-small`; spaces `--s-1` to `--s-5` and `--section-y`.
-- Text under a heading: the first line under a small gold heading is always the serif (a short line large, `--t-display`; a longer one medium, `--t-heading`). What follows it, and the text under a big page title, is the reading size (`.lede`). Lists, drawers, notes and facts are body size, and a gold heading directly over a list needs no opening line. One chosen exception: "Experience has taught me..." on My Experience.
+- Text under a heading: the first line under a small gold heading is always the serif (a short line large, `--t-display`; a longer one medium, `--t-heading`). What follows it, and the text under a big page title, is the reading size (`.lede`), on its own line: a second sentence never shares the serif (Vinay, 31 Dec 2026). Lists, drawers, notes and facts are body size, and a gold heading directly over a list needs no opening line. One chosen exception: "Experience has taught me..." on My Experience.
 - Buttons and links: a pill (`.btn`) when the visitor asks for or sends something (it opens or sends a form); an underlined line with an arrow (`.text-cta`) when they go somewhere to read more. The same words always look the same. A link inside a sentence stays underlined in the sentence; a whole row or picture can be a link.
 - Motion: `--ease`, with `--motion-fast` 222 ms, `--motion-base` 333 ms, `--motion-text` 555 ms, `--motion-image` 777 ms.
   Sections reveal as one block (`--rv-rise` 8 px over `--rv-time` 380 ms). The lights follow `GLOW-SYSTEM.md`.
