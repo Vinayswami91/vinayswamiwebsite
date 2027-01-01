@@ -1,7 +1,8 @@
-/* Three drawings made of fine blue and gold threads. They move with the scroll, both ways; the two people also breathe while they are in view.
+/* Four drawings made of fine blue and gold threads. They move with the scroll, both ways; the people, the lotus and the door also breathe while they are in view.
    Home: a tangle loosens into a rising stream, and the stream opens into a tree.
    What a session is like: two people, incense, a bowl, and something heavy that is heard until it opens.
-   Bracing to embracing: a tight coil unrolls into open arms. */
+   Bracing to embracing: a lotus held shut opens over still water.
+   Why welcome life?: a door made of threads opens, and its light falls towards The Work. */
 (function(){'use strict';
 var D=document,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var P=Math.PI,N=190,LIMB=5,TWIG=3,S=LIMB*TWIG,sin=Math.sin,cos=Math.cos;
@@ -71,26 +72,31 @@ var two=function(c,w,h,p,t){
   glow(c,hy[0],hy[1],U*(.2+.02*B),'236,196,128',.62*ss(.76,.88,p));glow(c,hy[0],hy[1],Math.min(U*(.5+.04*B),hy[0]),rgb(1),.16*ss(.76,.9,p));
 };
 return two})();
-/* Bracing to embracing: one real length of thread, wound tight, that loses its curl until it stands as two open arms */
-var arms=function(s,ax,ay,p){var z=Math.min(ax/1.28,ay*1.1,1.3),still=ss(.06,.82,p),turn=mix(2.4,0,still),len=mix(1.72,1.42,still),home=ss(.3,.9,p);
-  var wind=function(s){var a=[],H=N/2;[-1,1].forEach(function(d){var x=0,y=0,f=turn,b=[];for(var j=0;j<=H;j++){var u=j/H,v=(d*u+1)/2,g=ss(.06+.2*(1-v),.64+.2*(1-v),p),n=s*.022;
-    b.push([x+sin(f)*n,y+cos(f)*n]);f+=d*mix((2.3+6.6*Math.pow(v,1.7))*(1-.085*s*(1-.6*v)),1.63-1.42*u+s*.7*u,g)*len/H;x+=d*cos(f)*len/H;y-=d*sin(f)*len/H}a=d<0?b.reverse():a.concat(b)});return a};
-  var m=wind(0),mx=0,my=0;m.forEach(function(q){mx+=q[0]/m.length;my+=q[1]/m.length});
-  return wind(s).map(function(q){return[(mx*(1-home)-q[0])*z,(q[1]-mix(my,-.56,home))*z]})};
-var SHAPES={arms:arms};
+/* Bracing to embracing: a lotus held shut, its petals wound around each other. They let go from the outside in, over still water. t is seconds, for the breath that never stops */
+var lotus=(function(){
+var BLUE=[104,186,236],GOLD=[216,176,112],rgb=function(k){k=cl(k);return BLUE.map(function(b,i){return Math.round(mix(b,GOLD[i],k))}).join(',')};
+var path=function(c,q){c.beginPath();c.moveTo(q[0][0],q[0][1]);for(var i=1;i<q.length-1;i++)c.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2);c.lineTo(q[q.length-1][0],q[q.length-1][1])};
+var line=function(c,q,col,a,wd){if(a<=.004||q.length<3)return;path(c,q);wd=wd||1;if(wd>=.9){c.lineWidth=5;c.strokeStyle='rgba('+col+','+(.05*a).toFixed(3)+')';c.stroke()}c.lineWidth=1.25*wd;c.strokeStyle='rgba('+col+','+(.7*a).toFixed(3)+')';c.stroke()};
+var glow=function(c,x,y,r,a,col){if(a<=.004||r<=0)return;col=col||'236,196,128';var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+','+a.toFixed(3)+')');g.addColorStop(.35,'rgba('+col+','+(a*.36).toFixed(3)+')');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+var flower=function(c,w,h,p,t){var B=sin(t*2*P/11),U=Math.min(w/2.02,h/1.5)*mix(1.34,.92,ss(.1,.75,p)),cx=w/2,cy=h/2+U*mix(.46,.27,ss(.2,.9,p)),rings=[[8,1.02,.0,0],[8,.90,.39,.10],[6,.72,.1,.20],[5,.52,.5,.29]],all=[],tilt=mix(.30,.50,ss(.2,.9,p)),ct=cos(tilt),si=sin(tilt);
+  rings.forEach(function(R,ri){var o=ss(.10+R[3],.66+R[3],p),lift=ri/3;for(var k=0;k<R[0];k++){var th=k/R[0]*2*P+R[2]+mix(.9,0,o)*(1-lift*.4)+t*.012,L=R[1]*mix(.90,1,o),n=26,a0=mix(.62-.08*ri,1.52-.30*ri,o)+.02*B,a1=mix(-.78,mix(1.02,.20,lift),o)+.05*B*o,r=.035,z=0,sp=[];
+      for(var i=0;i<=n;i++){var u=i/n,a=mix(a0,a1,Math.pow(u,1.05));sp.push([r,z,u]);r=Math.max(.012,r+sin(a)*L/n);z+=cos(a)*L/n}
+      for(var s=-2;s<=2;s++){var S=s/2,pts=[],dep=0;sp.forEach(function(q){var wd=S*mix(.30,.25,o)*R[1]*Math.pow(sin(P*Math.pow(q[2],mix(.62,.80,o))),.8),an=th+mix(1.9,0,o)*q[2]*.55+Math.atan2(wd,Math.max(q[0],.07)),rr=Math.hypot(q[0],wd*o*.9),x=rr*cos(an),y=rr*sin(an),Z=q[1]+Math.abs(S)*Math.abs(S)*.07*o*sin(P*q[2]);dep+=y/n;pts.push([cx+x*U,cy+(y*si-Z*ct)*U])});
+        all.push([dep,pts,rgb(ss(.14,.74,p)*1.0-.18+.42*lift*ss(.3,.9,p)+.10*S+.16*(1-o)*lift),mix(.80,.66,o)*mix(1,Math.abs(s)===2?1:.5,1)*mix(.62,1,ss(-.7,.6,dep)),Math.abs(s)===2?1:.8])}}});
+  /* water under it: rings that spread as it opens */
+  for(var i=0;i<5;i++){var f=((t/16+i/5)%1+1)%1,R=mix(.25,1.25,f),q=[];for(var j=0;j<=70;j++){var g=j/70*2*P;q.push([cx+R*U*cos(g),cy+U*.02+R*U*si*.92*sin(g)])}line(c,q,rgb(.15+.5*p),.22*sin(P*f)*mix(.35,1,ss(.3,.9,p)),.8)}
+  glow(c,cx,cy-U*.12,U*(.62+.03*B),.50*ss(.42,.95,p));all.sort(function(a,b){return a[0]-b[0]}).forEach(function(l){line(c,l[1],l[2],l[3],l[4])});glow(c,cx,cy-U*.17,U*.17,.75*ss(.55,1,p),'250,222,168')};
+return flower})();
 [].forEach.call(D.querySelectorAll('.grow'),function(sec){
-var cv=sec.querySelector('canvas'),stage=sec.querySelector('.grow__stage'),late=[].slice.call(sec.querySelectorAll('[data-at]')),kind=sec.dataset.draw,shape=SHAPES[kind],rest=+(sec.dataset.still||1),lives=kind==='session'&&!calm,drawn=0;
+var cv=sec.querySelector('canvas'),stage=sec.querySelector('.grow__stage'),late=[].slice.call(sec.querySelectorAll('[data-at]')),kind=sec.dataset.draw,rest=+(sec.dataset.still||1),lives=!!kind&&!calm,drawn=0;
 var c=cv.getContext('2d'),w=0,h=0,p=-1,shown=-1,busy=0,was=0,under=0;
 var line=function(pts,rgb,a,thin){if(pts.length<2)return;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length-1;i++)c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);
   c.lineTo(pts[i][0],pts[i][1]);[[5,.05],[1.25*thin,.66]].forEach(function(l){c.lineWidth=l[0];c.strokeStyle='rgba('+rgb+','+(l[1]*a).toFixed(3)+')';c.stroke()})};
 var draw=function(p){if(!w||!h)return;c.clearRect(0,0,w,h);c.lineCap=c.lineJoin='round';
-  if(kind==='session')return two(c,w,h,p,calm?0:performance.now()/1000);
+  if(kind)return (kind==='lotus'?lotus:two)(c,w,h,p,calm?0:performance.now()/1000);
   var m=Math.min(w,h)/2*.96,ax=w/2/m,ay=h/2/m,grown=ss(.8,1,p);
-  var soft=kind?0:1-ss(.5,.72,p);
-  /* bracing is blue and embracing is gold, as in his headline */
-  var warm=kind==='arms'?mix(-.85,.75,ss(.2,.8,p)):0;
-  if(shape)for(var i=0;i<S;i++){var e=i/(S-1)*2-1;line(shape(e,ax,ay,p).map(function(q){return[w/2+m*q[0],h/2+m*q[1]]}),colour(e+warm),.8,1)}
-  else for(var k=0;k<S;k++){var s=k/(S-1)*2-1,pts=[],d=.05*(s+1)/2,f=ss(.06+d,.42+d,p),rgb=colour(s);
+  var soft=1-ss(.5,.72,p);
+  for(var k=0;k<S;k++){var s=k/(S-1)*2-1,pts=[],d=.05*(s+1)/2,f=ss(.06+d,.42+d,p),rgb=colour(s);
     for(var j=0;j<=N;j++){var u=j/N,g=ss(.5+d+.1*u,.74+d+.1*u,p),q=g<1?[0,0]:null,a,b;if(q){a=f<1?knot(s,u,ax,ay):[0,0];b=river(s,u,ax,ay);q=[mix(a[0],b[0],f),mix(a[1],b[1],f)]}
       if(g>0){var z=tree(s,u,ax,ay,k);q=q?[mix(q[0],z[0],g),mix(q[1],z[1],g)]:z}pts.push([w/2+m*q[0],h/2+m*q[1]])}
     line(pts,rgb,.8,1);
@@ -112,15 +118,36 @@ var lastW=0,again=function(){if(innerWidth!==lastW){lastW=innerWidth;var put=fun
   under=0;put('--under','0px');put('--hold','100svh');sec.classList.add('is-held');
   var room=stage.clientHeight,wide=innerWidth>=1280,hold=room,over;
   /* a scene that opens its page is held where the page opened, or just under the menu on a phone */
-  if(kind==='arms'){under=parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--header-h'))+14;
+  if(kind==='lotus'){under=parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--header-h'))+14;
     if(wide)under=Math.round(Math.max(under,Math.min(sec.getBoundingClientRect().top+scrollY,room-stage.querySelector('.grow__words').offsetHeight-24)));hold=room-under}
   put('--under',under+'px');put('--hold',hold+'px');over=stage.scrollHeight-stage.clientHeight;
   /* on a short phone the scene is a little taller than the screen: its heading passes, then the rest is held */
   if(kind&&over>2&&over<=110&&!wide){under-=over;put('--under',under+'px');put('--hold',hold+over+'px');over=0}
   sec.classList.toggle('is-held',!calm&&innerHeight>=480&&over<=2);
   /* how far down the scene its first words stand: the page lifts the scene by this, so the space above it is the same as above every section */
-  if(kind!=='arms')put('--rise',Math.round(stage.querySelector('.grow__words').firstElementChild.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px')}size();p=shown=-1;ask()};
+  if(kind!=='lotus')put('--rise',Math.round(stage.querySelector('.grow__words').firstElementChild.getBoundingClientRect().top-stage.getBoundingClientRect().top)+'px')}size();p=shown=-1;ask()};
 again();addEventListener('scroll',ask,{passive:true});addEventListener('resize',again);addEventListener('load',function(){lastW=0;again()});
 if(D.fonts&&D.fonts.ready)D.fonts.ready.then(function(){lastW=0;again()});
 });
+/* Why welcome life? (Home), behind its words. Shut, the door is a curtain of blue threads; it opens into a frame of gold, with light behind it that falls towards The Work */
+(function(){var sec=D.getElementById('why'),cv=sec&&sec.querySelector('.why__art');if(!cv)return;
+var c=cv.getContext('2d'),words=sec.querySelector('.why'),w=0,h=0,p=-1,was=0,drawn=0,seen=false,busy=0,rgb=function(k){k=cl(k);return[104,186,236].map(function(b,i){return Math.round(mix(b,[216,176,112][i],k))}).join(',')};
+var stroke=function(a,col,wd){c.lineWidth=5;c.strokeStyle='rgba('+col+','+.05*a+')';c.stroke();c.lineWidth=wd||1.2;c.strokeStyle='rgba('+col+','+.66*a+')';c.stroke()};
+var glow=function(x,y,rx,ry,a){c.save();c.translate(x,y);c.scale(1,ry/rx);var g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(236,196,128,'+a+')');g.addColorStop(.4,'rgba(236,196,128,'+a*.36+')');g.addColorStop(1,'rgba(236,196,128,0)');c.fillStyle=g;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore()};
+var door=function(p,t){var B=calm?0:sin(t*2*P/11),r=words.getBoundingClientRect(),s=sec.getBoundingClientRect(),cx=w/2,W=Math.min(w/2-14,300),top=Math.max(16,r.top-s.top-W*(w<700?.62:.55)),foot=r.bottom-s.top+(w<700?54:70),o=ss(.12,.85,p),n=13;
+  var g;
+  for(var i=0;i<n;i++){var u=i/(n-1),shut=W*(.05+.95*u),open=W*(1-.115*(1-u)),d=ss(.0,1,cl(o*1.35-.35*(1-u))),X=mix(shut,open,d)*(1+.004*B*(1-u)),T=top+(W-X)*mix(.35,1,d);c.beginPath();c.moveTo(cx-X,foot);c.lineTo(cx-X,T+X);c.arc(cx,T+X,X,P,2*P);c.lineTo(cx+X,foot);stroke(mix(.55,mix(.34,1,u*u),d)*ss(-.05,.1,p),rgb(d*1.15-.1+.1*u))}
+  c.save();c.globalCompositeOperation='destination-out';g=c.createLinearGradient(0,foot-90,0,foot);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.92)');c.fillStyle=g;c.fillRect(cx-W-8,foot-90,2*W+16,92);c.restore();
+  glow(cx,top+W*1.35,W*1.25,(foot-top)*.72,(.30+.03*B)*o);
+  glow(cx,foot+20,W*1.7,150,.13*o);};
+var size=function(){var d=Math.min(devicePixelRatio||1,2);w=cv.clientWidth;h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round'};
+var frame=function(now){busy=0;if(!seen)return;var re=w!==cv.clientWidth||h!==cv.clientHeight;if(re)size();
+  var q=words.getBoundingClientRect(),g=calm?1:cl((innerHeight*.98-(q.top+q.bottom)/2)/(innerHeight*.46)),dt=Math.min(64,now-was);was=now;
+  p=p<0||calm||Math.abs(g-p)<.001?g:mix(p,g,1-Math.exp(-dt/140));
+  /* only breathing, nobody scrolling: half the pictures are enough */
+  if(re||p!==g||now-drawn>30){c.clearRect(0,0,w,h);door(p,now/1000);drawn=now}
+  if(!calm)ask()};
+var ask=function(){if(!busy){busy=1;requestAnimationFrame(frame)}};
+new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen)ask()},{rootMargin:'80px'}).observe(cv);
+addEventListener('resize',ask);if(D.fonts&&D.fonts.ready)D.fonts.ready.then(ask)})();
 })();

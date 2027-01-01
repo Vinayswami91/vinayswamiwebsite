@@ -2,6 +2,7 @@
 @property --dn-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
 html.dn-on, html.dn-on body { overflow: hidden; }
 .dn { position: fixed; inset: 0; transform-origin: 0 0; z-index: 200; overflow: hidden; overscroll-behavior: contain; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dn.is-still, .dn.is-still :not(.dn__sound, .dn__sound *) { cursor: none; }  /* the mouse has been still: shy() in deer-night.js */
 .dn[hidden] { display: none; }
 .dn.is-prime :is(.dn__hole, .dn__face) { opacity: .001; }      /* being made ready, unseen, behind the light of the touch */
 .dn:focus { outline: none; }

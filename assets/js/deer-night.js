@@ -41,7 +41,7 @@
       else if (/^(Arrow(Up|Down)|Page(Up|Down))$/.test(e.key)) { e.preventDefault(); close(); }
       else if ((e.key === 'Enter' || e.key === ' ') && e.target === box) { e.preventDefault(); close(); }
     });
-    closer.init();
+    closer.init(); shy.init();
     box.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
     /* the window can change at any moment, also half way along the road (made smaller, turned, zoomed): everything is laid out again and the journey goes on from the same place. Once more a breath later, when the page behind has settled */
     var again = 0, refit = function () { if (state === 'closed' || box.hidden) return; place(); near.fit(); closer.fit(); reroute(); };
@@ -428,6 +428,16 @@
     };
   })();
 
+  /* the mouse pointer goes away after two still seconds, and is back at the first move, at a press and on the way home. Never over the sound button (the stylesheet keeps it there), nor while the keyboard is on that button */
+  var shy = (function () {
+    var id = 0, ax = -1, ay = -1, show = function () { clearTimeout(id); if (box) box.classList.remove('is-still'); };
+    var wait = function () { show(); id = setTimeout(function () { if ((state === 'open' || state === 'opening') && !box.hidden && !btn.matches(':focus-visible')) box.classList.add('is-still'); }, 2000); };
+    return { show: show, wait: wait, init: function () {
+      box.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || (e.clientX === ax && e.clientY === ay)) return; ax = e.clientX; ay = e.clientY; wait(); });      /* a browser also reports a "move" when only the picture under the pointer changed */
+      box.addEventListener('pointerdown', wait); box.addEventListener('keydown', function (e) { if (e.key === 'Tab') show(); });
+    } };
+  })();
+
   var hold = function () { if (window.scrollY !== y0) window.scrollTo(0, y0); };
   var calm = function () { return k.reduce.matches || !box.animate; };
   var tune = 0;
@@ -445,7 +455,7 @@
       setTimeout(function () { if (state === 'opening' && k.run === run) leave(); }, k.touch ? Math.max(60, BEAT - (performance.now() - k.touch.at)) : 0);
     }, fail);
     var leave = function () {
-      lock(true); place(); box.classList.remove('is-prime'); sound.tell(true);
+      lock(true); place(); shy.wait(); box.classList.remove('is-prime'); sound.tell(true);
       try { restore = history.scrollRestoration; history.scrollRestoration = 'manual'; history.pushState({ deer: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
       box.focus({ preventScroll: true }); sound.ready(); play();
       var a; if (calm()) { face.style.display = halo.style.display = 'none'; veil.style.opacity = 1; a = still_(false); } else { face.style.display = halo.style.display = ''; veil.style.opacity = ''; box.classList.add('is-moving'); a = travel(false); if (k.touch) { var th = k.touch; requestAnimationFrame(function () { requestAnimationFrame(th.pass); }); } clearTimeout(tune); tune = setTimeout(function () { if (state === 'opening' && !document.hidden) sound.begin(4); }, IN * (at_(MUSIC) - (k.touch ? at_(FROM) : 0))); }
@@ -453,6 +463,7 @@
     };
   };
   var close = function (popped) {
+    shy.show();
     if (state === 'opening' && !live.length && k.touch) { k.touch.no(); return; }
     if (state === 'opening' && !box.hidden && !calm() && live[0]) { state = 'closing'; clearTimeout(tune); if (k.touch) k.touch.fade(live[0].currentTime / 1.6); sound.tell(false); sound.end(1.2); if (pushed && !popped) { skipPop = true; history.back(); } pushed = false; hold(); live.forEach(function (a) { a.onfinish = null; a.updatePlaybackRate(-1.6); }); live[0].onfinish = home; return; }      /* touched before the night is whole: the same road, back from here */
     if (state === 'opening') { wantClose = true; return; } if (state !== 'open') return; state = 'closing';
@@ -461,6 +472,7 @@
     closer.home(function () { place(); var a; if (calm()) a = still_(true); else { face.style.display = halo.style.display = ''; veil.style.opacity = ''; box.classList.add('is-moving'); a = travel(true); } a.onfinish = home; });
   };
   var home = function () {
+    shy.show();
     box.hidden = true; clear(); night.stop(); fine.stop(); box.classList.remove('is-moving'); film.pause(); try { film.currentTime = 0; } catch (e) {} inert(false); sound.tell(false); lock(false); hold(); state = 'closed';
     setTimeout(function () { hold(); if (restore !== null && state === 'closed') { history.scrollRestoration = restore; restore = null; } }, 150);
     if (byKey) sig.focus({ preventScroll: true }); sound.rest();

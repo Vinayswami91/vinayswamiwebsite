@@ -3478,8 +3478,8 @@ body .pathways__item--blue { background: radial-gradient(90% 46% at 50% 100%, rg
 body .pathways__item:is(:focus-visible, [aria-expanded="true"]) { background: radial-gradient(110% 70% at 50% 100%, rgba(var(--hl-rgb), .42), transparent 76%), linear-gradient(rgba(8,18,36,.1), rgba(8,18,36,.4)); }
 @media (hover: hover) { body .pathways__item:hover { background: radial-gradient(110% 70% at 50% 100%, rgba(var(--hl-rgb), .42), transparent 76%), linear-gradient(rgba(8,18,36,.1), rgba(8,18,36,.4)); } }
 
-/* Text sizes: one rule for the line that opens a section (Vinay, 30 Dec 2026). */
-/* One rule for the line that opens a section: a short line is always the large size; a longer passage, and the names of things, the medium size. */
+/* Text sizes (Vinay, 30 Dec 2026; the one rule for every section was replaced on 1 Jan 2027). */
+/* These sizes are the scale to choose from. Which one a line gets follows what its section says (Vinay, 1 Jan 2027): one clear path for the eye, few gold words, and never big, small, big. */
 @media (max-width: 599.98px) { body main .begin__statements p:not(.begin__aside) { font-size: var(--t-display); line-height: 1.08; } }
 body main :is(#a-session, #together, #longer) .together-statement { font-size: var(--t-display); line-height: 1.08; }
 /* the small quiet line: one size */
@@ -3628,3 +3628,19 @@ html.hz body.evo-v3:not(.page-home) .site-head .site-head__inner::after, html.hz
 .home-hero__sigil { -webkit-tap-highlight-color: transparent; }
 .home-hero__sigil:focus { outline: none; }
 .home-hero__sigil:focus-visible { outline: 1px solid rgba(200,161,90,.7); outline-offset: 10px; border-radius: 50%; }
+
+/* His phone notes (Vinay, 1 Jan 2027). */
+/* Why welcome life?: two quiet lines and one large one, in a door of threads (tree.js). The space above is the arch; the light below runs on into The Work. */
+#why { position: relative; isolation: isolate; }
+.why__art { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; height: calc(100% + 200px); pointer-events: none; }
+#why.section { padding-top: clamp(190px, 24vw, 250px); padding-bottom: clamp(110px, 13vw, 150px); }
+#the-work.section { padding-top: clamp(24px, 3vw, 40px); }
+body main #why .why.marked { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s-3); text-align: center; }
+body main #why .why.marked > * { grid-column: 1; grid-row: auto; justify-self: center; max-width: 26ch; margin: 0; padding: 0; }
+body main #why .why.marked > .marker { max-width: none; margin-bottom: var(--s-1); }
+body main #why .display-statement { max-width: 13ch; margin-top: var(--s-1); }
+/* Approach, Where change begins: on a phone one word to a line; on wider screens a dot stands only between two words, never at the end of a line */
+.quad .dots { overflow: hidden; }
+.dots > span { display: inline-block; margin-left: -1.1em; padding-right: 1.1em; }
+.dots > span::before { content: "\00b7"; display: inline-block; width: 1.1em; text-align: center; }
+@media (max-width: 700px) { .dots > span { display: block; margin: 0; padding: 0; } .dots > span::before { display: none; } }
