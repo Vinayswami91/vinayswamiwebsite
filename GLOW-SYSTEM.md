@@ -30,6 +30,8 @@ once in 18 s (`EACH`).
 |---|---|---|
 | Gold word in a sentence | a band of light crosses, in turn with the others | |
 | Blue word in a sentence | a soft mist breathes, 5.5 s | |
+| Gold word or letter inside a button (FACE, the three doorways, "all of you") | the letters stay solid, so the same light comes as one soft lift with a halo, in turn with the others | |
+| The FACE letters | a still halo, the same strength for gold and blue | the blue breathes |
 | Section title or label | shines once as it scrolls into view | |
 | Link or button | still | turns brass with a steady halo; the band crosses icon, then words, then arrow, once in 11 s |
 | Card | still | gold card as a link; blue card holds a blue halo that breathes on 11 s |

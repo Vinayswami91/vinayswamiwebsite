@@ -13,9 +13,6 @@
 .face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child { position:relative; }
 .face.face--word .face__btn--blue#face-btn-a > span[aria-hidden]:first-child::after { content:""; position:absolute; left:.318em; top:.2263em; width:.058em; height:.058em;
   background:currentColor; clip-path:polygon(1.7% 89.7%, 98.3% 1.7%, 91.4% 74%, 20.7% 94.8%); pointer-events:none; }
-/* At this size the moving shine and breath wash the letters pale. */
-html.bc .face.face--word .face__btn > span[aria-hidden]:first-child, html .face.face--word .face__btn > span[aria-hidden]:first-child {
-  animation:none; background-image:none; -webkit-text-fill-color:currentColor; filter:none; text-shadow:none; }
 .face.face--word .face__btn:focus-visible { outline:2px solid var(--c); outline-offset:6px; border-radius:6px; }
 .face.face--word.is-js .face__rail::after { content:""; position:absolute; left:0; bottom:0; width:25%; height:2px; color:var(--accent-brass);
   background:linear-gradient(currentColor,currentColor) center / 58% 100% no-repeat; opacity:0; transform:translateX(0);

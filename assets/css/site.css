@@ -2710,13 +2710,6 @@ html.hz body.evo.page-home .site-head .brand .mark::after { content: none; anima
 
 .face__btn > span[aria-hidden]:first-child { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    html.bc .face__btn--gold > span[aria-hidden]:first-child {
-      color: var(--accent-brass); background-color: currentColor;
-      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    }
-  }
   @media (hover: hover) {
     html.bc .face__btn:hover > span[aria-hidden]:first-child { animation-duration: var(--glow-hover); }
     .face__btn:not([aria-expanded="true"]):hover {
@@ -2844,21 +2837,29 @@ html.hz body.evo.page-home .site-head .brand .mark::after { opacity: calc(.45 * 
   html.hz body.evo.page-home .site-head .brand:hover .mark::after { animation: glow-sweep var(--glow-hover) linear infinite; }
 }
 
-/* The FACE letters (Approach) */
+/* The FACE letters, on Home and on the Approach: one still halo of the same strength for gold and blue, one light that crosses the gold. */
+html .face__btn--gold > span[aria-hidden]:first-child { filter: drop-shadow(0 0 .07em rgba(var(--glow-gold), .42)) drop-shadow(0 0 .2em rgba(var(--glow-gold), .34)); }
+html .face__btn--blue > span[aria-hidden]:first-child { --glow-k: .8; text-shadow: 0 0 .1em rgba(var(--glow-blue), calc(var(--glow-k) * .6)), 0 0 .28em rgba(var(--glow-blue), calc(var(--glow-k) * .38)), 0 0 .55em rgba(var(--deep-blue-rgb), calc(var(--glow-k) * .22)); }
+/* Gold inside a <button>: its letters must stay solid (see ":is(button, button *)" above), so a band cannot show in them.
+   The same light, in the same turns (beacon.js), reaches them as one soft lift with a halo. */
+@property --glint-k { syntax: "<number>"; inherits: false; initial-value: 0; }
+@keyframes glint-lift {
+  0% { --glint-k: 0; animation-timing-function: var(--glow-curve); }
+  7.65% { --glint-k: 1; animation-timing-function: var(--glow-curve); }
+  15.3%, 100% { --glint-k: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    html.bc .face__btn--gold > span[aria-hidden]:first-child {
-      background-image: var(--glint-band), linear-gradient(currentColor, currentColor);
-      filter: drop-shadow(0 0 .15em rgba(var(--glow-gold), .22));
-      animation: glint-sweep var(--glint-cycle) linear infinite;
-    }
+  html.bc .face__btn--gold > span[aria-hidden]:first-child {
+    filter: brightness(calc(1 + var(--glint-k) * .2)) drop-shadow(0 0 .07em rgba(var(--glow-gold), calc(.42 + var(--glint-k) * .2))) drop-shadow(0 0 .2em rgba(var(--glow-gold), calc(.34 + var(--glint-k) * .26)));
+    animation: glint-lift var(--glint-cycle) linear infinite;
   }
-  html.bc .face__btn--blue > span[aria-hidden]:first-child {
-    text-shadow: 0 0 .1em rgba(var(--glow-blue), calc(var(--glow-k) * .6)), 0 0 .28em rgba(var(--glow-blue), calc(var(--glow-k) * .38)), 0 0 .55em rgba(var(--deep-blue-rgb), calc(var(--glow-k) * .22));
+  html.bc button .bc-g:not(.bc-gs) {
+    --lift: max(var(--glint-k), var(--bc-sa, 0));
+    background: none; animation: glint-lift var(--glint-cycle) linear infinite;
+    filter: brightness(calc(1 + var(--lift) * .28)) drop-shadow(0 0 .22em rgba(var(--glow-gold), calc(var(--lift) * .6)));
   }
   @media (hover: hover) {
-    html.bc .face__btn--gold:hover > span[aria-hidden]:first-child { background-image: var(--glow-band), linear-gradient(currentColor, currentColor); animation: glow-sweep var(--glow-hover) linear infinite; }
-    html.bc .face__btn--blue:hover > span[aria-hidden]:first-child { animation: glow-breath var(--glow-hover) var(--glow-curve) infinite; }
+    html.bc .face__btn--blue:hover > span[aria-hidden]:first-child { animation: glow-breath var(--glow-hover) var(--glow-curve) calc(var(--glow-hover) * -.35) infinite; }
   }
 }
 
@@ -2871,9 +2872,6 @@ html.hz body.evo.page-home .site-head .brand .mark::after { opacity: calc(.45 * 
 @keyframes mv-gold { 0% { stroke-dashoffset: .3; opacity: 0; } 3.33% { opacity: .5; } 20.67% { opacity: .5; } 24%, 100% { stroke-dashoffset: -1; opacity: 0; } }
 
 html.bc .bc-bw { animation: none; --bc-br: .12; }
-@media (prefers-reduced-motion: no-preference) {
-  html.bc .face__btn--blue > span[aria-hidden]:first-child { animation: none; --glow-k: .2; }
-}
 @keyframes bc-calm-breath { 0%, 100% { opacity: .62; transform: scale(.99); } 50% { opacity: .78; transform: scale(1.01); } }
 html.bc .bc-sun__halo { animation-name: bc-calm-breath; }
 .evo .brand .mark::before { --lo: .8; }

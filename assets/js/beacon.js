@@ -135,7 +135,8 @@
     if (sa) for (var j = 0; j < things.length; j++) { if (!things[j].shown) continue; var bj = band(things[j].y - y); if (bj > topB) { topB = bj; top = j; } }
     for (var i = 0; i < things.length; i++) {
       var t = things[i];
-      var k = i === top ? sa * topB * QUIET : 0;
+      /* the FACE letters that stand in one row light as one word */
+      var k = i === top || (top >= 0 && t.row && t.row === things[top].row && Math.abs(t.y - things[top].y) < 8) ? sa * topB * QUIET : 0;
       if (k < .01) k = 0;
       if (k === t.k || (k && t.k && Math.abs(k - t.k) < .008)) continue;
       t.k = k; light(t, k);
@@ -191,7 +192,7 @@
         var f0 = cs.filter === 'none' ? '' : cs.filter;
         things.push({ el: el, kind: 'f', c: el.tagName === 'IMG' ? (BLUE_ICON.test(el.src) ? 'b' : 'g') : hueOf(cs.color)[0], f0: f0, k: 0 });
       } else if ((bg || sides.length) && !text && el.tagName !== 'IMG') {
-        things.push({ el: el, kind: 'f', c: (bg || [col])[0], f0: cs.filter === 'none' ? '' : cs.filter, k: 0 });
+        things.push({ el: el, kind: 'f', c: (bg || [col])[0], f0: cs.filter === 'none' ? '' : cs.filter, row: el.closest('.face__rail'), k: 0 });
       } else if (sides.length) {
         things.push({ el: el, kind: 'e', c: col, sides: sides, k: 0 });
       }
@@ -292,7 +293,7 @@
   };
 
   /* The sun's breath keeps the page's own time zero (the deer's 11 s breath). */
-  var QN = { 'bc-sheen': 1, 'bc-blue': 1, 'glint-sweep': 1, 'glint-breath': 1 };
+  var QN = { 'bc-sheen': 1, 'bc-blue': 1, 'glint-sweep': 1, 'glint-lift': 1, 'glint-breath': 1 };
   var GAP = 6500, JIT = 1500, EACH = 18000, PEAK = .16;
   var qAnims = [], qLast = [], qOn = null, qEnd = 0, qNext = 0, qScan = 0, qTimer = 0;
   var qScanNow = function (now) {
